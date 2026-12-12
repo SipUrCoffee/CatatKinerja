@@ -598,6 +598,7 @@ function doPost(e) {
     const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
     const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v1';
     const STORAGE_KEY_GAS_URL = 'kinerja_pegawai_gas_url_v1';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/https://docs.google.com/spreadsheets/d/1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc/edit?gid=0#gid=0/exec';
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
     const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita'];
 
@@ -1033,7 +1034,7 @@ function doPost(e) {
         allRecords = updatedLocal;
 
         // 2. Kirim ke Google Spreadsheet jika URL Web App Apps Script sudah dikonfigurasi
-        const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+       const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
         if (gasUrl) {
           const response = await fetch(gasUrl, {
             method: 'POST',
@@ -1081,7 +1082,7 @@ function doPost(e) {
      * Sinkronisasi Data dari Google Spreadsheet (via Apps Script Web App atau Public GViz)
      */
     async function syncFromDatabase(notify = false) {
-      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
       const localData = loadLocalRecords();
 
       if (gasUrl) {
@@ -1418,7 +1419,7 @@ function doPost(e) {
     }
 
     function updateDbStatusBadge() {
-      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
       const dot = document.getElementById('db-status-dot');
       const text = document.getElementById('db-status-text');
       if (gasUrl) {
