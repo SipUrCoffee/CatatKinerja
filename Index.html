@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Pencatatan Kinerja Pegawai</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Styling tambahan untuk animasi halus dan kalender */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+
+    /* Membuat seluruh area input date bisa memicu popup kalender */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER (Pengganti alert() yang modern & non-blocking)
+  ====================================================================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =====================================================================
+       HEADER APLIKASI UTAMA
+  ====================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identitas Aplikasi -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Sistem Pencatatan Kinerja</h1>
+          <p class="text-xs text-slate-500">Database Terhubung: Google Spreadsheet</p>
+        </div>
+      </div>
+
+      <!-- Status & Konfigurasi Sinkronisasi Database -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="openConfigModal()"
+          id="btn-db-status"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer"
+        >
+          <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="db-status-text">Setup Sync</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       KONTEN UTAMA (MULTI-HALAMAN SPA)
+  ====================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ===================================================================
+         HALAMAN PERTAMA: PEMILIHAN PETUGAS & TOMBOL REKAP KINERJA
+    ==================================================================== -->
+    <section id="view-home" class="animate-fade-in">
+      <div class="max-w-xl mx-auto">
+        <!-- Kartu Utama Pemilihan Petugas -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Halaman Pertama &bull; Verifikasi Petugas
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Pilih Petugas Pelaksana</h2>
+          <p class="text-sm text-slate-500 mb-6">
+            Pilih nama pegawai di bawah ini untuk mengunci sesi pengisian data kinerja pada halaman berikutnya.
+          </p>
+
+          <!-- Dropdown Nama Pegawai -->
+          <div class="space-y-4">
+            <div>
+              <label for="select-pegawai" class="block text-sm font-semibold text-slate-700 mb-2">
+                Nama Pegawai
+              </label>
+              <div class="relative">
+                <select
+                  id="select-pegawai"
+                  class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-10 text-sm sm:text-base font-medium text-slate-800 shadow-xs focus:border-emerald-600 focus:outline-none focus:ring-3 focus:ring-emerald-500/15 transition cursor-pointer"
+                >
+                  <option value="" selected disabled>-- Pilih Nama Pegawai --</option>
+                  <option value="Nana">Nana</option>
+                  <option value="Riyandi">Riyandi</option>
+                  <option value="Ticha">Ticha</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+              <p id="home-error-msg" class="hidden mt-2 text-xs font-medium text-rose-600">
+                Silakan pilih nama pegawai terlebih dahulu sebelum melanjutkan.
+              </p>
+            </div>
+
+            <!-- Tombol Pilih Petugas -->
+            <button
+              type="button"
+              id="btn-pilih-petugas"
+              onclick="handlePilihPetugas()"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-emerald-700 active:scale-[0.99] transition cursor-pointer"
+            >
+              <span>Pilih Petugas</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Pemisah -->
+          <div class="relative my-7">
+            <div class="absolute inset-0 flex items-center">
+              <div class="w-full border-t border-slate-200"></div>
+            </div>
+            <div class="relative flex justify-center text-xs uppercase">
+              <span class="bg-white px-3 text-slate-400 font-medium">Laporan & Monitoring</span>
+            </div>
+          </div>
+
+          <!-- Tombol Rekap Kinerja (Masih pada Halaman Pertama) -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-800">Rekapitulasi Capaian Kinerja</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Lihat ringkasan kinerja Nana, Riyandi, dan Ticha berdasarkan rentang tanggal.</p>
+            </div>
+            <button
+              type="button"
+              id="btn-rekap-kinerja"
+              onclick="openRekapView()"
+              class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xs hover:bg-slate-800 active:scale-[0.99] transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <span>Rekap Kinerja</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         HALAMAN KEDUA: FORM PENGISIAN KINERJA PEGAWAI TERKUNCI
+    ==================================================================== -->
+    <section id="view-input" class="hidden animate-fade-in">
+      <!-- Banner Petugas Terkunci & Tombol Kembali -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0" id="locked-avatar">
+            N
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              Petugas Terkunci
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900" id="locked-pegawai-name">-</h2>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="kembaliKeHalamanPertama()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+          </svg>
+          Ganti Petugas
+        </button>
+      </div>
+
+      <!-- Card Pemilihan Tanggal Kinerja Berbentuk Kalender -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <label for="input-tanggal-kinerja" class="block text-sm font-bold text-slate-800">
+              Tanggal Kinerja
+            </label>
+            <p class="text-xs text-slate-500 mt-0.5">Klik tombol kalender di samping untuk menentukan tanggal pelaksanaan kinerja.</p>
+          </div>
+
+          <!-- Tombol Pemilihan Tanggal Berbentuk Kalender -->
+          <div class="relative inline-flex items-center">
+            <button
+              type="button"
+              onclick="triggerCalendarPicker()"
+              class="inline-flex items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100/80 px-4 py-2.5 text-sm font-semibold text-emerald-900 shadow-xs transition cursor-pointer"
+              title="Buka Kalender Tanggal Kinerja"
+            >
+              <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </span>
+              <span id="formatted-tanggal-label" class="text-left">Memuat tanggal...</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-700 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <input
+              type="date"
+              id="input-tanggal-kinerja"
+              onchange="updateTanggalLabel()"
+              class="sr-only"
+              aria-label="Pilih Tanggal Kinerja"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar Dinamis Field Kegiatan -->
+      <div class="space-y-4 mb-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold text-slate-800">Rincian Kegiatan Kinerja</h3>
+          <span class="text-xs font-medium text-slate-500 bg-slate-200/70 px-2.5 py-1 rounded-full" id="badge-jumlah-kegiatan">
+            1 Kegiatan
+          </span>
+        </div>
+
+        <!-- Container Baris Kegiatan -->
+        <div id="kegiatan-list" class="space-y-4"></div>
+
+        <!-- Tombol Tambah Kegiatan (Tepat di bagian bawah daftar field) -->
+        <div class="pt-1">
+          <button
+            type="button"
+            id="btn-tambah-kegiatan"
+            onclick="tambahBarisKegiatan()"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50/50 hover:bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Tambah Kegiatan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bagian Bawah Halaman Kedua: Ringkasan Input & Tombol Simpan -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200">
+            <span class="block text-[11px] uppercase tracking-wider font-semibold text-slate-500">Total Durasi</span>
+            <span class="text-base sm:text-lg font-bold text-slate-900" id="total-durasi-preview">0 Jam</span>
+          </div>
+          <p class="text-xs text-slate-500 max-w-xs">
+            Pastikan kolom isian yang tampil telah terisi dengan benar sebelum menekan tombol <strong>Simpan</strong>.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="btn-simpan-kinerja"
+            onclick="simpanSemuaKinerja()"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-7 py-3.5 text-sm sm:text-base font-semibold text-white shadow-sm active:scale-[0.99] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <svg id="icon-simpan" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="text-simpan">Simpan</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         HALAMAN REKAP KINERJA (RENTANG WAKTU TERTENTU)
+    ==================================================================== -->
+    <section id="view-rekap" class="hidden animate-fade-in">
+      <!-- Header Rekap -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Kinerja Pegawai</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan dan rincian capaian kinerja berdasarkan rentang tanggal.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="exportRekapCSV()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Unduh CSV
+          </button>
+          <button
+            type="button"
+            onclick="kembaliKeHalamanPertama()"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 shadow-xs transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Kembali
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Filter Rentang Waktu -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          <div>
+            <label for="filter-start-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Dari Tanggal</label>
+            <input
+              type="date"
+              id="filter-start-date"
+              onchange="renderRekapData()"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+          <div>
+            <label for="filter-end-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Sampai Tanggal</label>
+            <input
+              type="date"
+              id="filter-end-date"
+              onchange="renderRekapData()"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+          <div>
+            <label for="filter-pegawai" class="block text-xs font-semibold text-slate-600 mb-1.5">Filter Pegawai</label>
+            <select
+              id="filter-pegawai"
+              onchange="renderRekapData()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            >
+              <option value="ALL">Semua Pegawai</option>
+              <option value="Nana">Nana</option>
+              <option value="Riyandi">Riyandi</option>
+              <option value="Ticha">Ticha</option>
+            </select>
+          </div>
+          <div>
+            <button
+              type="button"
+              onclick="syncFromDatabase(true)"
+              id="btn-refresh-rekap"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Sinkronkan Data</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preset Rentang Waktu Cepat -->
+        <div class="flex flex-wrap items-center gap-2 mt-4 pt-3.5 border-t border-slate-100">
+          <span class="text-xs font-medium text-slate-500 mr-1">Rentang Cepat:</span>
+          <button type="button" onclick="setDatePreset('today')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition cursor-pointer">Hari Ini</button>
+          <button type="button" onclick="setDatePreset('7days')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition cursor-pointer">7 Hari Terakhir</button>
+          <button type="button" onclick="setDatePreset('month')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition cursor-pointer">Bulan Ini</button>
+          <button type="button" onclick="setDatePreset('all')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition cursor-pointer">Semua Waktu</button>
+        </div>
+      </div>
+
+      <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) -->
+      <div id="rekap-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+
+      <!-- Tabel Rincian Kinerja -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold text-slate-800">Daftar Rincian Aktivitas</h3>
+          <span id="rekap-total-rows" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 Data</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider font-semibold text-slate-500">
+                <th class="py-3 px-4">No</th>
+                <th class="py-3 px-4">Tanggal</th>
+                <th class="py-3 px-4">Nama Pegawai</th>
+                <th class="py-3 px-4">Kegiatan</th>
+                <th class="py-3 px-4">Jenis</th>
+                <th class="py-3 px-4">Total NIP / Usulan</th>
+                <th class="py-3 px-4 text-right">Durasi (Jam)</th>
+              </tr>
+            </thead>
+            <tbody id="rekap-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       MODAL KONFIGURASI GOOGLE SPREADSHEET & APPS SCRIPT
+  ====================================================================== -->
+  <div id="modal-config" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Koneksi Database Google Spreadsheet</h3>
+          <p class="text-xs text-slate-500">ID Spreadsheet: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc</code></p>
+        </div>
+        <button type="button" onclick="closeConfigModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-5 text-sm">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-900 text-xs leading-relaxed">
+          Agar tombol <strong>Simpan</strong> dapat menulis baris baru langsung ke Google Spreadsheet Anda secara otomatis dari browser, pasang kode <strong>Google Apps Script</strong> berikut pada Spreadsheet tersebut, lalu tempelkan URL Web App-nya di bawah ini.
+        </div>
+
+        <!-- Input URL Web App Apps Script -->
+        <div>
+          <label for="input-gas-url" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            URL Web App Google Apps Script
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="url"
+              id="input-gas-url"
+              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+            <button
+              type="button"
+              onclick="saveGasUrl()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0"
+            >
+              Simpan URL
+            </button>
+          </div>
+        </div>
+
+        <!-- Langkah Pemasangan & Kode Apps Script -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Kode Google Apps Script (Code.gs)</span>
+            <button
+              type="button"
+              onclick="copyGasCode()"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Salin Kode Script
+            </button>
+          </div>
+          <pre id="gas-script-source" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs overflow-x-auto leading-relaxed font-mono select-all">const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
+const SHEET_NAME = 'Kinerja';
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['ID', 'Waktu Input', 'Tanggal Kinerja', 'Nama Pegawai', 'Kegiatan', 'Jenis', 'NIP / Usulan', 'Durasi (Jam)']);
+    sheet.getRange(1, 1, 1, 8).setFontWeight('bold');
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  try {
+    const sheet = getOrCreateSheet();
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) {
+      return ContentService.createTextOutput(JSON.stringify({ status: 'success', data: [] }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    const rows = data.slice(1).map(r => ({
+      id: String(r[0] || ''),
+      createdAt: String(r[1] || ''),
+      tanggal: r[2] instanceof Date ? Utilities.formatDate(r[2], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(r[2] || ''),
+      pegawai: String(r[3] || ''),
+      kegiatan: String(r[4] || '-'),
+      jenis: String(r[5] || ''),
+      nip: String(r[6] || '-'),
+      durasi: parseFloat(r[7]) || 0
+    }));
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success', data: rows }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const sheet = getOrCreateSheet();
+    const records = payload.records || [];
+    records.forEach(item => {
+      sheet.appendRow([
+        item.id || Utilities.getUuid(),
+        item.createdAt || new Date().toISOString(),
+        item.tanggal,
+        item.pegawai,
+        item.kegiatan || '-',
+        item.jenis,
+        item.nip || '-',
+        Number(item.durasi)
+      ]);
+    });
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success', saved: records.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+          <ol class="mt-3 space-y-1 text-xs text-slate-600 list-decimal list-inside">
+            <li>Buka Google Spreadsheet Anda, lalu klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</li>
+            <li>Hapus kode bawaan, tempelkan kode di atas, lalu klik ikon <strong>Simpan (Save)</strong>.</li>
+            <li>Klik <strong>Terapkan (Deploy) &rarr; Deployment baru &rarr; Jenis: Aplikasi Web</strong>.</li>
+            <li>Setel <em>Yang memiliki akses</em> menjadi <strong>Siapa saja (Anyone)</strong>, klik Terapkan, lalu salin URL Web App ke kolom di atas.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button type="button" onclick="closeConfigModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT LOGIC & STATE MANAGEMENT
+  ====================================================================== -->
+  <script>
+    /**
+     * Konstanta Konfigurasi Sistem
+     */
+    const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
+    const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v1';
+    const STORAGE_KEY_GAS_URL = 'kinerja_pegawai_gas_url_v1';
+    const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
+    const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita'];
+
+    /**
+     * State Aplikasi
+     */
+    let lockedPegawai = '';
+    let kegiatanCounter = 0;
+    let allRecords = [];
+
+    /**
+     * Helper: Mendapatkan tanggal hari ini format YYYY-MM-DD (zona waktu lokal)
+     */
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60 * 1000);
+      return local.toISOString().split('T')[0];
+    }
+
+    /**
+     * Helper: Memformat tanggal YYYY-MM-DD ke format Indonesia yang mudah dibaca
+     */
+    function formatTanggalIndonesia(isoDate) {
+      if (!isoDate) return 'Pilih Tanggal';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return dateObj.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+    }
+
+    /**
+     * Helper: Menampilkan Notifikasi Toast (Pengganti alert)
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        info: 'bg-slate-800 text-white border-slate-900',
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium animate-fade-in ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3500);
+    }
+
+    /**
+     * Helper: Sanitasi teks HTML untuk mencegah XSS
+     */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * Navigasi Antar Halaman (SPA View Switcher)
+     */
+    function switchView(viewName) {
+      const views = ['view-home', 'view-input', 'view-rekap'];
+      views.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle('hidden', id !== viewName);
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * HALAMAN PERTAMA -> HALAMAN KEDUA: Mengunci Petugas Terpilih
+     */
+    function handlePilihPetugas() {
+      const selectEl = document.getElementById('select-pegawai');
+      const errorEl = document.getElementById('home-error-msg');
+      const selected = selectEl.value;
+
+      if (!selected || !DAFTAR_PEGAWAI.includes(selected)) {
+        errorEl.classList.remove('hidden');
+        selectEl.classList.add('border-rose-500');
+        showToast('Silakan pilih nama pegawai terlebih dahulu.', 'warning');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      selectEl.classList.remove('border-rose-500');
+
+      // Kunci nama pegawai untuk halaman kedua
+      lockedPegawai = selected;
+      document.getElementById('locked-pegawai-name').textContent = lockedPegawai;
+      document.getElementById('locked-avatar').textContent = lockedPegawai.charAt(0).toUpperCase();
+
+      // Reset form halaman kedua dengan tanggal hari ini & 1 baris kegiatan kosong
+      const tanggalInput = document.getElementById('input-tanggal-kinerja');
+      tanggalInput.value = getTodayISO();
+      updateTanggalLabel();
+
+      const container = document.getElementById('kegiatan-list');
+      container.innerHTML = '';
+      kegiatanCounter = 0;
+      tambahBarisKegiatan();
+
+      switchView('view-input');
+      showToast(`Petugas ${lockedPegawai} dikunci untuk pengisian kinerja.`, 'success');
+    }
+
+    /**
+     * Kembali ke Halaman Pertama
+     */
+    function kembaliKeHalamanPertama() {
+      lockedPegawai = '';
+      switchView('view-home');
+    }
+
+    /**
+     * Memicu Popup Kalender pada Tombol Pemilihan Tanggal
+     */
+    function triggerCalendarPicker() {
+      const dateInput = document.getElementById('input-tanggal-kinerja');
+      if (typeof dateInput.showPicker === 'function') {
+        try {
+          dateInput.showPicker();
+        } catch (e) {
+          dateInput.focus();
+          dateInput.click();
+        }
+      } else {
+        dateInput.focus();
+        dateInput.click();
+      }
+    }
+
+    /**
+     * Memperbarui Teks Label Tombol Kalender
+     */
+    function updateTanggalLabel() {
+      const val = document.getElementById('input-tanggal-kinerja').value;
+      document.getElementById('formatted-tanggal-label').textContent = formatTanggalIndonesia(val);
+    }
+
+    /**
+     * HALAMAN KEDUA: Menambahkan Satu Set Field Kosong Kegiatan
+     */
+    function tambahBarisKegiatan() {
+      kegiatanCounter += 1;
+      const rowId = `kegiatan-row-${kegiatanCounter}`;
+      const listEl = document.getElementById('kegiatan-list');
+
+      const card = document.createElement('div');
+      card.id = rowId;
+      card.className = 'kegiatan-item bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 animate-fade-in transition';
+      card.innerHTML = `
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <span class="kegiatan-number text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+            Kegiatan #${listEl.children.length + 1}
+          </span>
+          <button
+            type="button"
+            onclick="hapusBarisKegiatan('${rowId}')"
+            class="btn-hapus-baris inline-flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition cursor-pointer"
+            title="Hapus baris kegiatan ini"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Hapus
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Field 1: Kegiatan (Hanya tampil jika Jenis = Biasa) -->
+          <div id="${rowId}-kegiatan-wrapper" class="md:col-span-6">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Kegiatan <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="kegiatan"
+              placeholder="Tuliskan uraian kegiatan yang dikerjakan..."
+              class="field-kegiatan w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+
+          <!-- Field 2: Jenis (Dropdown: Biasa, Verifikasi, Arsip Kacau, Jelita) -->
+          <div id="${rowId}-jenis-wrapper" class="md:col-span-3">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Jenis <span class="text-rose-500">*</span>
+            </label>
+            <select
+              name="jenis"
+              onchange="handleJenisChange(this, '${rowId}')"
+              class="field-jenis w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+            >
+              <option value="Biasa" selected>Biasa</option>
+              <option value="Verifikasi">Verifikasi</option>
+              <option value="Arsip Kacau">Arsip Kacau</option>
+              <option value="Jelita">Jelita</option>
+            </select>
+          </div>
+
+          <!-- Field 3: Durasi (jam) (Teks Biasa / Angka) -->
+          <div id="${rowId}-durasi-wrapper" class="md:col-span-3">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Durasi (jam) <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              name="durasi"
+              oninput="updateTotalDurasiPreview()"
+              placeholder="Contoh: 2 atau 1.5"
+              class="field-durasi w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+
+          <!-- Field Tambahan: Usulan (untuk Verifikasi) / NIP (untuk Arsip Kacau & Jelita) -->
+          <div id="${rowId}-extra-wrapper" class="hidden md:col-span-4 animate-fade-in">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+              <span id="${rowId}-extra-title">NIP</span>
+            </label>
+            <input
+              type="text"
+              name="extra"
+              placeholder="Masukkan total NIP yang dicapai..."
+              class="field-extra w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+        </div>
+      `;
+
+      listEl.appendChild(card);
+      refreshKegiatanNumbers();
+      updateTotalDurasiPreview();
+    }
+
+    /**
+     * Mengatur Visibilitas Field Kegiatan & Judul Field Tambahan (Usulan / NIP) Berdasarkan Jenis
+     */
+    function handleJenisChange(selectEl, rowId) {
+      const kegiatanWrapper = document.getElementById(`${rowId}-kegiatan-wrapper`);
+      const kegiatanInput = kegiatanWrapper.querySelector('.field-kegiatan');
+      const jenisWrapper = document.getElementById(`${rowId}-jenis-wrapper`);
+      const durasiWrapper = document.getElementById(`${rowId}-durasi-wrapper`);
+      const extraWrapper = document.getElementById(`${rowId}-extra-wrapper`);
+      const extraTitle = document.getElementById(`${rowId}-extra-title`);
+      const extraInput = extraWrapper.querySelector('.field-extra');
+
+      const selectedJenis = selectEl.value;
+
+      if (JENIS_NON_BIASA.includes(selectedJenis)) {
+        // 1. Sembunyikan/hapus field Kegiatan saat memilih Verifikasi / Arsip Kacau / Jelita
+        kegiatanWrapper.classList.add('hidden');
+        kegiatanInput.value = '';
+        kegiatanInput.classList.remove('border-rose-500');
+
+        // Atur proporsi kolom grid agar 3 field aktif (Jenis, Durasi, Usulan/NIP) sejajar rapi
+        jenisWrapper.className = 'md:col-span-4';
+        durasiWrapper.className = 'md:col-span-4';
+
+        // 2. Tampilkan field tambahan & ubah judul menjadi Usulan jika memilih Verifikasi
+        extraWrapper.classList.remove('hidden');
+        if (selectedJenis === 'Verifikasi') {
+          extraTitle.textContent = 'Usulan';
+          extraInput.placeholder = 'Masukkan total Usulan yang dicapai...';
+        } else {
+          extraTitle.textContent = 'NIP';
+          extraInput.placeholder = 'Masukkan total NIP yang dicapai...';
+        }
+
+        setTimeout(() => extraInput.focus(), 50);
+      } else {
+        // Kembalikan field Kegiatan saat memilih Biasa
+        kegiatanWrapper.classList.remove('hidden');
+        jenisWrapper.className = 'md:col-span-3';
+        durasiWrapper.className = 'md:col-span-3';
+
+        // Sembunyikan field tambahan
+        extraWrapper.classList.add('hidden');
+        extraInput.value = '';
+      }
+    }
+
+    /**
+     * Menghapus Baris Kegiatan (Minimal tersisa 1 baris)
+     */
+    function hapusBarisKegiatan(rowId) {
+      const listEl = document.getElementById('kegiatan-list');
+      if (listEl.children.length <= 1) {
+        showToast('Minimal harus terdapat 1 baris kegiatan.', 'warning');
+        return;
+      }
+      const target = document.getElementById(rowId);
+      if (target) {
+        target.remove();
+        refreshKegiatanNumbers();
+        updateTotalDurasiPreview();
+      }
+    }
+
+    /**
+     * Memperbarui Nomor Urut & Badge Jumlah Kegiatan
+     */
+    function refreshKegiatanNumbers() {
+      const items = document.querySelectorAll('#kegiatan-list .kegiatan-item');
+      items.forEach((item, index) => {
+        const badge = item.querySelector('.kegiatan-number');
+        if (badge) badge.textContent = `Kegiatan #${index + 1}`;
+        const delBtn = item.querySelector('.btn-hapus-baris');
+        if (delBtn) {
+          delBtn.classList.toggle('hidden', items.length <= 1);
+        }
+      });
+      document.getElementById('badge-jumlah-kegiatan').textContent = `${items.length} Kegiatan`;
+    }
+
+    /**
+     * Menghitung Total Durasi (Jam) Real-time di Halaman Kedua
+     */
+    function updateTotalDurasiPreview() {
+      const durasiInputs = document.querySelectorAll('#kegiatan-list .field-durasi');
+      let total = 0;
+      durasiInputs.forEach((input) => {
+        const normalized = input.value.replace(',', '.').trim();
+        const val = parseFloat(normalized);
+        if (!isNaN(val) && val > 0) {
+          total += val;
+        }
+      });
+      const formatted = Number.isInteger(total) ? total : total.toFixed(2).replace(/\.?0+$/, '');
+      document.getElementById('total-durasi-preview').textContent = `${formatted} Jam`;
+    }
+
+    /**
+     * HALAMAN KEDUA: Validasi dan Simpan Seluruh Pencatatan Kinerja
+     */
+    async function simpanSemuaKinerja() {
+      if (!lockedPegawai) {
+        showToast('Sesi petugas tidak ditemukan. Kembali ke halaman pertama.', 'error');
+        switchView('view-home');
+        return;
+      }
+
+      const tanggal = document.getElementById('input-tanggal-kinerja').value;
+      if (!tanggal) {
+        showToast('Silakan pilih tanggal kinerja terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const items = document.querySelectorAll('#kegiatan-list .kegiatan-item');
+      const recordsToSave = [];
+      let isValid = true;
+
+      items.forEach((item, idx) => {
+        const kegiatanInput = item.querySelector('.field-kegiatan');
+        const jenisSelect = item.querySelector('.field-jenis');
+        const durasiInput = item.querySelector('.field-durasi');
+        const extraInput = item.querySelector('.field-extra');
+
+        const jenis = jenisSelect.value;
+        const isNonBiasa = JENIS_NON_BIASA.includes(jenis);
+        const kegiatan = isNonBiasa ? '-' : kegiatanInput.value.trim();
+        const durasiRaw = durasiInput.value.replace(',', '.').trim();
+        const durasiNum = parseFloat(durasiRaw);
+        // Field Usulan / NIP bebas diisi tanpa ketentuan aturan validasi apa pun
+        const extraRaw = extraInput ? extraInput.value.trim() : '';
+
+        // Reset border error
+        [kegiatanInput, durasiInput].forEach((el) => {
+          if (el) el.classList.remove('border-rose-500');
+        });
+
+        // Field Kegiatan hanya divalidasi jika jenis = Biasa
+        if (!isNonBiasa && !kegiatan) {
+          kegiatanInput.classList.add('border-rose-500');
+          isValid = false;
+        }
+
+        if (!durasiRaw || isNaN(durasiNum) || durasiNum <= 0) {
+          durasiInput.classList.add('border-rose-500');
+          isValid = false;
+        }
+
+        if (isValid) {
+          recordsToSave.push({
+            id: `KIN-${Date.now()}-${idx + 1}`,
+            createdAt: new Date().toISOString(),
+            tanggal: tanggal,
+            pegawai: lockedPegawai,
+            kegiatan: kegiatan,
+            jenis: jenis,
+            nip: isNonBiasa && extraRaw !== '' ? extraRaw : '-',
+            durasi: durasiNum,
+          });
+        }
+      });
+
+      if (!isValid || recordsToSave.length !== items.length) {
+        showToast('Mohon lengkapi isian wajib dan pastikan Durasi (jam) diisi dengan angka yang valid.', 'error');
+        return;
+      }
+
+      // Set status tombol menjadi loading
+      const btnSimpan = document.getElementById('btn-simpan-kinerja');
+      const textSimpan = document.getElementById('text-simpan');
+      btnSimpan.disabled = true;
+      textSimpan.textContent = 'Menyimpan...';
+
+      try {
+        // 1. Simpan ke penyimpanan lokal sebagai cadangan instan
+        const existingLocal = loadLocalRecords();
+        const updatedLocal = [...existingLocal, ...recordsToSave];
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(updatedLocal));
+        allRecords = updatedLocal;
+
+        // 2. Kirim ke Google Spreadsheet jika URL Web App Apps Script sudah dikonfigurasi
+        const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+        if (gasUrl) {
+          const response = await fetch(gasUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8',
+            },
+            body: JSON.stringify({ records: recordsToSave }),
+          });
+          const result = await response.json();
+          if (result.status !== 'success') {
+            throw new Error(result.message || 'Gagal menulis ke Google Spreadsheet');
+          }
+          showToast(`Berhasil menyimpan ${recordsToSave.length} kegiatan ke Google Spreadsheet!`, 'success');
+        } else {
+          showToast(`Tersimpan (${recordsToSave.length} kegiatan). Hubungkan URL Apps Script di menu Setup Sync agar otomatis masuk ke Spreadsheet.`, 'success');
+        }
+
+        // Reset baris kegiatan menjadi 1 baris kosong baru setelah berhasil disimpan
+        const listEl = document.getElementById('kegiatan-list');
+        listEl.innerHTML = '';
+        kegiatanCounter = 0;
+        tambahBarisKegiatan();
+      } catch (err) {
+        console.error(err);
+        showToast(`Data tersimpan lokal, namun gagal sinkron ke Spreadsheet: ${err.message}`, 'warning');
+      } finally {
+        btnSimpan.disabled = false;
+        textSimpan.textContent = 'Simpan';
+      }
+    }
+
+    /**
+     * Membaca Data Lokal dari localStorage
+     */
+    function loadLocalRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    /**
+     * Sinkronisasi Data dari Google Spreadsheet (via Apps Script Web App atau Public GViz)
+     */
+    async function syncFromDatabase(notify = false) {
+      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+      const localData = loadLocalRecords();
+
+      if (gasUrl) {
+        try {
+          const res = await fetch(gasUrl);
+          const json = await res.json();
+          if (json.status === 'success' && Array.isArray(json.data)) {
+            allRecords = json.data;
+            localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(allRecords));
+            renderRekapData();
+            if (notify) showToast('Data berhasil disinkronkan dari Google Spreadsheet.', 'success');
+            return;
+          }
+        } catch (err) {
+          console.warn('Gagal membaca via Apps Script, menggunakan data lokal:', err);
+          if (notify) showToast('Gagal memuat dari Apps Script, menampilkan data tersimpan.', 'warning');
+        }
+      } else {
+        // Coba baca langsung dari Google Visualization API jika spreadsheet bersifat publik
+        try {
+          const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json`;
+          const res = await fetch(gvizUrl);
+          if (res.ok) {
+            const text = await res.text();
+            const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S\w]+)\);/);
+            if (match && match[1]) {
+              const parsed = JSON.parse(match[1]);
+              const rows = parsed.table.rows || [];
+              if (rows.length > 0) {
+                const sheetRecords = rows
+                  .map((r, i) => {
+                    const c = r.c || [];
+                    return {
+                      id: c[0]?.v ? String(c[0].v) : `SHEET-${i}`,
+                      createdAt: c[1]?.v ? String(c[1].v) : '',
+                      tanggal: c[2]?.f || (c[2]?.v ? String(c[2].v) : ''),
+                      pegawai: c[3]?.v ? String(c[3].v) : '',
+                      kegiatan: c[4]?.v ? String(c[4].v) : '-',
+                      jenis: c[5]?.v ? String(c[5].v) : 'Biasa',
+                      nip: c[6]?.v ? String(c[6].v) : '-',
+                      durasi: c[7]?.v ? Number(c[7].v) : 0,
+                    };
+                  })
+                  .filter((item) => DAFTAR_PEGAWAI.includes(item.pegawai));
+
+                if (sheetRecords.length > 0) {
+                  allRecords = sheetRecords;
+                  renderRekapData();
+                  if (notify) showToast('Data berhasil dimuat dari Google Spreadsheet.', 'success');
+                  return;
+                }
+              }
+            }
+          }
+        } catch (e) {
+          // Spreadsheet private, gunakan data lokal
+        }
+      }
+
+      allRecords = localData;
+      renderRekapData();
+      if (notify && !gasUrl) {
+        showToast('Menampilkan data lokal. Atur URL Apps Script pada Setup Sync untuk membaca langsung dari Spreadsheet.', 'info');
+      }
+    }
+
+    /**
+     * HALAMAN REKAP KINERJA: Membuka Tampilan Rekap
+     */
+    function openRekapView() {
+      // Set default rentang bulan ini jika belum diisi
+      const startEl = document.getElementById('filter-start-date');
+      const endEl = document.getElementById('filter-end-date');
+      if (!startEl.value || !endEl.value) {
+        setDatePreset('month', false);
+      }
+      switchView('view-rekap');
+      syncFromDatabase(false);
+    }
+
+    /**
+     * Preset Filter Rentang Tanggal Cepat pada Rekap Kinerja
+     */
+    function setDatePreset(preset, shouldRender = true) {
+      const startEl = document.getElementById('filter-start-date');
+      const endEl = document.getElementById('filter-end-date');
+      const today = new Date();
+      const offset = today.getTimezoneOffset();
+      const localNow = new Date(today.getTime() - offset * 60 * 1000);
+      const todayStr = localNow.toISOString().split('T')[0];
+
+      if (preset === 'today') {
+        startEl.value = todayStr;
+        endEl.value = todayStr;
+      } else if (preset === '7days') {
+        const past = new Date(localNow);
+        past.setDate(past.getDate() - 6);
+        startEl.value = past.toISOString().split('T')[0];
+        endEl.value = todayStr;
+      } else if (preset === 'month') {
+        const firstDay = new Date(localNow.getFullYear(), localNow.getMonth(), 1);
+        const firstStr = new Date(firstDay.getTime() - offset * 60 * 1000).toISOString().split('T')[0];
+        startEl.value = firstStr;
+        endEl.value = todayStr;
+      } else if (preset === 'all') {
+        startEl.value = '';
+        endEl.value = '';
+      }
+
+      if (shouldRender) {
+        renderRekapData();
+      }
+    }
+
+    /**
+     * Merender Kartu Ringkasan Tiap Pegawai & Tabel Rincian Rekap Kinerja
+     */
+    function renderRekapData() {
+      const startDate = document.getElementById('filter-start-date').value;
+      const endDate = document.getElementById('filter-end-date').value;
+      const pegawaiFilter = document.getElementById('filter-pegawai').value;
+
+      // Filter berdasarkan rentang waktu & pegawai
+      const filtered = allRecords.filter((rec) => {
+        if (startDate && rec.tanggal < startDate) return false;
+        if (endDate && rec.tanggal > endDate) return false;
+        if (pegawaiFilter !== 'ALL' && rec.pegawai !== pegawaiFilter) return false;
+        return true;
+      });
+
+      // Urutkan terbaru ke terlama
+      filtered.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+
+      // 1. Render Kartu Ringkasan Tiap Pegawai (Nana, Riyandi, Ticha)
+      const summaryContainer = document.getElementById('rekap-summary-cards');
+      const targetEmployees = pegawaiFilter === 'ALL' ? DAFTAR_PEGAWAI : [pegawaiFilter];
+
+      summaryContainer.innerHTML = targetEmployees
+        .map((nama) => {
+          const empRows = filtered.filter((r) => r.pegawai === nama);
+          const totalJam = empRows.reduce((acc, r) => acc + (Number(r.durasi) || 0), 0);
+          const formattedJam = Number.isInteger(totalJam) ? totalJam : totalJam.toFixed(2).replace(/\.?0+$/, '');
+
+          // Akumulasi angka total NIP / Usulan apabila diisi angka
+          const totalExtra = empRows.reduce((acc, r) => {
+            const parsedVal = parseFloat(String(r.nip || '').replace(',', '.'));
+            return !isNaN(parsedVal) ? acc + parsedVal : acc;
+          }, 0);
+          const formattedExtra = Number.isInteger(totalExtra) ? totalExtra : totalExtra.toFixed(2).replace(/\.?0+$/, '');
+
+          const countJenis = {
+            Biasa: empRows.filter((r) => r.jenis === 'Biasa').length,
+            Verifikasi: empRows.filter((r) => r.jenis === 'Verifikasi').length,
+            'Arsip Kacau': empRows.filter((r) => r.jenis === 'Arsip Kacau').length,
+            Jelita: empRows.filter((r) => r.jenis === 'Jelita').length,
+          };
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm">
+                    ${escapeHtml(nama.charAt(0))}
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">${escapeHtml(nama)}</h4>
+                    <span class="text-xs text-slate-500">${empRows.length} Kegiatan &bull; ${formattedExtra} NIP/Usulan</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span class="text-lg font-bold text-emerald-700">${formattedJam}</span>
+                  <span class="block text-[11px] font-medium text-slate-500">Total Jam</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5 pt-3 border-t border-slate-100 text-[11px]">
+                <div class="flex justify-between px-2 py-1 rounded bg-slate-50 text-slate-600">
+                  <span>Biasa</span><strong class="text-slate-800">${countJenis.Biasa}</strong>
+                </div>
+                <div class="flex justify-between px-2 py-1 rounded bg-emerald-50/70 text-emerald-700">
+                  <span>Verifikasi</span><strong>${countJenis.Verifikasi}</strong>
+                </div>
+                <div class="flex justify-between px-2 py-1 rounded bg-amber-50/70 text-amber-700">
+                  <span>Arsip Kacau</span><strong>${countJenis['Arsip Kacau']}</strong>
+                </div>
+                <div class="flex justify-between px-2 py-1 rounded bg-purple-50/70 text-purple-700">
+                  <span>Jelita</span><strong>${countJenis.Jelita}</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // 2. Render Tabel Rincian
+      const tbody = document.getElementById('rekap-table-body');
+      document.getElementById('rekap-total-rows').textContent = `${filtered.length} Data`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 px-4 text-center text-sm text-slate-500">
+              Tidak ada data kinerja yang ditemukan pada rentang waktu ini.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const badgeColors = {
+        Biasa: 'bg-slate-100 text-slate-700 border-slate-200',
+        Verifikasi: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Arsip Kacau': 'bg-amber-50 text-amber-700 border-amber-200',
+        Jelita: 'bg-purple-50 text-purple-700 border-purple-200',
+      };
+
+      tbody.innerHTML = filtered
+        .map((row, idx) => {
+          const badgeClass = badgeColors[row.jenis] || badgeColors.Biasa;
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4 text-xs text-slate-500">${idx + 1}</td>
+              <td class="py-3 px-4 text-xs sm:text-sm font-medium text-slate-700 whitespace-nowrap">${escapeHtml(row.tanggal)}</td>
+              <td class="py-3 px-4 text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(row.pegawai)}</td>
+              <td class="py-3 px-4 text-xs sm:text-sm text-slate-700 min-w-[180px]">${escapeHtml(row.kegiatan || '-')}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
+                  ${escapeHtml(row.jenis)}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">${escapeHtml(row.nip || '-')}</td>
+              <td class="py-3 px-4 text-xs sm:text-sm font-bold text-slate-900 text-right whitespace-nowrap">${escapeHtml(row.durasi)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Unduh Rekap Kinerja dalam Format CSV
+     */
+    function exportRekapCSV() {
+      const startDate = document.getElementById('filter-start-date').value;
+      const endDate = document.getElementById('filter-end-date').value;
+      const pegawaiFilter = document.getElementById('filter-pegawai').value;
+
+      const filtered = allRecords.filter((rec) => {
+        if (startDate && rec.tanggal < startDate) return false;
+        if (endDate && rec.tanggal > endDate) return false;
+        if (pegawaiFilter !== 'ALL' && rec.pegawai !== pegawaiFilter) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        showToast('Tidak ada data pada rentang ini untuk diunduh.', 'warning');
+        return;
+      }
+
+      const headers = ['No', 'Tanggal Kinerja', 'Nama Pegawai', 'Kegiatan', 'Jenis', 'Total NIP / Usulan', 'Durasi (Jam)'];
+      const rows = filtered.map((r, i) => [
+        i + 1,
+        `"${r.tanggal}"`,
+        `"${r.pegawai}"`,
+        `"${String(r.kegiatan || '-').replace(/"/g, '""')}"`,
+        `"${r.jenis}"`,
+        `"${r.nip || '-'}"`,
+        r.durasi,
+      ]);
+
+      const csvContent = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Rekap_Kinerja_${startDate || 'Awal'}_sd_${endDate || 'Akhir'}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('File CSV rekap kinerja berhasil diunduh.', 'success');
+    }
+
+    /**
+     * Modal Pengaturan Google Apps Script
+     */
+    function openConfigModal() {
+      const modal = document.getElementById('modal-config');
+      const inputUrl = document.getElementById('input-gas-url');
+      inputUrl.value = localStorage.getItem(STORAGE_KEY_GAS_URL) || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfigModal() {
+      const modal = document.getElementById('modal-config');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById('input-gas-url').value.trim();
+      if (!val) {
+        localStorage.removeItem(STORAGE_KEY_GAS_URL);
+        updateDbStatusBadge();
+        showToast('URL Apps Script dihapus. Sistem berjalan dalam mode lokal.', 'info');
+        closeConfigModal();
+        return;
+      }
+      if (!val.startsWith('https://script.google.com/')) {
+        showToast('URL harus diawali dengan https://script.google.com/...', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_GAS_URL, val);
+      updateDbStatusBadge();
+      showToast('URL Google Apps Script berhasil disimpan!', 'success');
+      closeConfigModal();
+    }
+
+    function copyGasCode() {
+      const codeText = document.getElementById('gas-script-source').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = codeText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode Google Apps Script berhasil disalin ke clipboard!', 'success');
+      } catch (err) {
+        showToast('Gagal menyalin otomatis. Silakan blok dan salin kode secara manual.', 'warning');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function updateDbStatusBadge() {
+      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+      const dot = document.getElementById('db-status-dot');
+      const text = document.getElementById('db-status-text');
+      if (gasUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.textContent = 'Sheets Terhubung';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = 'Setup Sync';
+      }
+    }
+
+    /**
+     * Inisialisasi Saat Halaman Dimuat
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateDbStatusBadge();
+      allRecords = loadLocalRecords();
+    });
+  </script>
+</body>
+</html>
