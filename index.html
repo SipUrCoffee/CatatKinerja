@@ -22,7 +22,6 @@
     };
   </script>
   <style>
-    /* Styling tambahan untuk animasi halus dan kalender */
     body {
       font-family: 'Inter', sans-serif;
       background-color: #f8fafc;
@@ -44,7 +43,6 @@
       animation: fadeSlideIn 0.25s ease-out forwards;
     }
 
-    /* Membuat seluruh area input date bisa memicu popup kalender */
     input[type="date"]::-webkit-calendar-picker-indicator {
       cursor: pointer;
       opacity: 0.75;
@@ -192,7 +190,7 @@
     </section>
 
     <!-- ===================================================================
-         HALAMAN KEDUA: FORM PENGISIAN KINERJA PEGAWAI TERKUNCI
+         HALAMAN KEDUA: FORM PENGISIAN & PERUBAHAN KINERJA HARI YANG SAMA
     ==================================================================== -->
     <section id="view-input" class="hidden animate-fade-in">
       <!-- Banner Petugas Terkunci & Tombol Kembali -->
@@ -255,13 +253,16 @@
             <input
               type="date"
               id="input-tanggal-kinerja"
-              onchange="updateTanggalLabel()"
+              onchange="handleTanggalChange()"
               class="sr-only"
               aria-label="Pilih Tanggal Kinerja"
             />
           </div>
         </div>
       </div>
+
+      <!-- Banner Info Status Edit Hari yang Sama / Kunci Tanggal Lampau -->
+      <div id="same-day-status-banner" class="hidden mb-5 rounded-2xl border p-4 text-xs sm:text-sm flex items-start gap-3 animate-fade-in"></div>
 
       <!-- Daftar Dinamis Field Kegiatan -->
       <div class="space-y-4 mb-6">
@@ -299,7 +300,7 @@
             <span class="text-base sm:text-lg font-bold text-slate-900" id="total-durasi-preview">0 Jam</span>
           </div>
           <p class="text-xs text-slate-500 max-w-xs">
-            Pastikan kolom isian yang tampil telah terisi dengan benar sebelum menekan tombol <strong>Simpan</strong>.
+            Perubahan kegiatan hanya dapat dilakukan apabila Anda mengakses halaman ini pada hari yang sama.
           </p>
         </div>
 
@@ -412,6 +413,9 @@
         </div>
       </div>
 
+      <!-- Ringkasan Total Akumulasi Rentang Waktu Terpilih (Kegiatan, Jam, Usulan, NIP) -->
+      <div id="rekap-overall-accumulation" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6"></div>
+
       <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) -->
       <div id="rekap-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
 
@@ -429,13 +433,14 @@
                 <th class="py-3 px-4">No</th>
                 <th class="py-3 px-4">Tanggal</th>
                 <th class="py-3 px-4">Nama Pegawai</th>
-                <th class="py-3 px-4">Kegiatan</th>
                 <th class="py-3 px-4">Jenis</th>
-                <th class="py-3 px-4">Total NIP / Usulan</th>
+                <th class="py-3 px-4">Kegiatan</th>
+                <th class="py-3 px-4">NIP / Usulan</th>
                 <th class="py-3 px-4 text-right">Durasi (Jam)</th>
               </tr>
             </thead>
             <tbody id="rekap-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot id="rekap-table-foot" class="bg-slate-50 border-t-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-900"></tfoot>
           </table>
         </div>
       </div>
@@ -464,7 +469,7 @@
       <!-- Modal Body -->
       <div class="p-6 overflow-y-auto space-y-5 text-sm">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-900 text-xs leading-relaxed">
-          Agar tombol <strong>Simpan</strong> dapat menulis baris baru langsung ke Google Spreadsheet Anda secara otomatis dari browser, pasang kode <strong>Google Apps Script</strong> berikut pada Spreadsheet tersebut, lalu tempelkan URL Web App-nya di bawah ini.
+          Agar tombol <strong>Simpan</strong> dapat menyimpan data baru maupun memperbarui perubahan kegiatan hari ini langsung ke Google Spreadsheet Anda, pasang kode <strong>Google Apps Script (Code.gs)</strong> terbaru dan tempelkan URL Web App-nya di bawah ini.
         </div>
 
         <!-- Input URL Web App Apps Script -->
@@ -489,94 +494,12 @@
           </div>
         </div>
 
-        <!-- Langkah Pemasangan & Kode Apps Script -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Kode Google Apps Script (Code.gs)</span>
-            <button
-              type="button"
-              onclick="copyGasCode()"
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium transition cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-              Salin Kode Script
-            </button>
-          </div>
-          <pre id="gas-script-source" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs overflow-x-auto leading-relaxed font-mono select-all">const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
-const SHEET_NAME = 'Kinerja';
-
-function getOrCreateSheet() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  let sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-  }
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['ID', 'Waktu Input', 'Tanggal Kinerja', 'Nama Pegawai', 'Kegiatan', 'Jenis', 'NIP / Usulan', 'Durasi (Jam)']);
-    sheet.getRange(1, 1, 1, 8).setFontWeight('bold');
-  }
-  return sheet;
-}
-
-function doGet(e) {
-  try {
-    const sheet = getOrCreateSheet();
-    const data = sheet.getDataRange().getValues();
-    if (data.length <= 1) {
-      return ContentService.createTextOutput(JSON.stringify({ status: 'success', data: [] }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    const rows = data.slice(1).map(r => ({
-      id: String(r[0] || ''),
-      createdAt: String(r[1] || ''),
-      tanggal: r[2] instanceof Date ? Utilities.formatDate(r[2], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(r[2] || ''),
-      pegawai: String(r[3] || ''),
-      kegiatan: String(r[4] || '-'),
-      jenis: String(r[5] || ''),
-      nip: String(r[6] || '-'),
-      durasi: parseFloat(r[7]) || 0
-    }));
-    return ContentService.createTextOutput(JSON.stringify({ status: 'success', data: rows }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doPost(e) {
-  try {
-    const payload = JSON.parse(e.postData.contents);
-    const sheet = getOrCreateSheet();
-    const records = payload.records || [];
-    records.forEach(item => {
-      sheet.appendRow([
-        item.id || Utilities.getUuid(),
-        item.createdAt || new Date().toISOString(),
-        item.tanggal,
-        item.pegawai,
-        item.kegiatan || '-',
-        item.jenis,
-        item.nip || '-',
-        Number(item.durasi)
-      ]);
-    });
-    return ContentService.createTextOutput(JSON.stringify({ status: 'success', saved: records.length }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}</pre>
-          <ol class="mt-3 space-y-1 text-xs text-slate-600 list-decimal list-inside">
-            <li>Buka Google Spreadsheet Anda, lalu klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</li>
-            <li>Hapus kode bawaan, tempelkan kode di atas, lalu klik ikon <strong>Simpan (Save)</strong>.</li>
-            <li>Klik <strong>Terapkan (Deploy) &rarr; Deployment baru &rarr; Jenis: Aplikasi Web</strong>.</li>
-            <li>Setel <em>Yang memiliki akses</em> menjadi <strong>Siapa saja (Anyone)</strong>, klik Terapkan, lalu salin URL Web App ke kolom di atas.</li>
-          </ol>
-        </div>
+        <ol class="space-y-1 text-xs text-slate-600 list-decimal list-inside">
+          <li>Buka Google Spreadsheet Anda, lalu klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</li>
+          <li>Tempelkan kode terbaru <strong>Code.gs</strong>, lalu klik ikon <strong>Simpan (Save)</strong>.</li>
+          <li>Klik <strong>Terapkan (Deploy) &rarr; Kelola deployment &rarr; Edit &rarr; Versi baru</strong> (atau <strong>Deployment baru &rarr; Aplikasi Web</strong> dengan akses <strong>Siapa saja</strong>).</li>
+          <li>Salin URL Web App yang berakhiran <code>/exec</code> ke kolom di atas.</li>
+        </ol>
       </div>
 
       <!-- Modal Footer -->
@@ -598,7 +521,6 @@ function doPost(e) {
     const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
     const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v1';
     const STORAGE_KEY_GAS_URL = 'kinerja_pegawai_gas_url_v1';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/https://docs.google.com/spreadsheets/d/1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc/edit?gid=0#gid=0/exec';
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
     const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita'];
 
@@ -689,9 +611,9 @@ function doPost(e) {
     }
 
     /**
-     * HALAMAN PERTAMA -> HALAMAN KEDUA: Mengunci Petugas Terpilih
+     * HALAMAN PERTAMA -> HALAMAN KEDUA: Mengunci Petugas Terpilih & Memuat Data Hari Ini
      */
-    function handlePilihPetugas() {
+    async function handlePilihPetugas() {
       const selectEl = document.getElementById('select-pegawai');
       const errorEl = document.getElementById('home-error-msg');
       const selected = selectEl.value;
@@ -711,18 +633,16 @@ function doPost(e) {
       document.getElementById('locked-pegawai-name').textContent = lockedPegawai;
       document.getElementById('locked-avatar').textContent = lockedPegawai.charAt(0).toUpperCase();
 
-      // Reset form halaman kedua dengan tanggal hari ini & 1 baris kegiatan kosong
+      // Set tanggal default ke hari ini
       const tanggalInput = document.getElementById('input-tanggal-kinerja');
       tanggalInput.value = getTodayISO();
       updateTanggalLabel();
 
-      const container = document.getElementById('kegiatan-list');
-      container.innerHTML = '';
-      kegiatanCounter = 0;
-      tambahBarisKegiatan();
-
       switchView('view-input');
-      showToast(`Petugas ${lockedPegawai} dikunci untuk pengisian kinerja.`, 'success');
+
+      // Sinkronkan data terbaru dari database agar riwayat input hari ini dapat diedit
+      await syncFromDatabase(false, false);
+      loadFormForSelectedDate();
     }
 
     /**
@@ -760,21 +680,113 @@ function doPost(e) {
     }
 
     /**
-     * HALAMAN KEDUA: Menambahkan Satu Set Field Kosong Kegiatan
+     * Handler Ketika Tanggal Kinerja Berubah di Kalender
      */
-    function tambahBarisKegiatan() {
+    function handleTanggalChange() {
+      updateTanggalLabel();
+      loadFormForSelectedDate();
+    }
+
+    /**
+     * Memuat Form Berdasarkan Tanggal Terpilih:
+     * - Jika tanggal == hari ini (same day), muat kegiatan yang sudah diinput hari ini agar dapat diubah.
+     * - Jika tanggal != hari ini, kunci perubahan data lama dan tampilkan form pengisian baru.
+     */
+    function loadFormForSelectedDate() {
+      const selectedDate = document.getElementById('input-tanggal-kinerja').value;
+      const todayStr = getTodayISO();
+      const isSameDay = selectedDate === todayStr;
+
+      const listEl = document.getElementById('kegiatan-list');
+      const bannerEl = document.getElementById('same-day-status-banner');
+      listEl.innerHTML = '';
+      kegiatanCounter = 0;
+
+      const matchingRecords = allRecords.filter(
+        (rec) => rec.pegawai === lockedPegawai && rec.tanggal === selectedDate
+      );
+
+      if (isSameDay && matchingRecords.length > 0) {
+        // Tampilkan banner bahwa data hari ini dimuat untuk dapat diedit
+        bannerEl.className = 'mb-5 rounded-2xl border border-emerald-200 bg-emerald-50/80 text-emerald-900 p-4 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
+        bannerEl.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <div>
+            <p class="font-semibold">Mode Perubahan Kinerja Hari Ini (${matchingRecords.length} Kegiatan Tersimpan)</p>
+            <p class="text-xs text-emerald-800 mt-0.5">
+              Anda mengakses halaman ini pada hari yang sama. Silakan ubah rincian kegiatan yang sudah diinput di bawah ini, hapus baris yang tidak diperlukan, atau klik <strong>Tambah Kegiatan</strong> lalu tekan <strong>Simpan</strong>.
+            </p>
+          </div>
+        `;
+        bannerEl.classList.remove('hidden');
+
+        // Muat setiap kegiatan hari ini ke dalam form agar bisa langsung diedit
+        matchingRecords.forEach((rec) => {
+          tambahBarisKegiatan(rec);
+        });
+        showToast(`Memuat ${matchingRecords.length} kegiatan hari ini untuk dapat diubah.`, 'info');
+      } else if (!isSameDay && matchingRecords.length > 0) {
+        // Tanggal bukan hari ini & sudah ada data lama -> kunci data lama, hanya bisa tambah input baru
+        bannerEl.className = 'mb-5 rounded-2xl border border-amber-200 bg-amber-50/80 text-amber-900 p-4 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
+        bannerEl.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <div>
+            <p class="font-semibold">Data Kinerja Sebelumnya Terkunci (${matchingRecords.length} Kegiatan)</p>
+            <p class="text-xs text-amber-800 mt-0.5">
+              Perubahan kegiatan yang telah diinput hanya dapat dilakukan pada hari yang sama. Anda tetap dapat menambahkan kegiatan baru untuk tanggal ini.
+            </p>
+          </div>
+        `;
+        bannerEl.classList.remove('hidden');
+        tambahBarisKegiatan();
+      } else {
+        bannerEl.classList.add('hidden');
+        tambahBarisKegiatan();
+      }
+    }
+
+    /**
+     * HALAMAN KEDUA: Menambahkan Satu Set Field Kegiatan
+     * Urutan Field: 1. Jenis | 2. Kegiatan | 3. Durasi (jam) | (+ Usulan / NIP kondisional)
+     *
+     * @param {Object|null} existingRecord Data kinerja jika memuat catatan hari ini untuk diedit
+     */
+    function tambahBarisKegiatan(existingRecord = null) {
       kegiatanCounter += 1;
       const rowId = `kegiatan-row-${kegiatanCounter}`;
       const listEl = document.getElementById('kegiatan-list');
 
+      const isSavedToday = Boolean(existingRecord && existingRecord.id);
+      const initialJenis = existingRecord && existingRecord.jenis ? existingRecord.jenis : 'Biasa';
+      const initialKegiatan = existingRecord && existingRecord.kegiatan && existingRecord.kegiatan !== '-' ? existingRecord.kegiatan : '';
+      const initialDurasi = existingRecord && existingRecord.durasi !== undefined ? existingRecord.durasi : '';
+      const initialExtra = existingRecord && existingRecord.nip && existingRecord.nip !== '-' ? existingRecord.nip : '';
+
       const card = document.createElement('div');
       card.id = rowId;
       card.className = 'kegiatan-item bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 animate-fade-in transition';
+
+      if (isSavedToday) {
+        card.dataset.recordId = existingRecord.id;
+        card.dataset.createdAt = existingRecord.createdAt || new Date().toISOString();
+      }
+
       card.innerHTML = `
-        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-          <span class="kegiatan-number text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
-            Kegiatan #${listEl.children.length + 1}
-          </span>
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="kegiatan-number text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+              Kegiatan #${listEl.children.length + 1}
+            </span>
+            ${
+              isSavedToday
+                ? `<span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">Tersimpan Hari Ini &bull; Dapat Diedit</span>`
+                : ''
+            }
+          </div>
           <button
             type="button"
             onclick="hapusBarisKegiatan('${rowId}')"
@@ -789,7 +801,24 @@ function doPost(e) {
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-          <!-- Field 1: Kegiatan (Hanya tampil jika Jenis = Biasa) -->
+          <!-- Field 1 (Ditukar): Jenis (Dropdown: Biasa, Verifikasi, Arsip Kacau, Jelita) -->
+          <div id="${rowId}-jenis-wrapper" class="md:col-span-3">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Jenis <span class="text-rose-500">*</span>
+            </label>
+            <select
+              name="jenis"
+              onchange="handleJenisChange(this, '${rowId}', true)"
+              class="field-jenis w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+            >
+              <option value="Biasa" ${initialJenis === 'Biasa' ? 'selected' : ''}>Biasa</option>
+              <option value="Verifikasi" ${initialJenis === 'Verifikasi' ? 'selected' : ''}>Verifikasi</option>
+              <option value="Arsip Kacau" ${initialJenis === 'Arsip Kacau' ? 'selected' : ''}>Arsip Kacau</option>
+              <option value="Jelita" ${initialJenis === 'Jelita' ? 'selected' : ''}>Jelita</option>
+            </select>
+          </div>
+
+          <!-- Field 2 (Ditukar): Kegiatan (Hanya tampil jika Jenis = Biasa) -->
           <div id="${rowId}-kegiatan-wrapper" class="md:col-span-6">
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">
               Kegiatan <span class="text-rose-500">*</span>
@@ -797,26 +826,10 @@ function doPost(e) {
             <input
               type="text"
               name="kegiatan"
+              value="${escapeHtml(initialKegiatan)}"
               placeholder="Tuliskan uraian kegiatan yang dikerjakan..."
               class="field-kegiatan w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
-          </div>
-
-          <!-- Field 2: Jenis (Dropdown: Biasa, Verifikasi, Arsip Kacau, Jelita) -->
-          <div id="${rowId}-jenis-wrapper" class="md:col-span-3">
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-              Jenis <span class="text-rose-500">*</span>
-            </label>
-            <select
-              name="jenis"
-              onchange="handleJenisChange(this, '${rowId}')"
-              class="field-jenis w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
-            >
-              <option value="Biasa" selected>Biasa</option>
-              <option value="Verifikasi">Verifikasi</option>
-              <option value="Arsip Kacau">Arsip Kacau</option>
-              <option value="Jelita">Jelita</option>
-            </select>
           </div>
 
           <!-- Field 3: Durasi (jam) (Teks Biasa / Angka) -->
@@ -828,6 +841,7 @@ function doPost(e) {
               type="text"
               inputmode="decimal"
               name="durasi"
+              value="${escapeHtml(initialDurasi)}"
               oninput="updateTotalDurasiPreview()"
               placeholder="Contoh: 2 atau 1.5"
               class="field-durasi w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
@@ -842,6 +856,7 @@ function doPost(e) {
             <input
               type="text"
               name="extra"
+              value="${escapeHtml(initialExtra)}"
               placeholder="Masukkan total NIP yang dicapai..."
               class="field-extra w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
@@ -850,6 +865,11 @@ function doPost(e) {
       `;
 
       listEl.appendChild(card);
+
+      // Terapkan penyesuaian tampilan field berdasarkan Jenis yang terpilih
+      const jenisSelectEl = card.querySelector('.field-jenis');
+      handleJenisChange(jenisSelectEl, rowId, false);
+
       refreshKegiatanNumbers();
       updateTotalDurasiPreview();
     }
@@ -857,10 +877,10 @@ function doPost(e) {
     /**
      * Mengatur Visibilitas Field Kegiatan & Judul Field Tambahan (Usulan / NIP) Berdasarkan Jenis
      */
-    function handleJenisChange(selectEl, rowId) {
+    function handleJenisChange(selectEl, rowId, shouldFocusExtra = true) {
+      const jenisWrapper = document.getElementById(`${rowId}-jenis-wrapper`);
       const kegiatanWrapper = document.getElementById(`${rowId}-kegiatan-wrapper`);
       const kegiatanInput = kegiatanWrapper.querySelector('.field-kegiatan');
-      const jenisWrapper = document.getElementById(`${rowId}-jenis-wrapper`);
       const durasiWrapper = document.getElementById(`${rowId}-durasi-wrapper`);
       const extraWrapper = document.getElementById(`${rowId}-extra-wrapper`);
       const extraTitle = document.getElementById(`${rowId}-extra-title`);
@@ -869,16 +889,16 @@ function doPost(e) {
       const selectedJenis = selectEl.value;
 
       if (JENIS_NON_BIASA.includes(selectedJenis)) {
-        // 1. Sembunyikan/hapus field Kegiatan saat memilih Verifikasi / Arsip Kacau / Jelita
+        // Sembunyikan field Kegiatan saat memilih Verifikasi / Arsip Kacau / Jelita
         kegiatanWrapper.classList.add('hidden');
         kegiatanInput.value = '';
         kegiatanInput.classList.remove('border-rose-500');
 
-        // Atur proporsi kolom grid agar 3 field aktif (Jenis, Durasi, Usulan/NIP) sejajar rapi
+        // Atur proporsi grid agar Jenis, Durasi (jam), dan Usulan/NIP sejajar rapi
         jenisWrapper.className = 'md:col-span-4';
         durasiWrapper.className = 'md:col-span-4';
 
-        // 2. Tampilkan field tambahan & ubah judul menjadi Usulan jika memilih Verifikasi
+        // Tampilkan field tambahan & ubah judul menjadi Usulan jika memilih Verifikasi
         extraWrapper.classList.remove('hidden');
         if (selectedJenis === 'Verifikasi') {
           extraTitle.textContent = 'Usulan';
@@ -888,9 +908,11 @@ function doPost(e) {
           extraInput.placeholder = 'Masukkan total NIP yang dicapai...';
         }
 
-        setTimeout(() => extraInput.focus(), 50);
+        if (shouldFocusExtra) {
+          setTimeout(() => extraInput.focus(), 50);
+        }
       } else {
-        // Kembalikan field Kegiatan saat memilih Biasa
+        // Kembalikan field Kegiatan saat memilih Biasa (Jenis di posisi 1, Kegiatan di posisi 2)
         kegiatanWrapper.classList.remove('hidden');
         jenisWrapper.className = 'md:col-span-3';
         durasiWrapper.className = 'md:col-span-3';
@@ -902,20 +924,30 @@ function doPost(e) {
     }
 
     /**
-     * Menghapus Baris Kegiatan (Minimal tersisa 1 baris)
+     * Menghapus Baris Kegiatan
      */
     function hapusBarisKegiatan(rowId) {
       const listEl = document.getElementById('kegiatan-list');
+      const target = document.getElementById(rowId);
+      if (!target) return;
+
+      const isSavedRecord = Boolean(target.dataset.recordId);
+
       if (listEl.children.length <= 1) {
+        if (isSavedRecord) {
+          // Jika baris terakhir merupakan data tersimpan hari ini, ganti dengan 1 baris kosong baru
+          target.remove();
+          tambahBarisKegiatan();
+          showToast('Baris dihapus. Tekan Simpan untuk menerapkan penghapusan data hari ini.', 'info');
+          return;
+        }
         showToast('Minimal harus terdapat 1 baris kegiatan.', 'warning');
         return;
       }
-      const target = document.getElementById(rowId);
-      if (target) {
-        target.remove();
-        refreshKegiatanNumbers();
-        updateTotalDurasiPreview();
-      }
+
+      target.remove();
+      refreshKegiatanNumbers();
+      updateTotalDurasiPreview();
     }
 
     /**
@@ -928,7 +960,8 @@ function doPost(e) {
         if (badge) badge.textContent = `Kegiatan #${index + 1}`;
         const delBtn = item.querySelector('.btn-hapus-baris');
         if (delBtn) {
-          delBtn.classList.toggle('hidden', items.length <= 1);
+          const isSingleUnsaved = items.length <= 1 && !item.dataset.recordId;
+          delBtn.classList.toggle('hidden', isSingleUnsaved);
         }
       });
       document.getElementById('badge-jumlah-kegiatan').textContent = `${items.length} Kegiatan`;
@@ -952,7 +985,7 @@ function doPost(e) {
     }
 
     /**
-     * HALAMAN KEDUA: Validasi dan Simpan Seluruh Pencatatan Kinerja
+     * HALAMAN KEDUA: Validasi dan Simpan / Perbarui Pencatatan Kinerja
      */
     async function simpanSemuaKinerja() {
       if (!lockedPegawai) {
@@ -967,96 +1000,147 @@ function doPost(e) {
         return;
       }
 
+      const todayStr = getTodayISO();
+      const isSameDay = tanggal === todayStr;
+
       const items = document.querySelectorAll('#kegiatan-list .kegiatan-item');
+      const existingTodayRecords = allRecords.filter(
+        (rec) => rec.pegawai === lockedPegawai && rec.tanggal === todayStr
+      );
+
+      // Cek apakah user menghapus semua data tersimpan hari ini dan menyisakan 1 baris kosong
+      const isClearingAllSameDay =
+        isSameDay &&
+        existingTodayRecords.length > 0 &&
+        items.length === 1 &&
+        !items[0].dataset.recordId &&
+        items[0].querySelector('.field-kegiatan').value.trim() === '' &&
+        items[0].querySelector('.field-durasi').value.trim() === '' &&
+        items[0].querySelector('.field-extra').value.trim() === '';
+
       const recordsToSave = [];
       let isValid = true;
 
-      items.forEach((item, idx) => {
-        const kegiatanInput = item.querySelector('.field-kegiatan');
-        const jenisSelect = item.querySelector('.field-jenis');
-        const durasiInput = item.querySelector('.field-durasi');
-        const extraInput = item.querySelector('.field-extra');
+      if (!isClearingAllSameDay) {
+        items.forEach((item, idx) => {
+          const kegiatanInput = item.querySelector('.field-kegiatan');
+          const jenisSelect = item.querySelector('.field-jenis');
+          const durasiInput = item.querySelector('.field-durasi');
+          const extraInput = item.querySelector('.field-extra');
 
-        const jenis = jenisSelect.value;
-        const isNonBiasa = JENIS_NON_BIASA.includes(jenis);
-        const kegiatan = isNonBiasa ? '-' : kegiatanInput.value.trim();
-        const durasiRaw = durasiInput.value.replace(',', '.').trim();
-        const durasiNum = parseFloat(durasiRaw);
-        // Field Usulan / NIP bebas diisi tanpa ketentuan aturan validasi apa pun
-        const extraRaw = extraInput ? extraInput.value.trim() : '';
+          const jenis = jenisSelect.value;
+          const isNonBiasa = JENIS_NON_BIASA.includes(jenis);
+          const kegiatan = isNonBiasa ? '-' : kegiatanInput.value.trim();
+          const durasiRaw = durasiInput.value.replace(',', '.').trim();
+          const durasiNum = parseFloat(durasiRaw);
+          const extraRaw = extraInput ? extraInput.value.trim() : '';
 
-        // Reset border error
-        [kegiatanInput, durasiInput].forEach((el) => {
-          if (el) el.classList.remove('border-rose-500');
+          [kegiatanInput, durasiInput].forEach((el) => {
+            if (el) el.classList.remove('border-rose-500');
+          });
+
+          if (!isNonBiasa && !kegiatan) {
+            kegiatanInput.classList.add('border-rose-500');
+            isValid = false;
+          }
+
+          if (!durasiRaw || isNaN(durasiNum) || durasiNum <= 0) {
+            durasiInput.classList.add('border-rose-500');
+            isValid = false;
+          }
+
+          if (isValid) {
+            recordsToSave.push({
+              id: item.dataset.recordId || `KIN-${Date.now()}-${idx + 1}`,
+              createdAt: item.dataset.createdAt || new Date().toISOString(),
+              tanggal: tanggal,
+              pegawai: lockedPegawai,
+              kegiatan: kegiatan,
+              jenis: jenis,
+              nip: isNonBiasa && extraRaw !== '' ? extraRaw : '-',
+              durasi: durasiNum,
+            });
+          }
         });
 
-        // Field Kegiatan hanya divalidasi jika jenis = Biasa
-        if (!isNonBiasa && !kegiatan) {
-          kegiatanInput.classList.add('border-rose-500');
-          isValid = false;
+        if (!isValid || recordsToSave.length !== items.length) {
+          showToast('Mohon lengkapi isian wajib dan pastikan Durasi (jam) diisi dengan angka yang valid.', 'error');
+          return;
         }
-
-        if (!durasiRaw || isNaN(durasiNum) || durasiNum <= 0) {
-          durasiInput.classList.add('border-rose-500');
-          isValid = false;
-        }
-
-        if (isValid) {
-          recordsToSave.push({
-            id: `KIN-${Date.now()}-${idx + 1}`,
-            createdAt: new Date().toISOString(),
-            tanggal: tanggal,
-            pegawai: lockedPegawai,
-            kegiatan: kegiatan,
-            jenis: jenis,
-            nip: isNonBiasa && extraRaw !== '' ? extraRaw : '-',
-            durasi: durasiNum,
-          });
-        }
-      });
-
-      if (!isValid || recordsToSave.length !== items.length) {
-        showToast('Mohon lengkapi isian wajib dan pastikan Durasi (jam) diisi dengan angka yang valid.', 'error');
-        return;
       }
 
-      // Set status tombol menjadi loading
       const btnSimpan = document.getElementById('btn-simpan-kinerja');
       const textSimpan = document.getElementById('text-simpan');
       btnSimpan.disabled = true;
       textSimpan.textContent = 'Menyimpan...';
 
       try {
-        // 1. Simpan ke penyimpanan lokal sebagai cadangan instan
+        // 1. Perbarui penyimpanan lokal
         const existingLocal = loadLocalRecords();
-        const updatedLocal = [...existingLocal, ...recordsToSave];
+        let updatedLocal = [];
+
+        if (isSameDay) {
+          // Ganti seluruh catatan pegawai untuk hari ini dengan data terbaru (mendukung edit, hapus, & tambah)
+          const otherRecords = existingLocal.filter(
+            (rec) => !(rec.pegawai === lockedPegawai && rec.tanggal === tanggal)
+          );
+          updatedLocal = [...otherRecords, ...recordsToSave];
+        } else {
+          // Tanggal berbeda: hanya tambahkan catatan baru tanpa mengubah data lama
+          updatedLocal = [...existingLocal, ...recordsToSave];
+        }
+
         localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(updatedLocal));
         allRecords = updatedLocal;
 
-        // 2. Kirim ke Google Spreadsheet jika URL Web App Apps Script sudah dikonfigurasi
-       const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
+        // 2. Sinkronkan ke Google Spreadsheet jika URL Web App Apps Script sudah dikonfigurasi
+        const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
         if (gasUrl) {
+          const payload = isSameDay
+            ? {
+                action: 'upsert_same_day',
+                pegawai: lockedPegawai,
+                tanggal: tanggal,
+                records: recordsToSave,
+              }
+            : {
+                action: 'append',
+                records: recordsToSave,
+              };
+
           const response = await fetch(gasUrl, {
             method: 'POST',
             headers: {
               'Content-Type': 'text/plain;charset=utf-8',
             },
-            body: JSON.stringify({ records: recordsToSave }),
+            body: JSON.stringify(payload),
           });
           const result = await response.json();
           if (result.status !== 'success') {
             throw new Error(result.message || 'Gagal menulis ke Google Spreadsheet');
           }
-          showToast(`Berhasil menyimpan ${recordsToSave.length} kegiatan ke Google Spreadsheet!`, 'success');
+
+          if (isSameDay) {
+            showToast(
+              recordsToSave.length > 0
+                ? `Berhasil menyimpan ${recordsToSave.length} kegiatan hari ini ke Google Spreadsheet!`
+                : 'Catatan kegiatan hari ini telah dihapus dari Google Spreadsheet.',
+              'success'
+            );
+          } else {
+            showToast(`Berhasil menambahkan ${recordsToSave.length} kegiatan ke Google Spreadsheet!`, 'success');
+          }
         } else {
-          showToast(`Tersimpan (${recordsToSave.length} kegiatan). Hubungkan URL Apps Script di menu Setup Sync agar otomatis masuk ke Spreadsheet.`, 'success');
+          showToast(
+            isSameDay
+              ? `Perubahan kegiatan hari ini tersimpan (${recordsToSave.length} kegiatan).`
+              : `Tersimpan (${recordsToSave.length} kegiatan).`,
+            'success'
+          );
         }
 
-        // Reset baris kegiatan menjadi 1 baris kosong baru setelah berhasil disimpan
-        const listEl = document.getElementById('kegiatan-list');
-        listEl.innerHTML = '';
-        kegiatanCounter = 0;
-        tambahBarisKegiatan();
+        // Muat ulang tampilan form: jika hari yang sama, tetap tampilkan agar bisa diedit kembali
+        loadFormForSelectedDate();
       } catch (err) {
         console.error(err);
         showToast(`Data tersimpan lokal, namun gagal sinkron ke Spreadsheet: ${err.message}`, 'warning');
@@ -1081,8 +1165,8 @@ function doPost(e) {
     /**
      * Sinkronisasi Data dari Google Spreadsheet (via Apps Script Web App atau Public GViz)
      */
-    async function syncFromDatabase(notify = false) {
-      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
+    async function syncFromDatabase(notify = false, shouldRenderRekap = true) {
+      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
       const localData = loadLocalRecords();
 
       if (gasUrl) {
@@ -1092,7 +1176,7 @@ function doPost(e) {
           if (json.status === 'success' && Array.isArray(json.data)) {
             allRecords = json.data;
             localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(allRecords));
-            renderRekapData();
+            if (shouldRenderRekap) renderRekapData();
             if (notify) showToast('Data berhasil disinkronkan dari Google Spreadsheet.', 'success');
             return;
           }
@@ -1101,7 +1185,6 @@ function doPost(e) {
           if (notify) showToast('Gagal memuat dari Apps Script, menampilkan data tersimpan.', 'warning');
         }
       } else {
-        // Coba baca langsung dari Google Visualization API jika spreadsheet bersifat publik
         try {
           const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json`;
           const res = await fetch(gvizUrl);
@@ -1130,7 +1213,7 @@ function doPost(e) {
 
                 if (sheetRecords.length > 0) {
                   allRecords = sheetRecords;
-                  renderRekapData();
+                  if (shouldRenderRekap) renderRekapData();
                   if (notify) showToast('Data berhasil dimuat dari Google Spreadsheet.', 'success');
                   return;
                 }
@@ -1143,7 +1226,7 @@ function doPost(e) {
       }
 
       allRecords = localData;
-      renderRekapData();
+      if (shouldRenderRekap) renderRekapData();
       if (notify && !gasUrl) {
         showToast('Menampilkan data lokal. Atur URL Apps Script pada Setup Sync untuk membaca langsung dari Spreadsheet.', 'info');
       }
@@ -1153,14 +1236,13 @@ function doPost(e) {
      * HALAMAN REKAP KINERJA: Membuka Tampilan Rekap
      */
     function openRekapView() {
-      // Set default rentang bulan ini jika belum diisi
       const startEl = document.getElementById('filter-start-date');
       const endEl = document.getElementById('filter-end-date');
       if (!startEl.value || !endEl.value) {
         setDatePreset('month', false);
       }
       switchView('view-rekap');
-      syncFromDatabase(false);
+      syncFromDatabase(false, true);
     }
 
     /**
@@ -1198,14 +1280,33 @@ function doPost(e) {
     }
 
     /**
-     * Merender Kartu Ringkasan Tiap Pegawai & Tabel Rincian Rekap Kinerja
+     * Helper: Mengekstrak nilai numerik dari isian NIP atau Usulan untuk diakumulasikan
+     */
+    function parseAccumulationNumber(rawValue) {
+      if (rawValue === null || rawValue === undefined) return 0;
+      const cleaned = String(rawValue).replace(',', '.').trim();
+      if (!cleaned || cleaned === '-') return 0;
+      const direct = Number(cleaned);
+      if (!isNaN(direct)) return direct;
+      const match = cleaned.match(/-?\d+(\.\d+)?/);
+      return match ? parseFloat(match[0]) : 0;
+    }
+
+    /**
+     * Helper: Memformat angka akumulasi agar rapi tanpa desimal berlebih
+     */
+    function formatNumberClean(num) {
+      return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    /**
+     * Merender Ringkasan Akumulasi, Kartu Tiap Pegawai & Tabel Rincian Rekap Kinerja
      */
     function renderRekapData() {
       const startDate = document.getElementById('filter-start-date').value;
       const endDate = document.getElementById('filter-end-date').value;
       const pegawaiFilter = document.getElementById('filter-pegawai').value;
 
-      // Filter berdasarkan rentang waktu & pegawai
       const filtered = allRecords.filter((rec) => {
         if (startDate && rec.tanggal < startDate) return false;
         if (endDate && rec.tanggal > endDate) return false;
@@ -1213,10 +1314,41 @@ function doPost(e) {
         return true;
       });
 
-      // Urutkan terbaru ke terlama
       filtered.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
 
-      // 1. Render Kartu Ringkasan Tiap Pegawai (Nana, Riyandi, Ticha)
+      // Hitung akumulasi keseluruhan pada rentang waktu terpilih
+      const overallJam = filtered.reduce((acc, r) => acc + (Number(r.durasi) || 0), 0);
+      const overallUsulan = filtered
+        .filter((r) => r.jenis === 'Verifikasi')
+        .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
+      const overallNip = filtered
+        .filter((r) => r.jenis === 'Arsip Kacau' || r.jenis === 'Jelita')
+        .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
+
+      const overallContainer = document.getElementById('rekap-overall-accumulation');
+      overallContainer.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Kegiatan</span>
+          <span class="mt-1 block text-xl sm:text-2xl font-bold text-slate-900">${filtered.length}</span>
+          <span class="text-[11px] text-slate-400">Aktivitas tercatat</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Durasi</span>
+          <span class="mt-1 block text-xl sm:text-2xl font-bold text-slate-900">${formatNumberClean(overallJam)} <span class="text-sm font-semibold text-slate-500">Jam</span></span>
+          <span class="text-[11px] text-slate-400">Akumulasi jam kerja</span>
+        </div>
+        <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 shadow-xs p-4">
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Total Akumulasi Usulan</span>
+          <span class="mt-1 block text-xl sm:text-2xl font-bold text-emerald-900">${formatNumberClean(overallUsulan)}</span>
+          <span class="text-[11px] text-emerald-700/80">Dari kegiatan Verifikasi</span>
+        </div>
+        <div class="bg-amber-50/70 rounded-2xl border border-amber-200 shadow-xs p-4">
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700">Total Akumulasi NIP</span>
+          <span class="mt-1 block text-xl sm:text-2xl font-bold text-amber-900">${formatNumberClean(overallNip)}</span>
+          <span class="text-[11px] text-amber-700/80">Dari Arsip Kacau &amp; Jelita</span>
+        </div>
+      `;
+
       const summaryContainer = document.getElementById('rekap-summary-cards');
       const targetEmployees = pegawaiFilter === 'ALL' ? DAFTAR_PEGAWAI : [pegawaiFilter];
 
@@ -1224,14 +1356,14 @@ function doPost(e) {
         .map((nama) => {
           const empRows = filtered.filter((r) => r.pegawai === nama);
           const totalJam = empRows.reduce((acc, r) => acc + (Number(r.durasi) || 0), 0);
-          const formattedJam = Number.isInteger(totalJam) ? totalJam : totalJam.toFixed(2).replace(/\.?0+$/, '');
+          const formattedJam = formatNumberClean(totalJam);
 
-          // Akumulasi angka total NIP / Usulan apabila diisi angka
-          const totalExtra = empRows.reduce((acc, r) => {
-            const parsedVal = parseFloat(String(r.nip || '').replace(',', '.'));
-            return !isNaN(parsedVal) ? acc + parsedVal : acc;
-          }, 0);
-          const formattedExtra = Number.isInteger(totalExtra) ? totalExtra : totalExtra.toFixed(2).replace(/\.?0+$/, '');
+          const empUsulan = empRows
+            .filter((r) => r.jenis === 'Verifikasi')
+            .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
+          const empNip = empRows
+            .filter((r) => r.jenis === 'Arsip Kacau' || r.jenis === 'Jelita')
+            .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
 
           const countJenis = {
             Biasa: empRows.filter((r) => r.jenis === 'Biasa').length,
@@ -1249,12 +1381,24 @@ function doPost(e) {
                   </div>
                   <div>
                     <h4 class="text-sm font-bold text-slate-900">${escapeHtml(nama)}</h4>
-                    <span class="text-xs text-slate-500">${empRows.length} Kegiatan &bull; ${formattedExtra} NIP/Usulan</span>
+                    <span class="text-xs text-slate-500">${empRows.length} Kegiatan</span>
                   </div>
                 </div>
                 <div class="text-right">
                   <span class="text-lg font-bold text-emerald-700">${formattedJam}</span>
                   <span class="block text-[11px] font-medium text-slate-500">Total Jam</span>
+                </div>
+              </div>
+
+              <!-- Akumulasi Usulan & NIP Per Pegawai -->
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 px-3 py-2">
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Total Usulan</span>
+                  <span class="text-sm sm:text-base font-bold text-emerald-900">${formatNumberClean(empUsulan)}</span>
+                </div>
+                <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 px-3 py-2">
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-amber-700">Total NIP</span>
+                  <span class="text-sm sm:text-base font-bold text-amber-900">${formatNumberClean(empNip)}</span>
                 </div>
               </div>
 
@@ -1277,8 +1421,8 @@ function doPost(e) {
         })
         .join('');
 
-      // 2. Render Tabel Rincian
       const tbody = document.getElementById('rekap-table-body');
+      const tfoot = document.getElementById('rekap-table-foot');
       document.getElementById('rekap-total-rows').textContent = `${filtered.length} Data`;
 
       if (filtered.length === 0) {
@@ -1289,6 +1433,7 @@ function doPost(e) {
             </td>
           </tr>
         `;
+        tfoot.innerHTML = '';
         return;
       }
 
@@ -1302,23 +1447,49 @@ function doPost(e) {
       tbody.innerHTML = filtered
         .map((row, idx) => {
           const badgeClass = badgeColors[row.jenis] || badgeColors.Biasa;
+          const hasExtra = row.nip && row.nip !== '-';
+          const extraTag =
+            row.jenis === 'Verifikasi'
+              ? '<span class="ml-1.5 text-[10px] font-sans font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Usulan</span>'
+              : row.jenis === 'Arsip Kacau' || row.jenis === 'Jelita'
+              ? '<span class="ml-1.5 text-[10px] font-sans font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">NIP</span>'
+              : '';
+
           return `
             <tr class="hover:bg-slate-50/80 transition">
               <td class="py-3 px-4 text-xs text-slate-500">${idx + 1}</td>
               <td class="py-3 px-4 text-xs sm:text-sm font-medium text-slate-700 whitespace-nowrap">${escapeHtml(row.tanggal)}</td>
               <td class="py-3 px-4 text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(row.pegawai)}</td>
-              <td class="py-3 px-4 text-xs sm:text-sm text-slate-700 min-w-[180px]">${escapeHtml(row.kegiatan || '-')}</td>
               <td class="py-3 px-4 whitespace-nowrap">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
                   ${escapeHtml(row.jenis)}
                 </span>
               </td>
-              <td class="py-3 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">${escapeHtml(row.nip || '-')}</td>
+              <td class="py-3 px-4 text-xs sm:text-sm text-slate-700 min-w-[180px]">${escapeHtml(row.kegiatan || '-')}</td>
+              <td class="py-3 px-4 text-xs font-mono text-slate-700 whitespace-nowrap">
+                ${escapeHtml(row.nip || '-')}${hasExtra ? extraTag : ''}
+              </td>
               <td class="py-3 px-4 text-xs sm:text-sm font-bold text-slate-900 text-right whitespace-nowrap">${escapeHtml(row.durasi)}</td>
             </tr>
           `;
         })
         .join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="5" class="py-3.5 px-4 text-right uppercase text-[11px] tracking-wider text-slate-600">
+            Total Akumulasi Rentang Terpilih
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap text-xs">
+            <span class="text-emerald-700">${formatNumberClean(overallUsulan)} Usulan</span>
+            <span class="mx-1.5 text-slate-300">|</span>
+            <span class="text-amber-700">${formatNumberClean(overallNip)} NIP</span>
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap text-slate-900">
+            ${formatNumberClean(overallJam)} Jam
+          </td>
+        </tr>
+      `;
     }
 
     /**
@@ -1341,13 +1512,13 @@ function doPost(e) {
         return;
       }
 
-      const headers = ['No', 'Tanggal Kinerja', 'Nama Pegawai', 'Kegiatan', 'Jenis', 'Total NIP / Usulan', 'Durasi (Jam)'];
+      const headers = ['No', 'Tanggal Kinerja', 'Nama Pegawai', 'Jenis', 'Kegiatan', 'Total NIP / Usulan', 'Durasi (Jam)'];
       const rows = filtered.map((r, i) => [
         i + 1,
         `"${r.tanggal}"`,
         `"${r.pegawai}"`,
-        `"${String(r.kegiatan || '-').replace(/"/g, '""')}"`,
         `"${r.jenis}"`,
+        `"${String(r.kegiatan || '-').replace(/"/g, '""')}"`,
         `"${r.nip || '-'}"`,
         r.durasi,
       ]);
@@ -1401,25 +1572,8 @@ function doPost(e) {
       closeConfigModal();
     }
 
-    function copyGasCode() {
-      const codeText = document.getElementById('gas-script-source').textContent;
-      const textarea = document.createElement('textarea');
-      textarea.value = codeText;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Kode Google Apps Script berhasil disalin ke clipboard!', 'success');
-      } catch (err) {
-        showToast('Gagal menyalin otomatis. Silakan blok dan salin kode secara manual.', 'warning');
-      }
-      document.body.removeChild(textarea);
-    }
-
     function updateDbStatusBadge() {
-      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
+      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
       const dot = document.getElementById('db-status-dot');
       const text = document.getElementById('db-status-text');
       if (gasUrl) {
