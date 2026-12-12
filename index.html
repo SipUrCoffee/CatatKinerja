@@ -413,7 +413,7 @@
         </div>
       </div>
 
-      <!-- Ringkasan Total Akumulasi Rentang Waktu Terpilih (Kegiatan, Jam, Usulan, NIP) -->
+      <!-- Ringkasan Total Akumulasi Rentang Waktu Terpilih (Kegiatan, Usulan, NIP Arsip Kacau, NIP Jelita) -->
       <div id="rekap-overall-accumulation" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6"></div>
 
       <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) -->
@@ -521,6 +521,7 @@
     const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
     const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v1';
     const STORAGE_KEY_GAS_URL = 'kinerja_pegawai_gas_url_v1';
+     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/https://docs.google.com/spreadsheets/d/1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc/edit?gid=0#gid=0/exec';
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
     const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita'];
 
@@ -1094,7 +1095,7 @@
         allRecords = updatedLocal;
 
         // 2. Sinkronkan ke Google Spreadsheet jika URL Web App Apps Script sudah dikonfigurasi
-        const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+       const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
         if (gasUrl) {
           const payload = isSameDay
             ? {
@@ -1166,7 +1167,7 @@
      * Sinkronisasi Data dari Google Spreadsheet (via Apps Script Web App atau Public GViz)
      */
     async function syncFromDatabase(notify = false, shouldRenderRekap = true) {
-      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
       const localData = loadLocalRecords();
 
       if (gasUrl) {
@@ -1316,13 +1317,15 @@
 
       filtered.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
 
-      // Hitung akumulasi keseluruhan pada rentang waktu terpilih
-      const overallJam = filtered.reduce((acc, r) => acc + (Number(r.durasi) || 0), 0);
+      // Hitung akumulasi keseluruhan pada rentang waktu terpilih (Usulan, NIP Arsip Kacau, NIP Jelita)
       const overallUsulan = filtered
         .filter((r) => r.jenis === 'Verifikasi')
         .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
-      const overallNip = filtered
-        .filter((r) => r.jenis === 'Arsip Kacau' || r.jenis === 'Jelita')
+      const overallNipArsip = filtered
+        .filter((r) => r.jenis === 'Arsip Kacau')
+        .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
+      const overallNipJelita = filtered
+        .filter((r) => r.jenis === 'Jelita')
         .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
 
       const overallContainer = document.getElementById('rekap-overall-accumulation');
@@ -1332,20 +1335,20 @@
           <span class="mt-1 block text-xl sm:text-2xl font-bold text-slate-900">${filtered.length}</span>
           <span class="text-[11px] text-slate-400">Aktivitas tercatat</span>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
-          <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Durasi</span>
-          <span class="mt-1 block text-xl sm:text-2xl font-bold text-slate-900">${formatNumberClean(overallJam)} <span class="text-sm font-semibold text-slate-500">Jam</span></span>
-          <span class="text-[11px] text-slate-400">Akumulasi jam kerja</span>
-        </div>
         <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 shadow-xs p-4">
           <span class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Total Akumulasi Usulan</span>
           <span class="mt-1 block text-xl sm:text-2xl font-bold text-emerald-900">${formatNumberClean(overallUsulan)}</span>
           <span class="text-[11px] text-emerald-700/80">Dari kegiatan Verifikasi</span>
         </div>
         <div class="bg-amber-50/70 rounded-2xl border border-amber-200 shadow-xs p-4">
-          <span class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700">Total Akumulasi NIP</span>
-          <span class="mt-1 block text-xl sm:text-2xl font-bold text-amber-900">${formatNumberClean(overallNip)}</span>
-          <span class="text-[11px] text-amber-700/80">Dari Arsip Kacau &amp; Jelita</span>
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700">Total Akumulasi NIP (Arsip Kacau)</span>
+          <span class="mt-1 block text-xl sm:text-2xl font-bold text-amber-900">${formatNumberClean(overallNipArsip)}</span>
+          <span class="text-[11px] text-amber-700/80">Dari kegiatan Arsip Kacau</span>
+        </div>
+        <div class="bg-purple-50/70 rounded-2xl border border-purple-200 shadow-xs p-4">
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-purple-700">Total Akumulasi NIP (Jelita)</span>
+          <span class="mt-1 block text-xl sm:text-2xl font-bold text-purple-900">${formatNumberClean(overallNipJelita)}</span>
+          <span class="text-[11px] text-purple-700/80">Dari kegiatan Jelita</span>
         </div>
       `;
 
@@ -1355,14 +1358,15 @@
       summaryContainer.innerHTML = targetEmployees
         .map((nama) => {
           const empRows = filtered.filter((r) => r.pegawai === nama);
-          const totalJam = empRows.reduce((acc, r) => acc + (Number(r.durasi) || 0), 0);
-          const formattedJam = formatNumberClean(totalJam);
 
           const empUsulan = empRows
             .filter((r) => r.jenis === 'Verifikasi')
             .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
-          const empNip = empRows
-            .filter((r) => r.jenis === 'Arsip Kacau' || r.jenis === 'Jelita')
+          const empNipArsip = empRows
+            .filter((r) => r.jenis === 'Arsip Kacau')
+            .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
+          const empNipJelita = empRows
+            .filter((r) => r.jenis === 'Jelita')
             .reduce((acc, r) => acc + parseAccumulationNumber(r.nip), 0);
 
           const countJenis = {
@@ -1384,21 +1388,21 @@
                     <span class="text-xs text-slate-500">${empRows.length} Kegiatan</span>
                   </div>
                 </div>
-                <div class="text-right">
-                  <span class="text-lg font-bold text-emerald-700">${formattedJam}</span>
-                  <span class="block text-[11px] font-medium text-slate-500">Total Jam</span>
-                </div>
               </div>
 
-              <!-- Akumulasi Usulan & NIP Per Pegawai -->
-              <div class="grid grid-cols-2 gap-2 mb-3">
-                <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 px-3 py-2">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Total Usulan</span>
+              <!-- Akumulasi Usulan, NIP Arsip Kacau & NIP Jelita Per Pegawai -->
+              <div class="grid grid-cols-3 gap-2 mb-3">
+                <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 px-2.5 py-2">
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Usulan</span>
                   <span class="text-sm sm:text-base font-bold text-emerald-900">${formatNumberClean(empUsulan)}</span>
                 </div>
-                <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 px-3 py-2">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-amber-700">Total NIP</span>
-                  <span class="text-sm sm:text-base font-bold text-amber-900">${formatNumberClean(empNip)}</span>
+                <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 px-2.5 py-2">
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-amber-700">NIP Arsip</span>
+                  <span class="text-sm sm:text-base font-bold text-amber-900">${formatNumberClean(empNipArsip)}</span>
+                </div>
+                <div class="rounded-xl bg-purple-50/70 border border-purple-200/80 px-2.5 py-2">
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-purple-700">NIP Jelita</span>
+                  <span class="text-sm sm:text-base font-bold text-purple-900">${formatNumberClean(empNipJelita)}</span>
                 </div>
               </div>
 
@@ -1451,8 +1455,10 @@
           const extraTag =
             row.jenis === 'Verifikasi'
               ? '<span class="ml-1.5 text-[10px] font-sans font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Usulan</span>'
-              : row.jenis === 'Arsip Kacau' || row.jenis === 'Jelita'
-              ? '<span class="ml-1.5 text-[10px] font-sans font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">NIP</span>'
+              : row.jenis === 'Arsip Kacau'
+              ? '<span class="ml-1.5 text-[10px] font-sans font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">NIP (Arsip Kacau)</span>'
+              : row.jenis === 'Jelita'
+              ? '<span class="ml-1.5 text-[10px] font-sans font-semibold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded">NIP (Jelita)</span>'
               : '';
 
           return `
@@ -1480,13 +1486,12 @@
           <td colspan="5" class="py-3.5 px-4 text-right uppercase text-[11px] tracking-wider text-slate-600">
             Total Akumulasi Rentang Terpilih
           </td>
-          <td class="py-3.5 px-4 whitespace-nowrap text-xs">
+          <td colspan="2" class="py-3.5 px-4 whitespace-nowrap text-xs">
             <span class="text-emerald-700">${formatNumberClean(overallUsulan)} Usulan</span>
             <span class="mx-1.5 text-slate-300">|</span>
-            <span class="text-amber-700">${formatNumberClean(overallNip)} NIP</span>
-          </td>
-          <td class="py-3.5 px-4 text-right whitespace-nowrap text-slate-900">
-            ${formatNumberClean(overallJam)} Jam
+            <span class="text-amber-700">${formatNumberClean(overallNipArsip)} NIP (Arsip Kacau)</span>
+            <span class="mx-1.5 text-slate-300">|</span>
+            <span class="text-purple-700">${formatNumberClean(overallNipJelita)} NIP (Jelita)</span>
           </td>
         </tr>
       `;
@@ -1573,7 +1578,7 @@
     }
 
     function updateDbStatusBadge() {
-      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
       const dot = document.getElementById('db-status-dot');
       const text = document.getElementById('db-status-text');
       if (gasUrl) {
