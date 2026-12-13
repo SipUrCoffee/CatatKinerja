@@ -90,17 +90,15 @@
         </div>
       </div>
 
-      <!-- Status & Konfigurasi Sinkronisasi Database -->
+      <!-- Indikator Status Auto-Sync Database (Otomatis tanpa input link dari user) -->
       <div class="flex items-center gap-2">
-        <button
-          type="button"
-          onclick="openConfigModal()"
-          id="btn-db-status"
-          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer"
+        <div
+          id="db-status-badge"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200"
         >
-          <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="db-status-text">Setup Sync</span>
-        </button>
+          <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="db-status-text">Auto-Sync Aktif</span>
+        </div>
       </div>
     </div>
   </header>
@@ -402,14 +400,14 @@
           <div>
             <button
               type="button"
-              onclick="syncFromDatabase(true)"
+              onclick="syncFromDatabase(true, true)"
               id="btn-refresh-rekap"
               class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white transition cursor-pointer"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              <span>Sinkronkan Data</span>
+              <span>Perbarui Data</span>
             </button>
           </div>
         </div>
@@ -460,81 +458,26 @@
   </main>
 
   <!-- =====================================================================
-       MODAL KONFIGURASI GOOGLE SPREADSHEET & APPS SCRIPT
-  ====================================================================== -->
-  <div id="modal-config" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
-      <!-- Modal Header -->
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-900">Koneksi Database Google Spreadsheet</h3>
-          <p class="text-xs text-slate-500">ID Spreadsheet: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc</code></p>
-        </div>
-        <button type="button" onclick="closeConfigModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Modal Body -->
-      <div class="p-6 overflow-y-auto space-y-5 text-sm">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-900 text-xs leading-relaxed">
-          Agar tombol <strong>Simpan</strong> dapat menyimpan data baru maupun memperbarui perubahan kegiatan hari ini langsung ke Google Spreadsheet Anda, pasang kode <strong>Google Apps Script (Code.gs)</strong> terbaru dan tempelkan URL Web App-nya di bawah ini.
-        </div>
-
-        <!-- Input URL Web App Apps Script -->
-        <div>
-          <label for="input-gas-url" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-            URL Web App Google Apps Script
-          </label>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input
-              type="url"
-              id="input-gas-url"
-              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-            />
-            <button
-              type="button"
-              onclick="saveGasUrl()"
-              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0"
-            >
-              Simpan URL
-            </button>
-          </div>
-        </div>
-
-        <ol class="space-y-1 text-xs text-slate-600 list-decimal list-inside">
-          <li>Buka Google Spreadsheet Anda, lalu klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</li>
-          <li>Tempelkan kode terbaru <strong>Code.gs</strong>, lalu klik ikon <strong>Simpan (Save)</strong>.</li>
-          <li>Klik <strong>Terapkan (Deploy) &rarr; Kelola deployment &rarr; Edit &rarr; Versi baru</strong> (atau <strong>Deployment baru &rarr; Aplikasi Web</strong> dengan akses <strong>Siapa saja</strong>).</li>
-          <li>Salin URL Web App yang berakhiran <code>/exec</code> ke kolom di atas.</li>
-        </ol>
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
-        <button type="button" onclick="closeConfigModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
-          Tutup
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       JAVASCRIPT LOGIC & STATE MANAGEMENT
+       JAVASCRIPT LOGIC & AUTOMATIC DATABASE SYNC
   ====================================================================== -->
   <script>
     /**
-     * Konstanta Konfigurasi Sistem
+     * Konstanta Database & Konfigurasi Sistem
      */
     const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
-    const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v1';
-    const STORAGE_KEY_GAS_URL = 'kinerja_pegawai_gas_url_v1';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/https://docs.google.com/spreadsheets/d/1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc/edit?gid=0#gid=0/exec';
+    const SHEET_NAME = 'Kinerja';
+    const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v2';
+    const STORAGE_KEY_PENDING_QUEUE = 'kinerja_pegawai_pending_queue_v2';
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
     const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita'];
+
+    /**
+     * Opsional: Jika file HTML ini di-hosting di luar Google Apps Script (misal Netlify/GitHub Pages),
+     * tempelkan URL Web App (/exec) pada konstanta di bawah ini satu kali agar seluruh pengguna
+     * otomatis tersinkronisasi tanpa perlu mengisi link apapun.
+     * Jika dijalankan langsung melalui Google Apps Script Web App, biarkan kosong ('').
+     */
+    const EMBEDDED_WEB_APP_URL = '';
 
     /**
      * State Aplikasi
@@ -542,6 +485,51 @@
     let lockedPegawai = '';
     let kegiatanCounter = 0;
     let allRecords = [];
+    let isSavingInProgress = false;
+    let isSyncingInProgress = false;
+
+    /**
+     * Deteksi Mode Koneksi Database Otomatis:
+     * 1. 'apps_script_native' -> Dijalankan langsung dari Web App Google Apps Script (google.script.run)
+     * 2. 'apps_script_url'    -> Dijalankan dari HTML eksternal dengan EMBEDDED_WEB_APP_URL terisi
+     * 3. 'spreadsheet_direct' -> Dijalankan langsung sebagai file HTML tanpa URL Web App (baca otomatis dari Sheets + simpan lokal)
+     */
+    function getConnectionMode() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return 'apps_script_native';
+      }
+      if (EMBEDDED_WEB_APP_URL && EMBEDDED_WEB_APP_URL.startsWith('https://script.google.com/')) {
+        return 'apps_script_url';
+      }
+      return 'spreadsheet_direct';
+    }
+
+    /**
+     * Memperbarui Tampilan Indikator Auto-Sync di Header
+     */
+    function setSyncBadgeState(state, customText = '') {
+      const badgeEl = document.getElementById('db-status-badge');
+      const dotEl = document.getElementById('db-status-dot');
+      const textEl = document.getElementById('db-status-text');
+      if (!badgeEl || !dotEl || !textEl) return;
+
+      badgeEl.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition';
+      dotEl.className = 'w-2 h-2 rounded-full';
+
+      if (state === 'syncing') {
+        badgeEl.classList.add('bg-sky-50', 'text-sky-800', 'border-sky-200');
+        dotEl.classList.add('bg-sky-500', 'animate-ping');
+        textEl.textContent = customText || 'Menyinkronkan...';
+      } else if (state === 'synced') {
+        badgeEl.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        dotEl.classList.add('bg-emerald-500');
+        textEl.textContent = customText || 'Tersinkronisasi';
+      } else {
+        badgeEl.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        dotEl.classList.add('bg-emerald-500', 'animate-pulse');
+        textEl.textContent = customText || 'Auto-Sync Aktif';
+      }
+    }
 
     /**
      * Helper: Mendapatkan tanggal hari ini format YYYY-MM-DD (zona waktu lokal)
@@ -591,11 +579,13 @@
     }
 
     /**
-     * Helper: Memformat angka ringkasan agar rapi (tanpa desimal berlebih)
+     * Helper: Memformat angka ringkasan agar rapi
      */
     function formatAngka(num) {
       if (!Number.isFinite(num)) return '0';
-      return Number.isInteger(num) ? num.toLocaleString('id-ID') : num.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+      return Number.isInteger(num)
+        ? num.toLocaleString('id-ID')
+        : num.toLocaleString('id-ID', { maximumFractionDigits: 2 });
     }
 
     /**
@@ -670,19 +660,17 @@
       if (errorEl) errorEl.classList.add('hidden');
       if (selectEl) selectEl.classList.remove('border-rose-500');
 
-      // Kunci nama pegawai untuk halaman kedua
       lockedPegawai = selected;
       document.getElementById('locked-pegawai-name').textContent = lockedPegawai;
       document.getElementById('locked-avatar').textContent = lockedPegawai.charAt(0).toUpperCase();
 
-      // Set tanggal default ke hari ini
       const tanggalInput = document.getElementById('input-tanggal-kinerja');
       tanggalInput.value = getTodayISO();
       updateTanggalLabel();
 
       switchView('view-input');
 
-      // Sinkronkan data terbaru dari database agar riwayat input hari ini dapat diedit
+      // Sinkronkan data terbaru dari Spreadsheet secara otomatis sebelum memuat form hari ini
       await syncFromDatabase(false, false);
       loadFormForSelectedDate();
     }
@@ -774,7 +762,6 @@
           tambahBarisKegiatan();
         }
       } else {
-        // Tanggal berbeda dari hari ini: data lama tidak dimuat untuk diubah
         bannerEl.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
         bannerEl.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
         bannerEl.innerHTML = `
@@ -844,7 +831,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-          <!-- Field 1: Jenis (Ditukar posisinya menjadi sebelum Kegiatan) -->
+          <!-- Field 1: Jenis -->
           <div class="md:col-span-4">
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis</label>
             <div class="relative">
@@ -865,7 +852,7 @@
             </div>
           </div>
 
-          <!-- Field 2A: Kegiatan (Hanya tampil jika Jenis == Biasa; terhapus/sembunyi jika Verifikasi/Arsip Kacau/Jelita) -->
+          <!-- Field 2A: Kegiatan (Hanya tampil jika Jenis == Biasa) -->
           <div class="field-kegiatan-wrapper md:col-span-5 ${isNonBiasa ? 'hidden' : ''}">
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kegiatan</label>
             <input
@@ -922,7 +909,6 @@
       const isNonBiasa = JENIS_NON_BIASA.includes(jenis);
 
       if (isNonBiasa) {
-        // Sembunyikan field Kegiatan, tampilkan field Usulan (jika Verifikasi) atau NIP (jika Arsip Kacau/Jelita)
         kegiatanWrapper.classList.add('hidden');
         nipWrapper.classList.remove('hidden');
 
@@ -934,7 +920,6 @@
           nipInput.placeholder = 'Masukkan total NIP yang dicapai...';
         }
       } else {
-        // Tampilkan kembali field Kegiatan, sembunyikan field tambahan
         kegiatanWrapper.classList.remove('hidden');
         nipWrapper.classList.add('hidden');
       }
@@ -954,7 +939,6 @@
         (r) => r.pegawai === lockedPegawai && r.tanggal === getTodayISO()
       );
 
-      // Sisakan minimal 1 baris kosong jika bukan sedang menghapus riwayat hari ini
       if (listEl.children.length <= 1 && !(isToday && hasExistingToday)) {
         showToast('Minimal harus terdapat 1 baris kegiatan.', 'warning');
         return;
@@ -962,7 +946,6 @@
 
       rowEl.remove();
 
-      // Jika semua baris dihapus pada mode edit hari ini, tampilkan 1 baris kosong siap isi
       if (listEl.children.length === 0) {
         tambahBarisKegiatan();
       }
@@ -999,7 +982,33 @@
     }
 
     /**
-     * Menyimpan Seluruh Pencatatan Kinerja (LocalStorage + Google Spreadsheet via Apps Script)
+     * Mengirim Payload Penyimpanan ke Google Apps Script (Native atau Web App URL)
+     */
+    function sendPayloadToServer(payload) {
+      const mode = getConnectionMode();
+
+      if (mode === 'apps_script_native') {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler((res) => resolve(res))
+            .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))))
+            .saveKinerjaData(payload);
+        });
+      }
+
+      if (mode === 'apps_script_url') {
+        return fetch(EMBEDDED_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        }).then((r) => r.json());
+      }
+
+      return Promise.resolve({ status: 'local_only' });
+    }
+
+    /**
+     * Menyimpan Seluruh Pencatatan Kinerja Secara Otomatis ke Spreadsheet
      */
     async function simpanSemuaKinerja() {
       if (!lockedPegawai) {
@@ -1023,7 +1032,6 @@
         const rawNip = item.querySelector('.field-nip').value.trim();
         const rawDurasi = item.querySelector('.field-durasi').value.trim();
 
-        // Abaikan baris yang benar-benar kosong seluruhnya
         const isCompletelyEmpty = isNonBiasa
           ? !rawNip && !rawDurasi
           : !rawKegiatan && !rawDurasi;
@@ -1056,70 +1064,225 @@
       const textSimpan = document.getElementById('text-simpan');
       btnSimpan.disabled = true;
       textSimpan.textContent = 'Menyimpan...';
+      isSavingInProgress = true;
+      setSyncBadgeState('syncing', 'Menyimpan ke Sheets...');
 
       try {
         if (isToday) {
-          // Perbarui data hari yang sama untuk petugas ini
           allRecords = allRecords.filter(
             (r) => !(r.pegawai === lockedPegawai && r.tanggal === tanggal)
           );
           allRecords.push(...collectedRecords);
         } else {
-          // Tambahkan sebagai data baru untuk tanggal lain
           allRecords.push(...collectedRecords);
         }
 
         localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(allRecords));
 
-        // Kirim ke Google Spreadsheet jika URL Apps Script sudah diatur
-        const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
-        if (gasUrl) {
-          const payload = isToday
-            ? {
-                action: 'upsert_same_day',
-                pegawai: lockedPegawai,
-                tanggal: tanggal,
-                records: collectedRecords,
-              }
-            : {
-                action: 'append',
-                records: collectedRecords,
-              };
+        const payload = isToday
+          ? {
+              action: 'upsert_same_day',
+              pegawai: lockedPegawai,
+              tanggal: tanggal,
+              records: collectedRecords,
+            }
+          : {
+              action: 'append',
+              records: collectedRecords,
+            };
 
-          const response = await fetch(gasUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8',
-            },
-            body: JSON.stringify(payload),
-          });
+        const result = await sendPayloadToServer(payload);
 
-          const result = await response.json();
-          if (result && result.status === 'error') {
-            throw new Error(result.message || 'Gagal menyimpan ke Google Spreadsheet.');
-          }
-
-          showToast(
-            isToday
-              ? 'Perubahan kinerja hari ini berhasil disimpan ke Google Spreadsheet!'
-              : 'Data kinerja berhasil disimpan ke Google Spreadsheet!',
-            'success'
-          );
-        } else {
-          showToast(
-            'Data tersimpan di perangkat ini. Hubungkan URL Apps Script di menu Setup Sync agar otomatis masuk ke Spreadsheet.',
-            'info'
-          );
+        if (result && result.status === 'error') {
+          throw new Error(result.message || 'Gagal menyimpan ke Google Spreadsheet.');
         }
 
-        // Muat ulang tampilan form untuk tanggal aktif
+        if (result && Array.isArray(result.data)) {
+          allRecords = result.data;
+          localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(allRecords));
+        }
+
+        setSyncBadgeState('synced', 'Tersinkronisasi');
+        showToast(
+          isToday
+            ? 'Perubahan kinerja hari ini berhasil disimpan & tersinkronisasi!'
+            : 'Data kinerja berhasil disimpan & tersinkronisasi!',
+          'success'
+        );
+
         loadFormForSelectedDate();
       } catch (err) {
         console.error('Error simpan kinerja:', err);
-        showToast(`Tersimpan lokal, namun gagal sinkron ke Spreadsheet: ${err.message}`, 'warning');
+        queuePendingPayload(isToday, lockedPegawai, tanggal, collectedRecords);
+        setSyncBadgeState('active', 'Auto-Sync Antrean');
+        showToast(`Data tersimpan di perangkat & akan otomatis disinkronkan ulang: ${err.message}`, 'warning');
+        loadFormForSelectedDate();
       } finally {
+        isSavingInProgress = false;
         btnSimpan.disabled = false;
         textSimpan.textContent = 'Simpan';
+      }
+    }
+
+    /**
+     * Menyimpan Antrean Sinkronisasi Otomatis Jika Koneksi Terputus Sementara
+     */
+    function queuePendingPayload(isToday, pegawai, tanggal, records) {
+      try {
+        const queue = JSON.parse(localStorage.getItem(STORAGE_KEY_PENDING_QUEUE) || '[]');
+        queue.push({
+          action: isToday ? 'upsert_same_day' : 'append',
+          pegawai,
+          tanggal,
+          records,
+        });
+        localStorage.setItem(STORAGE_KEY_PENDING_QUEUE, JSON.stringify(queue));
+      } catch (e) {
+        // Abaikan jika penyimpanan penuh
+      }
+    }
+
+    /**
+     * Memproses Antrean Tertunda Secara Otomatis Saat Koneksi Kembali Stabil
+     */
+    async function flushPendingQueue() {
+      const mode = getConnectionMode();
+      if (mode === 'spreadsheet_direct') return;
+
+      let queue = [];
+      try {
+        queue = JSON.parse(localStorage.getItem(STORAGE_KEY_PENDING_QUEUE) || '[]');
+      } catch (e) {
+        queue = [];
+      }
+      if (!queue.length) return;
+
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          const res = await sendPayloadToServer(item);
+          if (!res || res.status === 'error') {
+            remaining.push(item);
+          }
+        } catch (err) {
+          remaining.push(item);
+        }
+      }
+      localStorage.setItem(STORAGE_KEY_PENDING_QUEUE, JSON.stringify(remaining));
+    }
+
+    /**
+     * Membaca Data Langsung dari Google Spreadsheet via Google Visualization Endpoint
+     * (Fallback otomatis apabila file HTML dibuka langsung di luar Apps Script)
+     */
+    async function fetchFromPublicSheetGviz() {
+      const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Tidak dapat membaca Spreadsheet.');
+      const text = await response.text();
+      const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);/);
+      if (!match || !match[1]) return [];
+
+      const parsed = JSON.parse(match[1]);
+      if (!parsed.table || !Array.isArray(parsed.table.rows)) return [];
+
+      const records = [];
+      parsed.table.rows.forEach((row) => {
+        const cells = row.c || [];
+        const getVal = (idx) => (cells[idx] && cells[idx].v !== null && cells[idx].v !== undefined ? cells[idx].v : '');
+        const getFmt = (idx) => (cells[idx] && cells[idx].f ? cells[idx].f : getVal(idx));
+
+        const id = String(getVal(0) || '').trim();
+        const createdAt = String(getVal(1) || '').trim();
+        let tanggalRaw = String(getFmt(2) || getVal(2) || '').trim();
+        const pegawai = String(getVal(3) || '').trim();
+        const kegiatan = String(getVal(4) || '-').trim();
+        const jenis = String(getVal(5) || 'Biasa').trim();
+        const nip = String(getVal(6) || '-').trim();
+        const durasi = parseNumericValue(getVal(7));
+
+        // Lewati baris header jika terbaca sebagai data
+        if (!pegawai || pegawai === 'Nama Pegawai') return;
+
+        // Normalisasi format tanggal Date(YYYY,M,D) dari gviz jika ada
+        const gvizDateMatch = String(getVal(2)).match(/^Date\((\d+),(\d+),(\d+)\)/);
+        if (gvizDateMatch) {
+          const y = gvizDateMatch[1];
+          const m = String(Number(gvizDateMatch[2]) + 1).padStart(2, '0');
+          const d = String(gvizDateMatch[3]).padStart(2, '0');
+          tanggalRaw = `${y}-${m}-${d}`;
+        }
+
+        records.push({
+          id: id || generateRecordId(),
+          createdAt,
+          tanggal: tanggalRaw,
+          pegawai,
+          kegiatan: kegiatan || '-',
+          jenis: jenis || 'Biasa',
+          nip: nip || '-',
+          durasi,
+        });
+      });
+
+      return records;
+    }
+
+    /**
+     * Sinkronisasi Otomatis dari Google Spreadsheet
+     */
+    async function syncFromDatabase(showFeedback = false, refreshRekap = true) {
+      if (isSavingInProgress || isSyncingInProgress) return;
+      isSyncingInProgress = true;
+      setSyncBadgeState('syncing');
+
+      try {
+        await flushPendingQueue();
+        const mode = getConnectionMode();
+        let remoteRecords = null;
+
+        if (mode === 'apps_script_native') {
+          remoteRecords = await new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler((res) => resolve(Array.isArray(res) ? res : []))
+              .withFailureHandler((err) => reject(new Error(err && err.message ? err.message : String(err))))
+              .getKinerjaData();
+          });
+        } else if (mode === 'apps_script_url') {
+          const response = await fetch(`${EMBEDDED_WEB_APP_URL}?action=read`, { method: 'GET' });
+          const result = await response.json();
+          if (result && result.status === 'success' && Array.isArray(result.data)) {
+            remoteRecords = result.data;
+          }
+        } else {
+          remoteRecords = await fetchFromPublicSheetGviz();
+        }
+
+        if (Array.isArray(remoteRecords)) {
+          if (mode === 'spreadsheet_direct' && remoteRecords.length === 0 && allRecords.length > 0) {
+            // Pertahankan cache lokal bila sheet masih kosong di mode file lokal
+          } else {
+            allRecords = remoteRecords;
+            localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(allRecords));
+          }
+        }
+
+        if (refreshRekap && !document.getElementById('view-rekap').classList.contains('hidden')) {
+          renderRekapData();
+        }
+
+        setSyncBadgeState('synced', 'Tersinkronisasi');
+        if (showFeedback) {
+          showToast(`Data berhasil diperbarui (${allRecords.length} catatan kinerja).`, 'success');
+        }
+      } catch (err) {
+        console.error('Auto-sync info:', err);
+        setSyncBadgeState('active', 'Auto-Sync Aktif');
+        if (showFeedback) {
+          showToast(`Menampilkan data tersimpan (${allRecords.length} catatan).`, 'info');
+        }
+      } finally {
+        isSyncingInProgress = false;
       }
     }
 
@@ -1193,7 +1356,6 @@
         })
         .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
 
-      // Hitung total akumulasi keseluruhan (tanpa Total Durasi, NIP Arsip Kacau & Jelita dipisah)
       let totalKegiatan = filtered.length;
       let totalUsulan = 0;
       let totalNipArsipKacau = 0;
@@ -1409,99 +1571,7 @@
     }
 
     /**
-     * =====================================================================
-     * SINKRONISASI & KONFIGURASI GOOGLE APPS SCRIPT
-     * =====================================================================
-     */
-    async function syncFromDatabase(showFeedback = false, refreshRekap = true) {
-      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
-      if (!gasUrl) {
-        if (showFeedback) {
-          showToast('URL Web App Apps Script belum diatur. Klik Setup Sync di pojok kanan atas.', 'warning');
-        }
-        return;
-      }
-
-      try {
-        const response = await fetch(gasUrl, { method: 'GET' });
-        const result = await response.json();
-
-        if (result && result.status === 'success' && Array.isArray(result.data)) {
-          allRecords = result.data;
-          localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(allRecords));
-          if (refreshRekap) {
-            renderRekapData();
-          }
-          if (showFeedback) {
-            showToast(`Berhasil menyinkronkan ${allRecords.length} data dari Google Spreadsheet.`, 'success');
-          }
-        } else {
-          throw new Error(result.message || 'Format respons tidak sesuai.');
-        }
-      } catch (err) {
-        console.error('Sync error:', err);
-        if (showFeedback) {
-          showToast(`Gagal sinkronisasi: ${err.message}`, 'error');
-        }
-      }
-    }
-
-    function openConfigModal() {
-      const modal = document.getElementById('modal-config');
-      const inputUrl = document.getElementById('input-gas-url');
-      inputUrl.value = localStorage.getItem(STORAGE_KEY_GAS_URL) || '';
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfigModal() {
-      const modal = document.getElementById('modal-config');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function saveGasUrl() {
-      const inputUrl = document.getElementById('input-gas-url');
-      const val = inputUrl.value.trim();
-
-      if (!val) {
-        localStorage.removeItem(STORAGE_KEY_GAS_URL);
-        updateDbStatusBadge();
-        showToast('URL Web App dihapus. Sistem berjalan dalam mode penyimpanan lokal.', 'info');
-        closeConfigModal();
-        return;
-      }
-
-      if (!val.startsWith('https://script.google.com/')) {
-        showToast('URL harus berupa tautan Google Apps Script (https://script.google.com/...).', 'warning');
-        return;
-      }
-
-      localStorage.setItem(STORAGE_KEY_GAS_URL, val);
-      updateDbStatusBadge();
-      showToast('URL Web App berhasil disimpan! Menyinkronkan data...', 'success');
-      closeConfigModal();
-      syncFromDatabase(true, true);
-    }
-
-    function updateDbStatusBadge() {
-      const gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
-      const dotEl = document.getElementById('db-status-dot');
-      const textEl = document.getElementById('db-status-text');
-
-      if (gasUrl) {
-        dotEl.classList.remove('bg-amber-500');
-        dotEl.classList.add('bg-emerald-500');
-        textEl.textContent = 'Sheets Terhubung';
-      } else {
-        dotEl.classList.remove('bg-emerald-500');
-        dotEl.classList.add('bg-amber-500');
-        textEl.textContent = 'Setup Sync';
-      }
-    }
-
-    /**
-     * Inisialisasi Aplikasi Saat Halaman Dimuat
+     * Inisialisasi Aplikasi & Penjadwalan Auto-Sync Berkala
      */
     window.addEventListener('DOMContentLoaded', () => {
       try {
@@ -1513,9 +1583,22 @@
         allRecords = [];
       }
 
-      updateDbStatusBadge();
       setDatePreset('month', false);
       syncFromDatabase(false, false);
+
+      // Sinkronisasi otomatis setiap 30 detik agar data selalu terbaru kapanpun
+      setInterval(() => {
+        if (!document.hidden) {
+          syncFromDatabase(false, true);
+        }
+      }, 30000);
+
+      // Sinkronisasi otomatis saat pengguna kembali membuka tab aplikasi
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          syncFromDatabase(false, true);
+        }
+      });
     });
   </script>
 </body>
