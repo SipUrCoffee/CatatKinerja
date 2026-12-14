@@ -827,7 +827,7 @@
       const jenis = data.jenis || 'Biasa';
       const isNonBiasa = JENIS_NON_BIASA.includes(jenis);
       const extraLabel = jenis === 'Verifikasi' ? 'Usulan' : 'NIP';
-      const extraPlaceholder = jenis === 'Verifikasi' ? 'Masukkan jumlah / catatan usulan...' : 'Masukkan total NIP yang dicapai...';
+      const extraPlaceholder = jenis === 'Verifikasi' ? 'Masukkan jumlah usulan...' : 'Masukkan total NIP yang dicapai...';
       const kegiatanVal = data.kegiatan && data.kegiatan !== '-' ? data.kegiatan : '';
       const nipVal = data.nip && data.nip !== '-' ? data.nip : '';
       const durasiVal = data.durasi !== undefined && data.durasi !== null && data.durasi !== '' ? data.durasi : '';
@@ -962,7 +962,7 @@
         if (nipInput) {
           nipInput.placeholder =
             jenis === 'Verifikasi'
-              ? 'Masukkan jumlah / catatan usulan...'
+              ? 'Masukkan jumlah usulan...'
               : 'Masukkan total NIP yang dicapai...';
         }
       } else {
