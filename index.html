@@ -86,7 +86,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Sistem Pencatatan Kinerja</h1>
-          <p class="text-xs text-slate-500"></p>
+          <p class="text-xs text-slate-500">Database Terhubung: Google Spreadsheet</p>
         </div>
       </div>
 
@@ -94,10 +94,10 @@
       <div class="flex items-center gap-2">
         <div
           id="db-status-badge"
-          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200"
         >
-          <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="db-status-text">Menyinkronkan...</span>
+          <span id="db-status-dot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+          <span id="db-status-text">Menghubungkan...</span>
         </div>
       </div>
     </div>
@@ -119,17 +119,18 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            &bull; Halaman Utama &bull;
+            Halaman Pertama &bull; Verifikasi Petugas
           </div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Anggota Tim PIC Nana</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Pilih Petugas Pelaksana</h2>
           <p class="text-sm text-slate-500 mb-6">
+            Pilih nama pegawai di bawah ini untuk mengunci sesi pengisian data kinerja pada halaman berikutnya.
           </p>
 
           <!-- Dropdown Nama Pegawai -->
           <div class="space-y-4">
             <div>
               <label for="select-pegawai" class="block text-sm font-semibold text-slate-700 mb-2">
-           
+                Nama Pegawai
               </label>
               <div class="relative">
                 <select
@@ -159,7 +160,7 @@
               onclick="handlePilihPetugas()"
               class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-emerald-700 active:scale-[0.99] transition cursor-pointer"
             >
-              <span>Catat Kinerja</span>
+              <span>Pilih Petugas</span>
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
@@ -360,7 +361,7 @@
 
       <!-- Panel Filter Rentang Waktu -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 mb-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
           <div>
             <label for="filter-start-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Dari Tanggal</label>
             <input
@@ -391,19 +392,6 @@
               <option value="Riyandi">Riyandi</option>
               <option value="Ticha">Ticha</option>
             </select>
-          </div>
-          <div>
-            <button
-              type="button"
-              onclick="syncFromDatabase(true, true)"
-              id="btn-refresh-rekap"
-              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white transition cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              <span>Perbarui Data</span>
-            </button>
           </div>
         </div>
 
@@ -453,24 +441,30 @@
   </main>
 
   <!-- =====================================================================
-       JAVASCRIPT LOGIC & CROSS-DEVICE AUTOMATIC SPREADSHEET SYNC
+       JAVASCRIPT LOGIC & AUTOMATIC REAL-TIME SPREADSHEET SYNC
   ====================================================================== -->
   <script>
+    /**
+     * URL Web App yang otomatis disuntikkan oleh server Apps Script saat diakses via Web App
+     */
+    window.__SERVER_WEB_APP_URL__ = '<?= typeof injectedWebAppUrl !== "undefined" ? injectedWebAppUrl : "" ?>';
+
     /**
      * Konstanta Database & Konfigurasi Sistem
      */
     const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
     const SHEET_NAME = 'Kinerja';
     const CONFIG_SHEET_NAME = '_Config';
-    const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v2';
-    const STORAGE_KEY_PENDING_QUEUE = 'kinerja_pegawai_pending_queue_v2';
-    const STORAGE_KEY_DISCOVERED_URL = 'kinerja_pegawai_discovered_webapp_url_v1';
+    const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v3';
+    const STORAGE_KEY_PENDING_QUEUE = 'kinerja_pegawai_pending_queue_v3';
+    const STORAGE_KEY_DISCOVERED_URL = 'kinerja_pegawai_discovered_webapp_url_v3';
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
     const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita'];
 
     /**
-     * Opsional: URL Web App (/exec) jika ingin ditanamkan langsung secara statis.
-     * Jika dikosongkan (''), sistem otomatis mengambilnya dari tab _Config di Spreadsheet.
+     * Opsional: URL Web App (/exec) jika ingin ditanamkan secara permanen di file HTML statis.
+     * Jika dikosongkan (''), sistem otomatis menggunakan koneksi bawaan Apps Script atau
+     * mengambil URL /exec dari tab _Config di Spreadsheet.
      */
     const EMBEDDED_WEB_APP_URL = '';
 
@@ -485,24 +479,63 @@
     let isSyncingInProgress = false;
 
     /**
-     * Mengambil URL Web App Aktif (dari konstanta statis atau hasil auto-discovery Spreadsheet)
+     * Memvalidasi apakah string merupakan URL Web App Google Apps Script (/exec) yang sah
+     */
+    function isValidExecUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      const trimmed = url.trim();
+      return (
+        trimmed.startsWith('https://script.google.com/') &&
+        /\/exec(\?.*)?$/.test(trimmed)
+      );
+    }
+
+    /**
+     * Mengambil URL Web App (/exec) Aktif dari berbagai sumber otomatis
      */
     function getActiveWebAppUrl() {
-      if (EMBEDDED_WEB_APP_URL && EMBEDDED_WEB_APP_URL.startsWith('https://script.google.com/')) {
-        return EMBEDDED_WEB_APP_URL.trim();
+      if (isValidExecUrl(window.__SERVER_WEB_APP_URL__)) {
+        return window.__SERVER_WEB_APP_URL__.trim().split('?')[0];
       }
-      if (discoveredWebAppUrl && discoveredWebAppUrl.startsWith('https://script.google.com/')) {
-        return discoveredWebAppUrl.trim();
+      if (isValidExecUrl(EMBEDDED_WEB_APP_URL)) {
+        return EMBEDDED_WEB_APP_URL.trim().split('?')[0];
       }
+      if (isValidExecUrl(discoveredWebAppUrl)) {
+        return discoveredWebAppUrl.trim().split('?')[0];
+      }
+
+      // Cek parameter URL (?url=...) atau hash (#url=...) jika dibagikan dengan tautan terpadu
+      try {
+        const searchParams = new URLSearchParams(window.location.search);
+        const paramUrl = searchParams.get('url') || '';
+        if (isValidExecUrl(paramUrl)) {
+          discoveredWebAppUrl = paramUrl.trim().split('?')[0];
+          localStorage.setItem(STORAGE_KEY_DISCOVERED_URL, discoveredWebAppUrl);
+          return discoveredWebAppUrl;
+        }
+        if (window.location.hash && window.location.hash.includes('url=')) {
+          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+          const hashUrl = hashParams.get('url') || '';
+          if (isValidExecUrl(hashUrl)) {
+            discoveredWebAppUrl = hashUrl.trim().split('?')[0];
+            localStorage.setItem(STORAGE_KEY_DISCOVERED_URL, discoveredWebAppUrl);
+            return discoveredWebAppUrl;
+          }
+        }
+      } catch (e) {
+        // Abaikan jika parsing URL gagal
+      }
+
       try {
         const cached = localStorage.getItem(STORAGE_KEY_DISCOVERED_URL) || '';
-        if (cached.startsWith('https://script.google.com/')) {
-          discoveredWebAppUrl = cached.trim();
+        if (isValidExecUrl(cached)) {
+          discoveredWebAppUrl = cached.trim().split('?')[0];
           return discoveredWebAppUrl;
         }
       } catch (e) {
         // Abaikan jika penyimpanan lokal dibatasi
       }
+
       return '';
     }
 
@@ -510,7 +543,7 @@
      * Deteksi Mode Koneksi Database Otomatis:
      * 1. 'apps_script_native' -> Dijalankan langsung dari Web App Google Apps Script (google.script.run)
      * 2. 'apps_script_url'    -> Terhubung otomatis ke Web App via auto-discovery Spreadsheet
-     * 3. 'spreadsheet_direct' -> Pembacaan langsung dari Spreadsheet sambil menunggu aktivasi Web App
+     * 3. 'unlinked'           -> Belum menemukan endpoint Web App /exec
      */
     function getConnectionMode() {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -519,7 +552,7 @@
       if (getActiveWebAppUrl()) {
         return 'apps_script_url';
       }
-      return 'spreadsheet_direct';
+      return 'unlinked';
     }
 
     /**
@@ -574,7 +607,7 @@
             toast.parentNode.removeChild(toast);
           }
         }, 260);
-      }, 3600);
+      }, 3800);
     }
 
     /**
@@ -1057,7 +1090,7 @@
     /**
      * Mengirim Request JSONP Lintas-Domain (Kompatibel untuk PC, Mobile, dan file lokal)
      */
-    function sendJsonpRequest(urlWithParams, timeoutMs = 15000) {
+    function sendJsonpRequest(urlWithParams, timeoutMs = 18000) {
       return new Promise((resolve, reject) => {
         const callbackName = '__kinerjaCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
         const script = document.createElement('script');
@@ -1142,7 +1175,7 @@
               }
             })
             .catch(() => {
-              // Fallback otomatis via JSONP GET jika origin lokal memblokir redirect POST
+              // Fallback otomatis via JSONP GET jika origin lokal atau browser seluler memblokir redirect POST
               const encodedPayload = encodeURIComponent(JSON.stringify(payload));
               const fallbackUrl = `${activeUrl}?action=write&data=${encodedPayload}`;
               sendJsonpRequest(fallbackUrl, 18000)
@@ -1158,11 +1191,7 @@
           return;
         }
 
-        // Jika endpoint Web App belum aktif di _Config, simpan ke antrean lokal untuk auto-flush
-        const queue = getPendingQueue();
-        queue.push(payload);
-        savePendingQueue(queue);
-        resolve({ status: 'queued_local', data: null });
+        reject(new Error('Endpoint Web App Apps Script belum aktif atau belum terhubung.'));
       });
     }
 
@@ -1171,7 +1200,7 @@
      */
     async function flushPendingQueue() {
       const mode = getConnectionMode();
-      if (mode === 'spreadsheet_direct') return;
+      if (mode === 'unlinked') return;
 
       const queue = getPendingQueue();
       if (!queue.length) return;
@@ -1263,18 +1292,9 @@
       setSyncBadgeState('syncing', 'Menyimpan ke Sheets...');
 
       // Pastikan endpoint Web App sudah terdeteksi sebelum menyimpan
-      if (getConnectionMode() === 'spreadsheet_direct') {
+      if (getConnectionMode() === 'unlinked') {
         await discoverWebAppUrlFromSheet();
       }
-
-      // Perbarui state lokal terlebih dahulu agar responsif
-      if (isSameDay) {
-        allRecords = allRecords.filter(
-          (r) => !(r.pegawai === lockedPegawai && r.tanggal === today)
-        );
-      }
-      allRecords = [...allRecords, ...collectedRecords];
-      saveLocalRecords(allRecords);
 
       const payload = {
         action: isSameDay ? 'upsert_same_day' : 'append',
@@ -1287,29 +1307,44 @@
         const result = await sendPayloadToBackend(payload);
         if (result && Array.isArray(result.data)) {
           allRecords = result.data;
-          saveLocalRecords(allRecords);
-        }
-
-        if (result && result.status === 'queued_local') {
-          setSyncBadgeState('default', 'Auto-Sync Aktif');
-          showToast('Data tersimpan & akan otomatis tersinkronisasi ke Spreadsheet.', 'info');
         } else {
-          setSyncBadgeState('synced', 'Tersinkronisasi');
-          showToast(
-            isSameDay
-              ? 'Data kinerja hari ini berhasil disimpan & tersinkronisasi ke Spreadsheet!'
-              : 'Catatan kinerja baru berhasil disimpan & tersinkronisasi ke Spreadsheet!',
-            'success'
-          );
+          if (isSameDay) {
+            allRecords = allRecords.filter(
+              (r) => !(r.pegawai === lockedPegawai && r.tanggal === today)
+            );
+          }
+          allRecords = [...allRecords, ...collectedRecords];
         }
+        saveLocalRecords(allRecords);
+
+        setSyncBadgeState('synced', 'Tersinkronisasi');
+        showToast(
+          isSameDay
+            ? 'Data kinerja hari ini berhasil disimpan & tersinkronisasi ke Spreadsheet!'
+            : 'Catatan kinerja baru berhasil disimpan & tersinkronisasi ke Spreadsheet!',
+          'success'
+        );
 
         loadFormForSelectedDate();
       } catch (err) {
+        // Simpan sementara ke antrean lokal agar otomatis terkirim saat koneksi pulih
+        if (isSameDay) {
+          allRecords = allRecords.filter(
+            (r) => !(r.pegawai === lockedPegawai && r.tanggal === today)
+          );
+        }
+        allRecords = [...allRecords, ...collectedRecords];
+        saveLocalRecords(allRecords);
+
         const queue = getPendingQueue();
         queue.push(payload);
         savePendingQueue(queue);
-        setSyncBadgeState('default', 'Auto-Sync Retry');
-        showToast('Koneksi terganggu. Data disimpan & akan otomatis tersinkronisasi ke Spreadsheet.', 'warning');
+
+        setSyncBadgeState('default', 'Menunggu Koneksi Sheets');
+        showToast(
+          'Gagal terhubung langsung ke Spreadsheet (' + (err.message || 'Cek Web App') + '). Data masuk antrean sinkronisasi.',
+          'error'
+        );
         loadFormForSelectedDate();
       } finally {
         isSavingInProgress = false;
@@ -1384,11 +1419,9 @@
      * Auto-Discovery: Mengambil URL Web App (/exec) dari Tab _Config Spreadsheet Secara Otomatis
      */
     async function discoverWebAppUrlFromSheet() {
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        return '';
-      }
-      if (EMBEDDED_WEB_APP_URL && EMBEDDED_WEB_APP_URL.startsWith('https://script.google.com/')) {
-        return EMBEDDED_WEB_APP_URL.trim();
+      const existing = getActiveWebAppUrl();
+      if (existing) {
+        return existing;
       }
 
       try {
@@ -1397,21 +1430,21 @@
         for (let i = 0; i < rows.length; i++) {
           const cell = rows[i] && rows[i].c && rows[i].c[0];
           const val = cell && cell.v ? String(cell.v).trim() : '';
-          if (val.startsWith('https://script.google.com/') && val.includes('/exec')) {
-            discoveredWebAppUrl = val;
+          if (isValidExecUrl(val)) {
+            discoveredWebAppUrl = val.split('?')[0];
             try {
-              localStorage.setItem(STORAGE_KEY_DISCOVERED_URL, val);
+              localStorage.setItem(STORAGE_KEY_DISCOVERED_URL, discoveredWebAppUrl);
             } catch (e) {
               // Abaikan
             }
-            return val;
+            return discoveredWebAppUrl;
           }
         }
       } catch (e) {
-        // Gunakan URL tersimpan sebelumnya jika ada
+        // Abaikan jika _Config belum dapat dibaca
       }
 
-      return getActiveWebAppUrl();
+      return '';
     }
 
     /**
@@ -1452,8 +1485,9 @@
       }
 
       try {
-        // Temukan URL Web App secara otomatis dari tab _Config Spreadsheet
-        await discoverWebAppUrlFromSheet();
+        if (getConnectionMode() === 'unlinked') {
+          await discoverWebAppUrlFromSheet();
+        }
 
         const mode = getConnectionMode();
         let remoteRecords = null;
@@ -1482,11 +1516,11 @@
             }
           }
         } else {
+          // Coba baca dari sheet publik jika tersedia
           remoteRecords = await fetchFromPublicSheetFallback();
         }
 
         if (Array.isArray(remoteRecords)) {
-          // Gabungkan dengan catatan lokal yang belum sempat terkirim (jika ada)
           const pendingQueue = getPendingQueue();
           if (pendingQueue.length > 0) {
             const mergedMap = new Map();
@@ -1503,7 +1537,11 @@
           saveLocalRecords(allRecords);
         }
 
-        setSyncBadgeState('synced', 'Tersinkronisasi');
+        if (mode === 'unlinked') {
+          setSyncBadgeState('default', 'Buka Lewat Web App');
+        } else {
+          setSyncBadgeState('synced', 'Tersinkronisasi');
+        }
 
         if (shouldRenderRekap || !document.getElementById('view-rekap').classList.contains('hidden')) {
           renderRekapData();
@@ -1514,12 +1552,13 @@
         }
       } catch (err) {
         allRecords = loadLocalRecords();
-        setSyncBadgeState('default', 'Auto-Sync Aktif');
+        const mode = getConnectionMode();
+        setSyncBadgeState(
+          'default',
+          mode === 'unlinked' ? 'Buka Lewat Web App' : 'Koneksi Terputus'
+        );
         if (shouldRenderRekap || !document.getElementById('view-rekap').classList.contains('hidden')) {
           renderRekapData();
-        }
-        if (showFeedback) {
-          showToast('Menampilkan data tersimpan terakhir.', 'info');
         }
       } finally {
         isSyncingInProgress = false;
@@ -1828,16 +1867,22 @@
       allRecords = loadLocalRecords();
       syncFromDatabase(false, false);
 
-      // Auto-sync berkala setiap 15 detik di latar belakang agar perubahan antar perangkat cepat tampil
+      // Auto-sync berkala setiap 10 detik di latar belakang agar perubahan antar perangkat cepat tampil
       setInterval(() => {
         if (!isSavingInProgress) {
           syncFromDatabase(false, false);
         }
-      }, 15000);
+      }, 10000);
 
-      // Auto-sync saat tab browser kembali aktif atau koneksi internet pulih
+      // Auto-sync saat tab browser kembali aktif, jendela mendapat fokus, atau koneksi internet pulih
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && !isSavingInProgress) {
+          syncFromDatabase(false, false);
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        if (!isSavingInProgress) {
           syncFromDatabase(false, false);
         }
       });
