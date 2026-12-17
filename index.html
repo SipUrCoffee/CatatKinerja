@@ -39,8 +39,23 @@
       }
     }
 
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
     .animate-fade-in {
       animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+
+    .animate-modal-in {
+      animation: modalPopIn 0.22s ease-out forwards;
     }
 
     input[type="date"]::-webkit-calendar-picker-indicator {
@@ -70,7 +85,7 @@
   <!-- =====================================================================
        TOAST NOTIFICATION CONTAINER (Pengganti alert() yang modern & non-blocking)
   ====================================================================== -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- =====================================================================
        HEADER APLIKASI UTAMA
@@ -109,7 +124,7 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
     <!-- ===================================================================
-         HALAMAN PERTAMA: PEMILIHAN PETUGAS & TOMBOL REKAP KINERJA
+         HALAMAN PERTAMA: PEMILIHAN PETUGAS, REKAP KINERJA & KET. IZIN/SAKIT
     ==================================================================== -->
     <section id="view-home" class="animate-fade-in">
       <div class="max-w-xl mx-auto">
@@ -123,20 +138,21 @@
           </div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Anggota Tim PIC Nana</h2>
           <p class="text-sm text-slate-500 mb-6">
-            
+           
           </p>
 
           <!-- Dropdown Nama Pegawai -->
           <div class="space-y-4">
             <div>
               <label for="select-pegawai" class="block text-sm font-semibold text-slate-700 mb-2">
+                Nama Pegawai
               </label>
               <div class="relative">
                 <select
                   id="select-pegawai"
                   class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-10 text-sm sm:text-base font-medium text-slate-800 shadow-xs focus:border-emerald-600 focus:outline-none focus:ring-3 focus:ring-emerald-500/15 transition cursor-pointer"
                 >
-                  <option value="" selected disabled>-- Pilih Nama --</option>
+                  <option value="" selected disabled>-- Pilih Nama Pegawai --</option>
                   <option value="Nana">Nana</option>
                   <option value="Riyandi">Riyandi</option>
                   <option value="Ticha">Ticha</option>
@@ -172,27 +188,49 @@
               <div class="w-full border-t border-slate-200"></div>
             </div>
             <div class="relative flex justify-center text-xs uppercase">
-              <span class="bg-white px-3 text-slate-400 font-medium">Laporan & Monitoring</span>
+              <span class="bg-white px-3 text-slate-400 font-medium">Laporan & Kehadiran</span>
             </div>
           </div>
 
-          <!-- Tombol Rekap Kinerja (Masih pada Halaman Pertama) -->
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h3 class="text-sm font-semibold text-slate-800">Rekapitulasi Capaian Kinerja</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Lihat ringkasan kinerja Nana, Riyandi, dan Ticha berdasarkan rentang tanggal.</p>
+          <!-- Aksi Rekap Kinerja & Ket. Izin/Sakit (Masih pada Halaman Utama) -->
+          <div class="space-y-3">
+            <!-- Tombol Rekap Kinerja -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-800">Rekapitulasi Capaian Kinerja</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Lihat ringkasan kinerja serta riwayat izin/sakit berdasarkan rentang tanggal.</p>
+              </div>
+              <button
+                type="button"
+                id="btn-rekap-kinerja"
+                onclick="openRekapView()"
+                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xs hover:bg-slate-800 active:scale-[0.99] transition cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span>Rekap Kinerja</span>
+              </button>
             </div>
-            <button
-              type="button"
-              id="btn-rekap-kinerja"
-              onclick="openRekapView()"
-              class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xs hover:bg-slate-800 active:scale-[0.99] transition cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-              <span>Rekap Kinerja</span>
-            </button>
+
+            <!-- Tombol Ket. Izin/Sakit -->
+            <div class="bg-amber-50/75 rounded-xl p-4 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-sm font-semibold text-amber-950">Keterangan Tidak Masuk Kerja</h3>
+                <p class="text-xs text-amber-800/80 mt-0.5">Catat keterangan Izin atau Sakit beserta rentang tanggal tidak masuk kerja.</p>
+              </div>
+              <button
+                type="button"
+                id="btn-ket-izin-sakit"
+                onclick="openIzinModal()"
+                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white shadow-xs hover:bg-amber-700 active:scale-[0.99] transition cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Ket. Izin/Sakit</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -259,7 +297,7 @@
             <input
               type="date"
               id="input-tanggal-kinerja"
-              onclick="triggerCalendarPicker()"
+              onclick="openDatePickerSafely(this)"
               onchange="handleTanggalChange()"
               title="Buka Kalender Tanggal Kinerja"
               aria-label="Pilih Tanggal Kinerja"
@@ -331,8 +369,8 @@
       <!-- Header Rekap -->
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Kinerja Pegawai</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan dan rincian capaian kinerja berdasarkan rentang tanggal.</p>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Capaian Kinerja</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan izin/sakit pegawai berdasarkan rentang tanggal.</p>
         </div>
         <div class="flex items-center gap-2">
           <button
@@ -366,8 +404,9 @@
             <input
               type="date"
               id="filter-start-date"
+              onclick="openDatePickerSafely(this)"
               onchange="renderRekapData()"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
             />
           </div>
           <div>
@@ -375,8 +414,9 @@
             <input
               type="date"
               id="filter-end-date"
+              onclick="openDatePickerSafely(this)"
               onchange="renderRekapData()"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
             />
           </div>
           <div>
@@ -407,11 +447,11 @@
       <!-- Ringkasan Total Akumulasi Rentang Waktu Terpilih (Kegiatan, Usulan, NIP Arsip Kacau, NIP Jelita) -->
       <div id="rekap-overall-accumulation" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6"></div>
 
-      <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) -->
+      <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) + Ringkasan Izin/Sakit -->
       <div id="rekap-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
 
       <!-- Tabel Rincian Kinerja -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mb-6">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
           <h3 class="text-sm sm:text-base font-bold text-slate-800">Daftar Rincian Aktivitas</h3>
           <span id="rekap-total-rows" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 Data</span>
@@ -435,9 +475,196 @@
           </table>
         </div>
       </div>
+
+      <!-- Tabel Riwayat Ket. Izin / Sakit Pegawai -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </span>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">Daftar Ket. Izin / Sakit Pegawai</h3>
+              <p class="text-[11px] text-slate-500">Menampilkan catatan tidak masuk kerja yang beririsan dengan rentang filter tanggal.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="rekap-izin-summary-pill" class="hidden text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full"></span>
+            <span id="rekap-sakit-summary-pill" class="hidden text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full"></span>
+            <span id="rekap-izin-total-rows" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 Data</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider font-semibold text-slate-500">
+                <th class="py-3 px-4">No</th>
+                <th class="py-3 px-4">Nama Pegawai</th>
+                <th class="py-3 px-4">Keterangan</th>
+                <th class="py-3 px-4">Rentang Tanggal Tidak Masuk Kerja</th>
+                <th class="py-3 px-4 text-center">Jumlah Hari</th>
+                <th class="py-3 px-4 text-right">Waktu Input</th>
+              </tr>
+            </thead>
+            <tbody id="rekap-izin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot id="rekap-izin-table-foot" class="bg-slate-50 border-t-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
     </section>
 
   </main>
+
+  <!-- =====================================================================
+       POPUP MODAL: PENCATATAN KET. IZIN / SAKIT
+  ====================================================================== -->
+  <div
+    id="modal-izin-sakit"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+    onclick="handleIzinBackdropClick(event)"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-izin-title"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-modal-in">
+      <!-- Header Modal -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-amber-50/70">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="modal-izin-title" class="text-base font-bold text-slate-900">Ket. Izin / Sakit</h3>
+            <p class="text-xs text-slate-500">Catat rentang tanggal pegawai tidak masuk kerja.</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="btn-close-izin-modal"
+          onclick="closeIzinModal()"
+          aria-label="Tutup popup"
+          class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body Form Modal -->
+      <div class="p-6 space-y-4">
+        <!-- 1. Dropdown Nama Pegawai -->
+        <div>
+          <label for="izin-pegawai" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Nama Pegawai
+          </label>
+          <div class="relative">
+            <select
+              id="izin-pegawai"
+              onchange="clearIzinError()"
+              class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer"
+            >
+              <option value="" selected disabled>-- Pilih Nama Pegawai --</option>
+              <option value="Nana">Nana</option>
+              <option value="Riyandi">Riyandi</option>
+              <option value="Ticha">Ticha</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Dropdown Pilihan Izin dan Sakit -->
+        <div>
+          <label for="izin-keterangan" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Keterangan Tidak Masuk Kerja
+          </label>
+          <div class="relative">
+            <select
+              id="izin-keterangan"
+              onchange="clearIzinError()"
+              class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer"
+            >
+              <option value="" selected disabled>-- Pilih Izin / Sakit --</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Pilihan Rentang Tanggal Berupa Kalender -->
+        <div>
+          <span class="block text-sm font-semibold text-slate-700 mb-1.5">Rentang Tanggal Tidak Masuk Kerja</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="izin-start-date" class="block text-xs font-medium text-slate-500 mb-1">Dari Tanggal</label>
+              <input
+                type="date"
+                id="izin-start-date"
+                onclick="openDatePickerSafely(this)"
+                onchange="handleIzinDateChange('start')"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer"
+              />
+            </div>
+            <div>
+              <label for="izin-end-date" class="block text-xs font-medium text-slate-500 mb-1">Sampai Tanggal</label>
+              <input
+                type="date"
+                id="izin-end-date"
+                onclick="openDatePickerSafely(this)"
+                onchange="handleIzinDateChange('end')"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <!-- Pratinjau Rentang Tanggal & Durasi Hari -->
+          <div id="izin-range-preview" class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+            Pilih tanggal mulai dan selesai untuk melihat rincian rentang hari.
+          </div>
+        </div>
+
+        <!-- Pesan Error Validasi Inline -->
+        <p id="izin-error-msg" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"></p>
+      </div>
+
+      <!-- Footer Tombol Aksi Modal -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+        <button
+          type="button"
+          id="btn-cancel-izin"
+          onclick="closeIzinModal()"
+          class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition cursor-pointer disabled:opacity-60"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          id="btn-save-izin"
+          onclick="simpanKetIzinSakit()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-xs transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="text-save-izin">Simpan Keterangan</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- =====================================================================
        JAVASCRIPT LOGIC & AUTOMATIC REAL-TIME SPREADSHEET SYNC
@@ -453,12 +680,15 @@
      */
     const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
     const SHEET_NAME = 'Kinerja';
+    const IZIN_SHEET_NAME = 'IzinSakit';
     const CONFIG_SHEET_NAME = '_Config';
     const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v3';
+    const STORAGE_KEY_IZIN = 'kinerja_pegawai_izin_v3';
     const STORAGE_KEY_PENDING_QUEUE = 'kinerja_pegawai_pending_queue_v3';
     const STORAGE_KEY_DISCOVERED_URL = 'kinerja_pegawai_discovered_webapp_url_v3';
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
     const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita'];
+    const KETERANGAN_IZIN_VALID = ['Izin', 'Sakit'];
 
     /**
      * Opsional: URL Web App (/exec) jika ingin ditanamkan secara permanen di file HTML statis.
@@ -473,8 +703,10 @@
     let lockedPegawai = '';
     let kegiatanCounter = 0;
     let allRecords = [];
+    let allIzinRecords = [];
     let discoveredWebAppUrl = '';
     let isSavingInProgress = false;
+    let isSavingIzinInProgress = false;
     let isSyncingInProgress = false;
 
     /**
@@ -633,6 +865,66 @@
       });
     }
 
+    function formatTanggalPendekIndonesia(isoDateStr) {
+      if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) {
+        return isoDateStr || '-';
+      }
+      const [year, month, day] = isoDateStr.split('-').map(Number);
+      const dateObj = new Date(year, month - 1, day);
+      return dateObj.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+    }
+
+    function formatRentangTanggalIndonesia(startIso, endIso) {
+      if (!startIso && !endIso) return '-';
+      const s = startIso || endIso;
+      const e = endIso || startIso;
+      if (s === e) {
+        return formatTanggalPendekIndonesia(s);
+      }
+      return `${formatTanggalPendekIndonesia(s)} s/d ${formatTanggalPendekIndonesia(e)}`;
+    }
+
+    function hitungJumlahHari(startIso, endIso) {
+      if (!startIso || !endIso) return 0;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(startIso) || !/^\d{4}-\d{2}-\d{2}$/.test(endIso)) {
+        return 0;
+      }
+      const [y1, m1, d1] = startIso.split('-').map(Number);
+      const [y2, m2, d2] = endIso.split('-').map(Number);
+      const utcStart = Date.UTC(y1, m1 - 1, d1);
+      const utcEnd = Date.UTC(y2, m2 - 1, d2);
+      if (utcEnd < utcStart) return 0;
+      return Math.floor((utcEnd - utcStart) / (1000 * 60 * 60 * 24)) + 1;
+    }
+
+    function formatWaktuInput(isoStr) {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr);
+      return d.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    function openDatePickerSafely(inputEl) {
+      if (!inputEl) return;
+      try {
+        if (typeof inputEl.showPicker === 'function') {
+          inputEl.showPicker();
+        }
+      } catch (e) {
+        // Fallback otomatis ke perilaku native elemen input date
+      }
+    }
+
     function normalizeGvizDate(cell) {
       if (!cell) return '';
       if (typeof cell.v === 'string') {
@@ -643,12 +935,12 @@
           const d = String(Number(match[3])).padStart(2, '0');
           return `${y}-${m}-${d}`;
         }
-        if (/^\d{4}-\d{2}-\d{2}$/.test(cell.v.trim())) {
-          return cell.v.trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(cell.v.trim())) {
+          return cell.v.trim().substring(0, 10);
         }
       }
-      if (typeof cell.f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(cell.f.trim())) {
-        return cell.f.trim();
+      if (typeof cell.f === 'string' && /^\d{4}-\d{2}-\d{2}/.test(cell.f.trim())) {
+        return cell.f.trim().substring(0, 10);
       }
       return cell.v ? String(cell.v).trim() : '';
     }
@@ -681,6 +973,10 @@
       return 'REC-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
     }
 
+    function generateIzinId() {
+      return 'IZN-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+
     function loadLocalRecords() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
@@ -694,6 +990,24 @@
     function saveLocalRecords(records) {
       try {
         localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+      } catch (e) {
+        // Abaikan jika kuota penyimpanan lokal penuh
+      }
+    }
+
+    function loadLocalIzinRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_IZIN);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalIzinRecords(records) {
+      try {
+        localStorage.setItem(STORAGE_KEY_IZIN, JSON.stringify(records));
       } catch (e) {
         // Abaikan jika kuota penyimpanan lokal penuh
       }
@@ -732,6 +1046,218 @@
         }
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * ====================================================================
+     * LOGIKA POPUP MODAL: KET. IZIN / SAKIT
+     * ====================================================================
+     */
+    function openIzinModal() {
+      const modal = document.getElementById('modal-izin-sakit');
+      const pegawaiSelect = document.getElementById('izin-pegawai');
+      const ketSelect = document.getElementById('izin-keterangan');
+      const startInput = document.getElementById('izin-start-date');
+      const endInput = document.getElementById('izin-end-date');
+      const homePegawai = document.getElementById('select-pegawai')?.value || '';
+      const today = getTodayISO();
+
+      if (pegawaiSelect) {
+        pegawaiSelect.value = DAFTAR_PEGAWAI.includes(homePegawai) ? homePegawai : '';
+      }
+      if (ketSelect) {
+        ketSelect.value = '';
+      }
+      if (startInput) {
+        startInput.value = today;
+      }
+      if (endInput) {
+        endInput.value = today;
+      }
+
+      clearIzinError();
+      updateIzinRangePreview();
+
+      if (modal) {
+        modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      }
+    }
+
+    function closeIzinModal() {
+      if (isSavingIzinInProgress) return;
+      const modal = document.getElementById('modal-izin-sakit');
+      if (modal) {
+        modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    function handleIzinBackdropClick(event) {
+      if (event && event.target && event.target.id === 'modal-izin-sakit') {
+        closeIzinModal();
+      }
+    }
+
+    function showIzinError(message) {
+      const errEl = document.getElementById('izin-error-msg');
+      if (!errEl) return;
+      errEl.textContent = message;
+      errEl.classList.remove('hidden');
+    }
+
+    function clearIzinError() {
+      const errEl = document.getElementById('izin-error-msg');
+      if (!errEl) return;
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+    }
+
+    function handleIzinDateChange(source) {
+      const startInput = document.getElementById('izin-start-date');
+      const endInput = document.getElementById('izin-end-date');
+      if (!startInput || !endInput) return;
+
+      // Jika tanggal mulai diubah melampaui tanggal selesai, otomatis sesuaikan tanggal selesai
+      if (source === 'start' && startInput.value && (!endInput.value || endInput.value < startInput.value)) {
+        endInput.value = startInput.value;
+      }
+
+      clearIzinError();
+      updateIzinRangePreview();
+    }
+
+    function updateIzinRangePreview() {
+      const previewEl = document.getElementById('izin-range-preview');
+      const startDate = document.getElementById('izin-start-date')?.value || '';
+      const endDate = document.getElementById('izin-end-date')?.value || '';
+      if (!previewEl) return;
+
+      if (!startDate || !endDate) {
+        previewEl.className = 'mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600';
+        previewEl.textContent = 'Pilih tanggal mulai dan selesai untuk melihat rincian rentang hari.';
+        return;
+      }
+
+      if (endDate < startDate) {
+        previewEl.className = 'mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700';
+        previewEl.textContent = 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.';
+        return;
+      }
+
+      const jumlahHari = hitungJumlahHari(startDate, endDate);
+      const rentangLabel = formatRentangTanggalIndonesia(startDate, endDate);
+      previewEl.className = 'mt-3 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900';
+      previewEl.innerHTML = `Total: <strong>${formatAngka(jumlahHari)} hari</strong> tidak masuk kerja (${escapeHtml(rentangLabel)})`;
+    }
+
+    /**
+     * Menyimpan Catatan Ket. Izin / Sakit ke Database Google Spreadsheet
+     */
+    async function simpanKetIzinSakit() {
+      if (isSavingIzinInProgress) return;
+
+      const pegawai = document.getElementById('izin-pegawai')?.value || '';
+      const keterangan = document.getElementById('izin-keterangan')?.value || '';
+      const tanggalMulai = document.getElementById('izin-start-date')?.value || '';
+      const tanggalSelesai = document.getElementById('izin-end-date')?.value || '';
+
+      if (!pegawai || !DAFTAR_PEGAWAI.includes(pegawai)) {
+        showIzinError('Silakan pilih nama pegawai terlebih dahulu.');
+        return;
+      }
+      if (!keterangan || !KETERANGAN_IZIN_VALID.includes(keterangan)) {
+        showIzinError('Silakan pilih keterangan tidak masuk kerja (Izin atau Sakit).');
+        return;
+      }
+      if (!tanggalMulai || !tanggalSelesai) {
+        showIzinError('Silakan tentukan rentang tanggal (Dari Tanggal dan Sampai Tanggal).');
+        return;
+      }
+      if (tanggalSelesai < tanggalMulai) {
+        showIzinError('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+        return;
+      }
+
+      clearIzinError();
+
+      const newRecord = {
+        id: generateIzinId(),
+        createdAt: new Date().toISOString(),
+        pegawai: pegawai,
+        keterangan: keterangan,
+        tanggalMulai: tanggalMulai,
+        tanggalSelesai: tanggalSelesai,
+      };
+
+      const payload = {
+        action: 'save_izin',
+        records: [newRecord],
+      };
+
+      isSavingIzinInProgress = true;
+      const btnSave = document.getElementById('btn-save-izin');
+      const btnCancel = document.getElementById('btn-cancel-izin');
+      const textSave = document.getElementById('text-save-izin');
+      if (btnSave) btnSave.disabled = true;
+      if (btnCancel) btnCancel.disabled = true;
+      if (textSave) textSave.textContent = 'Menyimpan...';
+      setSyncBadgeState('syncing', 'Menyimpan ke Sheets...');
+
+      // Pastikan endpoint Web App sudah terdeteksi sebelum menyimpan
+      if (getConnectionMode() === 'unlinked') {
+        await discoverWebAppUrlFromSheet();
+      }
+
+      try {
+        const result = await sendPayloadToBackend(payload);
+        if (result && Array.isArray(result.data)) {
+          allRecords = result.data;
+          saveLocalRecords(allRecords);
+        }
+        if (result && Array.isArray(result.izinData)) {
+          allIzinRecords = result.izinData;
+        } else {
+          allIzinRecords = [...allIzinRecords, newRecord];
+        }
+        saveLocalIzinRecords(allIzinRecords);
+
+        setSyncBadgeState('synced', 'Tersinkronisasi');
+        isSavingIzinInProgress = false;
+        closeIzinModal();
+
+        const rentangText = formatRentangTanggalIndonesia(tanggalMulai, tanggalSelesai);
+        showToast(`Ket. ${keterangan} untuk ${pegawai} (${rentangText}) berhasil disimpan!`, 'success');
+
+        if (!document.getElementById('view-rekap').classList.contains('hidden')) {
+          renderRekapData();
+        }
+      } catch (err) {
+        // Simpan sementara ke antrean lokal agar otomatis terkirim saat koneksi pulih
+        allIzinRecords = [...allIzinRecords, newRecord];
+        saveLocalIzinRecords(allIzinRecords);
+
+        const queue = getPendingQueue();
+        queue.push(payload);
+        savePendingQueue(queue);
+
+        setSyncBadgeState('default', 'Menunggu Koneksi Sheets');
+        isSavingIzinInProgress = false;
+        closeIzinModal();
+        showToast(
+          'Gagal terhubung langsung ke Spreadsheet (' + (err.message || 'Cek Web App') + '). Data izin masuk antrean sinkronisasi.',
+          'error'
+        );
+
+        if (!document.getElementById('view-rekap').classList.contains('hidden')) {
+          renderRekapData();
+        }
+      } finally {
+        isSavingIzinInProgress = false;
+        if (btnSave) btnSave.disabled = false;
+        if (btnCancel) btnCancel.disabled = false;
+        if (textSave) textSave.textContent = 'Simpan Keterangan';
+      }
     }
 
     /**
@@ -780,21 +1306,6 @@
       switchView('view-home');
     }
 
-    /**
-     * Membuka Popup Kalender Tanggal Kinerja di PC maupun Handphone
-     */
-    function triggerCalendarPicker() {
-      const dateInput = document.getElementById('input-tanggal-kinerja');
-      if (!dateInput) return;
-      try {
-        if (typeof dateInput.showPicker === 'function') {
-          dateInput.showPicker();
-        }
-      } catch (e) {
-        // Fallback otomatis ke klik standar elemen input date
-      }
-    }
-
     function updateTanggalLabel() {
       const dateInput = document.getElementById('input-tanggal-kinerja');
       const labelEl = document.getElementById('formatted-tanggal-label');
@@ -827,7 +1338,7 @@
       const jenis = data.jenis || 'Biasa';
       const isNonBiasa = JENIS_NON_BIASA.includes(jenis);
       const extraLabel = jenis === 'Verifikasi' ? 'Usulan' : 'NIP';
-      const extraPlaceholder = jenis === 'Verifikasi' ? 'Masukkan jumlah usulan...' : 'Masukkan total NIP yang dicapai...';
+      const extraPlaceholder = jenis === 'Verifikasi' ? 'Masukkan jumlah / catatan usulan...' : 'Masukkan total NIP yang dicapai...';
       const kegiatanVal = data.kegiatan && data.kegiatan !== '-' ? data.kegiatan : '';
       const nipVal = data.nip && data.nip !== '-' ? data.nip : '';
       const durasiVal = data.durasi !== undefined && data.durasi !== null && data.durasi !== '' ? data.durasi : '';
@@ -962,7 +1473,7 @@
         if (nipInput) {
           nipInput.placeholder =
             jenis === 'Verifikasi'
-              ? 'Masukkan jumlah usulan...'
+              ? 'Masukkan jumlah / catatan usulan...'
               : 'Masukkan total NIP yang dicapai...';
         }
       } else {
@@ -1136,14 +1647,14 @@
     }
 
     /**
-     * Mengirim Payload Penyimpanan ke Backend (Google Apps Script / Spreadsheet)
+     * Mengirim Payload Penyimpanan ke Backend (Kinerja maupun Izin/Sakit)
      */
     function sendPayloadToBackend(payload) {
       return new Promise((resolve, reject) => {
         const mode = getConnectionMode();
 
         if (mode === 'apps_script_native') {
-          google.script.run
+          const runner = google.script.run
             .withSuccessHandler((res) => {
               if (res && res.status === 'success') {
                 resolve(res);
@@ -1153,8 +1664,13 @@
             })
             .withFailureHandler((err) => {
               reject(err instanceof Error ? err : new Error(String(err)));
-            })
-            .saveKinerjaData(payload);
+            });
+
+          if (payload && payload.action === 'save_izin') {
+            runner.saveIzinData(payload);
+          } else {
+            runner.saveKinerjaData(payload);
+          }
           return;
         }
 
@@ -1176,7 +1692,8 @@
             .catch(() => {
               // Fallback otomatis via JSONP GET jika origin lokal atau browser seluler memblokir redirect POST
               const encodedPayload = encodeURIComponent(JSON.stringify(payload));
-              const fallbackUrl = `${activeUrl}?action=write&data=${encodedPayload}`;
+              const fallbackAction = payload && payload.action === 'save_izin' ? 'write_izin' : 'write';
+              const fallbackUrl = `${activeUrl}?action=${fallbackAction}&data=${encodedPayload}`;
               sendJsonpRequest(fallbackUrl, 18000)
                 .then((res) => {
                   if (res && res.status === 'success') {
@@ -1316,6 +1833,11 @@
         }
         saveLocalRecords(allRecords);
 
+        if (result && Array.isArray(result.izinData)) {
+          allIzinRecords = result.izinData;
+          saveLocalIzinRecords(allIzinRecords);
+        }
+
         setSyncBadgeState('synced', 'Tersinkronisasi');
         showToast(
           isSameDay
@@ -1447,7 +1969,7 @@
     }
 
     /**
-     * Membaca Data Langsung dari Google Spreadsheet Publik via gviz Endpoint (Fallback)
+     * Membaca Data Kinerja Langsung dari Google Spreadsheet Publik via gviz Endpoint (Fallback)
      */
     async function fetchFromPublicSheetFallback() {
       const parsed = await queryGoogleSheetTable(SHEET_NAME);
@@ -1472,7 +1994,59 @@
     }
 
     /**
-     * Sinkronisasi Otomatis dari Database Google Spreadsheet
+     * Membaca Data Izin/Sakit Langsung dari tab IzinSakit via gviz Endpoint (Fallback)
+     */
+    async function fetchIzinFromPublicSheetFallback() {
+      const parsed = await queryGoogleSheetTable(IZIN_SHEET_NAME);
+      const cols = (parsed && parsed.table && parsed.table.cols) || [];
+      const rows = (parsed && parsed.table && parsed.table.rows) || [];
+
+      // Hindari salah baca apabila tab IzinSakit belum dibuat dan gviz mengembalikan tab Kinerja
+      if (cols.length >= 4 && cols[3] && cols[3].label && cols[3].label !== 'Keterangan') {
+        return [];
+      }
+
+      return rows
+        .map((r) => {
+          const c = r.c || [];
+          const getVal = (idx) => (c[idx] && c[idx].v !== null && c[idx].v !== undefined ? String(c[idx].v).trim() : '');
+          const tglMulai = normalizeGvizDate(c[4]);
+          const tglSelesai = normalizeGvizDate(c[5]) || tglMulai;
+          return {
+            id: getVal(0) || generateIzinId(),
+            createdAt: getVal(1),
+            pegawai: getVal(2),
+            keterangan: getVal(3),
+            tanggalMulai: tglMulai,
+            tanggalSelesai: tglSelesai,
+          };
+        })
+        .filter(
+          (item) =>
+            DAFTAR_PEGAWAI.includes(item.pegawai) &&
+            KETERANGAN_IZIN_VALID.includes(item.keterangan) &&
+            /^\d{4}-\d{2}-\d{2}$/.test(item.tanggalMulai)
+        );
+    }
+
+    /**
+     * Menggabungkan array remote dengan array lokal ketika masih ada item tertunda di antrean
+     */
+    function mergeRemoteAndLocalById(remoteArr, localArr) {
+      const mergedMap = new Map();
+      remoteArr.forEach((rec) => {
+        if (rec && rec.id) mergedMap.set(rec.id, rec);
+      });
+      localArr.forEach((rec) => {
+        if (rec && rec.id && !mergedMap.has(rec.id)) {
+          mergedMap.set(rec.id, rec);
+        }
+      });
+      return Array.from(mergedMap.values());
+    }
+
+    /**
+     * Sinkronisasi Otomatis Kinerja & Ket. Izin/Sakit dari Database Google Spreadsheet
      */
     async function syncFromDatabase(showFeedback = false, shouldRenderRekap = false) {
       if (isSyncingInProgress) return;
@@ -1482,6 +2056,9 @@
       if (!allRecords.length) {
         allRecords = loadLocalRecords();
       }
+      if (!allIzinRecords.length) {
+        allIzinRecords = loadLocalIzinRecords();
+      }
 
       try {
         if (getConnectionMode() === 'unlinked') {
@@ -1490,50 +2067,61 @@
 
         const mode = getConnectionMode();
         let remoteRecords = null;
+        let remoteIzinRecords = null;
 
         if (mode === 'apps_script_native') {
           await flushPendingQueue();
-          remoteRecords = await new Promise((resolve, reject) => {
+          const bundle = await new Promise((resolve, reject) => {
             google.script.run
-              .withSuccessHandler((rows) => resolve(Array.isArray(rows) ? rows : []))
+              .withSuccessHandler((res) => resolve(res || {}))
               .withFailureHandler((err) => reject(err))
-              .getKinerjaData();
+              .getAllAppData();
           });
+          remoteRecords = Array.isArray(bundle.data) ? bundle.data : [];
+          remoteIzinRecords = Array.isArray(bundle.izinData) ? bundle.izinData : [];
         } else if (mode === 'apps_script_url') {
           await flushPendingQueue();
           const activeUrl = getActiveWebAppUrl();
           try {
             const res = await fetch(`${activeUrl}?action=read`, { cache: 'no-store' });
             const json = await res.json();
-            if (json && json.status === 'success' && Array.isArray(json.data)) {
-              remoteRecords = json.data;
+            if (json && json.status === 'success') {
+              if (Array.isArray(json.data)) remoteRecords = json.data;
+              if (Array.isArray(json.izinData)) remoteIzinRecords = json.izinData;
             }
           } catch (fetchErr) {
             const jsonpRes = await sendJsonpRequest(`${activeUrl}?action=read`, 15000);
-            if (jsonpRes && jsonpRes.status === 'success' && Array.isArray(jsonpRes.data)) {
-              remoteRecords = jsonpRes.data;
+            if (jsonpRes && jsonpRes.status === 'success') {
+              if (Array.isArray(jsonpRes.data)) remoteRecords = jsonpRes.data;
+              if (Array.isArray(jsonpRes.izinData)) remoteIzinRecords = jsonpRes.izinData;
             }
           }
         } else {
           // Coba baca dari sheet publik jika tersedia
           remoteRecords = await fetchFromPublicSheetFallback();
+          try {
+            remoteIzinRecords = await fetchIzinFromPublicSheetFallback();
+          } catch (izinErr) {
+            remoteIzinRecords = null;
+          }
         }
 
+        const pendingQueue = getPendingQueue();
+        const hasPendingKinerja = pendingQueue.some((item) => item && item.action !== 'save_izin');
+        const hasPendingIzin = pendingQueue.some((item) => item && item.action === 'save_izin');
+
         if (Array.isArray(remoteRecords)) {
-          const pendingQueue = getPendingQueue();
-          if (pendingQueue.length > 0) {
-            const mergedMap = new Map();
-            remoteRecords.forEach((rec) => mergedMap.set(rec.id, rec));
-            allRecords.forEach((rec) => {
-              if (!mergedMap.has(rec.id)) {
-                mergedMap.set(rec.id, rec);
-              }
-            });
-            allRecords = Array.from(mergedMap.values());
-          } else {
-            allRecords = remoteRecords;
-          }
+          allRecords = hasPendingKinerja
+            ? mergeRemoteAndLocalById(remoteRecords, allRecords)
+            : remoteRecords;
           saveLocalRecords(allRecords);
+        }
+
+        if (Array.isArray(remoteIzinRecords)) {
+          allIzinRecords = hasPendingIzin
+            ? mergeRemoteAndLocalById(remoteIzinRecords, allIzinRecords)
+            : remoteIzinRecords;
+          saveLocalIzinRecords(allIzinRecords);
         }
 
         if (mode === 'unlinked') {
@@ -1547,10 +2135,14 @@
         }
 
         if (showFeedback) {
-          showToast(`Data berhasil diperbarui (${allRecords.length} catatan kinerja).`, 'success');
+          showToast(
+            `Data berhasil diperbarui (${allRecords.length} kinerja, ${allIzinRecords.length} izin/sakit).`,
+            'success'
+          );
         }
       } catch (err) {
         allRecords = loadLocalRecords();
+        allIzinRecords = loadLocalIzinRecords();
         const mode = getConnectionMode();
         setSyncBadgeState(
           'default',
@@ -1621,7 +2213,7 @@
     }
 
     /**
-     * Memfilter Data Berdasarkan Rentang Tanggal dan Nama Pegawai
+     * Memfilter Data Kinerja Berdasarkan Rentang Tanggal dan Nama Pegawai
      */
     function getFilteredRekapRecords() {
       const startDate = document.getElementById('filter-start-date')?.value || '';
@@ -1650,13 +2242,49 @@
     }
 
     /**
-     * Merender Ringkasan & Tabel Rekap Kinerja
+     * Memfilter Data Ket. Izin / Sakit Berdasarkan Irisan Rentang Tanggal & Nama Pegawai
+     */
+    function getFilteredIzinRecords() {
+      const startDate = document.getElementById('filter-start-date')?.value || '';
+      const endDate = document.getElementById('filter-end-date')?.value || '';
+      const pegawaiFilter = document.getElementById('filter-pegawai')?.value || 'ALL';
+
+      return allIzinRecords
+        .filter((rec) => {
+          if (pegawaiFilter !== 'ALL' && rec.pegawai !== pegawaiFilter) {
+            return false;
+          }
+          const recStart = rec.tanggalMulai || '';
+          const recEnd = rec.tanggalSelesai || recStart;
+          if (!recStart) return false;
+
+          // Tampilkan jika rentang izin/sakit beririsan dengan rentang filter yang dipilih
+          if (startDate && recEnd < startDate) {
+            return false;
+          }
+          if (endDate && recStart > endDate) {
+            return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (a.tanggalMulai !== b.tanggalMulai) {
+            return (b.tanggalMulai || '').localeCompare(a.tanggalMulai || '');
+          }
+          return (b.createdAt || '').localeCompare(a.createdAt || '');
+        });
+    }
+
+    /**
+     * Merender Ringkasan, Tabel Rincian Aktivitas & Tabel Ket. Izin / Sakit pada Rekap Kinerja
      * Ketentuan:
      * 1. Tanpa informasi Total Durasi
      * 2. Memisahkan akumulasi NIP antara Arsip Kacau dan Jelita, serta menampilkan total akumulasi Usulan
+     * 3. Menampilkan informasi Ket. Izin / Sakit beserta rentang tanggal tidak masuk kerja yang dipilih
      */
     function renderRekapData() {
       const filtered = getFilteredRekapRecords();
+      const filteredIzin = getFilteredIzinRecords();
 
       let totalKegiatan = filtered.length;
       let totalUsulan = 0;
@@ -1704,16 +2332,32 @@
       if (summaryCardsEl) {
         summaryCardsEl.innerHTML = DAFTAR_PEGAWAI.map((nama) => {
           const items = filtered.filter((r) => r.pegawai === nama);
+          const izinItems = filteredIzin.filter((r) => r.pegawai === nama);
           let count = items.length;
           let usulanSum = 0;
           let arsipKacauSum = 0;
           let jelitaSum = 0;
+          let izinCount = 0;
+          let izinHari = 0;
+          let sakitCount = 0;
+          let sakitHari = 0;
 
           items.forEach((r) => {
             const v = parseNumericValue(r.nip);
             if (r.jenis === 'Verifikasi') usulanSum += v;
             else if (r.jenis === 'Arsip Kacau') arsipKacauSum += v;
             else if (r.jenis === 'Jelita') jelitaSum += v;
+          });
+
+          izinItems.forEach((r) => {
+            const hari = hitungJumlahHari(r.tanggalMulai, r.tanggalSelesai);
+            if (r.keterangan === 'Izin') {
+              izinCount += 1;
+              izinHari += hari;
+            } else if (r.keterangan === 'Sakit') {
+              sakitCount += 1;
+              sakitHari += hari;
+            }
           });
 
           return `
@@ -1742,6 +2386,16 @@
                   <span class="font-medium">Total NIP (Jelita)</span>
                   <span class="font-bold">${formatAngka(jelitaSum)}</span>
                 </div>
+                <div class="pt-2 mt-2 border-t border-slate-100 space-y-1.5">
+                  <div class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-orange-50/80 text-orange-900">
+                    <span class="font-medium">Ket. Izin</span>
+                    <span class="font-bold">${izinCount > 0 ? `${formatAngka(izinCount)} kali (${formatAngka(izinHari)} hari)` : '0'}</span>
+                  </div>
+                  <div class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-rose-50/80 text-rose-900">
+                    <span class="font-medium">Ket. Sakit</span>
+                    <span class="font-bold">${sakitCount > 0 ? `${formatAngka(sakitCount)} kali (${formatAngka(sakitHari)} hari)` : '0'}</span>
+                  </div>
+                </div>
               </div>
             </div>
           `;
@@ -1755,13 +2409,131 @@
 
       const tbody = document.getElementById('rekap-table-body');
       const tfoot = document.getElementById('rekap-table-foot');
+      if (tbody && tfoot) {
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-10 px-4 text-center text-sm text-slate-400">
+                Belum ada data kinerja yang ditemukan pada rentang waktu ini.
+              </td>
+            </tr>
+          `;
+          tfoot.innerHTML = '';
+        } else {
+          const badgeStyles = {
+            Biasa: 'bg-slate-100 text-slate-700 border-slate-200',
+            Verifikasi: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            'Arsip Kacau': 'bg-amber-50 text-amber-700 border-amber-200',
+            Jelita: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          };
+
+          tbody.innerHTML = filtered
+            .map((rec, idx) => {
+              const badgeClass = badgeStyles[rec.jenis] || badgeStyles.Biasa;
+              let extraDisplay = '-';
+              if (rec.jenis === 'Verifikasi' && rec.nip && rec.nip !== '-') {
+                extraDisplay = `<span class="font-semibold text-indigo-700">${escapeHtml(rec.nip)}</span> <span class="text-[11px] text-slate-400">(Usulan)</span>`;
+              } else if ((rec.jenis === 'Arsip Kacau' || rec.jenis === 'Jelita') && rec.nip && rec.nip !== '-') {
+                extraDisplay = `<span class="font-semibold text-emerald-700">${escapeHtml(rec.nip)}</span> <span class="text-[11px] text-slate-400">(NIP)</span>`;
+              }
+
+              return `
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="py-3 px-4 text-xs text-slate-500">${idx + 1}</td>
+                  <td class="py-3 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">${escapeHtml(rec.tanggal)}</td>
+                  <td class="py-3 px-4 text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(rec.pegawai)}</td>
+                  <td class="py-3 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
+                      ${escapeHtml(rec.jenis)}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 text-xs sm:text-sm text-slate-700">${escapeHtml(rec.kegiatan || '-')}</td>
+                  <td class="py-3 px-4 text-xs sm:text-sm whitespace-nowrap">${extraDisplay}</td>
+                  <td class="py-3 px-4 text-xs sm:text-sm text-right font-medium text-slate-700">${formatAngka(parseNumericValue(rec.durasi))}</td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-3.5 px-4 text-right text-slate-700">Total Akumulasi Capaian:</td>
+              <td colspan="2" class="py-3.5 px-4 text-left sm:text-right">
+                <div class="flex flex-wrap sm:justify-end gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 text-xs">
+                    Usulan: ${formatAngka(totalUsulan)}
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs">
+                    NIP Arsip Kacau: ${formatAngka(totalNipArsipKacau)}
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs">
+                    NIP Jelita: ${formatAngka(totalNipJelita)}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      renderRekapIzinSection(filteredIzin);
+    }
+
+    /**
+     * Merender Bagian Tabel Riwayat Ket. Izin / Sakit pada Halaman Rekap Kinerja
+     */
+    function renderRekapIzinSection(filteredIzin) {
+      const totalBadge = document.getElementById('rekap-izin-total-rows');
+      const izinPill = document.getElementById('rekap-izin-summary-pill');
+      const sakitPill = document.getElementById('rekap-sakit-summary-pill');
+      const tbody = document.getElementById('rekap-izin-table-body');
+      const tfoot = document.getElementById('rekap-izin-table-foot');
+
+      if (totalBadge) {
+        totalBadge.textContent = `${filteredIzin.length} Data`;
+      }
+
+      let totalIzinCount = 0;
+      let totalIzinHari = 0;
+      let totalSakitCount = 0;
+      let totalSakitHari = 0;
+
+      filteredIzin.forEach((rec) => {
+        const hari = hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai);
+        if (rec.keterangan === 'Izin') {
+          totalIzinCount += 1;
+          totalIzinHari += hari;
+        } else if (rec.keterangan === 'Sakit') {
+          totalSakitCount += 1;
+          totalSakitHari += hari;
+        }
+      });
+
+      if (izinPill) {
+        if (totalIzinCount > 0) {
+          izinPill.textContent = `Izin: ${formatAngka(totalIzinCount)}x (${formatAngka(totalIzinHari)} hari)`;
+          izinPill.classList.remove('hidden');
+        } else {
+          izinPill.classList.add('hidden');
+        }
+      }
+
+      if (sakitPill) {
+        if (totalSakitCount > 0) {
+          sakitPill.textContent = `Sakit: ${formatAngka(totalSakitCount)}x (${formatAngka(totalSakitHari)} hari)`;
+          sakitPill.classList.remove('hidden');
+        } else {
+          sakitPill.classList.add('hidden');
+        }
+      }
+
       if (!tbody || !tfoot) return;
 
-      if (filtered.length === 0) {
+      if (filteredIzin.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="7" class="py-10 px-4 text-center text-sm text-slate-400">
-              Belum ada data kinerja yang ditemukan pada rentang waktu ini.
+            <td colspan="6" class="py-8 px-4 text-center text-sm text-slate-400">
+              Belum ada catatan izin atau sakit yang ditemukan pada rentang waktu ini.
             </td>
           </tr>
         `;
@@ -1769,36 +2541,27 @@
         return;
       }
 
-      const badgeStyles = {
-        Biasa: 'bg-slate-100 text-slate-700 border-slate-200',
-        Verifikasi: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        'Arsip Kacau': 'bg-amber-50 text-amber-700 border-amber-200',
-        Jelita: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      };
-
-      tbody.innerHTML = filtered
+      tbody.innerHTML = filteredIzin
         .map((rec, idx) => {
-          const badgeClass = badgeStyles[rec.jenis] || badgeStyles.Biasa;
-          let extraDisplay = '-';
-          if (rec.jenis === 'Verifikasi' && rec.nip && rec.nip !== '-') {
-            extraDisplay = `<span class="font-semibold text-indigo-700">${escapeHtml(rec.nip)}</span> <span class="text-[11px] text-slate-400">(Usulan)</span>`;
-          } else if ((rec.jenis === 'Arsip Kacau' || rec.jenis === 'Jelita') && rec.nip && rec.nip !== '-') {
-            extraDisplay = `<span class="font-semibold text-emerald-700">${escapeHtml(rec.nip)}</span> <span class="text-[11px] text-slate-400">(NIP)</span>`;
-          }
+          const isSakit = rec.keterangan === 'Sakit';
+          const badgeClass = isSakit
+            ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : 'bg-orange-50 text-orange-700 border-orange-200';
+          const rentangLabel = formatRentangTanggalIndonesia(rec.tanggalMulai, rec.tanggalSelesai);
+          const jumlahHari = hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai);
 
           return `
             <tr class="hover:bg-slate-50/80 transition">
               <td class="py-3 px-4 text-xs text-slate-500">${idx + 1}</td>
-              <td class="py-3 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">${escapeHtml(rec.tanggal)}</td>
               <td class="py-3 px-4 text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(rec.pegawai)}</td>
               <td class="py-3 px-4 whitespace-nowrap">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
-                  ${escapeHtml(rec.jenis)}
+                  ${escapeHtml(rec.keterangan)}
                 </span>
               </td>
-              <td class="py-3 px-4 text-xs sm:text-sm text-slate-700">${escapeHtml(rec.kegiatan || '-')}</td>
-              <td class="py-3 px-4 text-xs sm:text-sm whitespace-nowrap">${extraDisplay}</td>
-              <td class="py-3 px-4 text-xs sm:text-sm text-right font-medium text-slate-700">${formatAngka(parseNumericValue(rec.durasi))}</td>
+              <td class="py-3 px-4 text-xs sm:text-sm font-medium text-slate-800 whitespace-nowrap">${escapeHtml(rentangLabel)}</td>
+              <td class="py-3 px-4 text-xs sm:text-sm text-center font-semibold text-slate-700 whitespace-nowrap">${formatAngka(jumlahHari)} Hari</td>
+              <td class="py-3 px-4 text-xs text-right text-slate-500 whitespace-nowrap">${escapeHtml(formatWaktuInput(rec.createdAt))}</td>
             </tr>
           `;
         })
@@ -1806,17 +2569,14 @@
 
       tfoot.innerHTML = `
         <tr>
-          <td colspan="5" class="py-3.5 px-4 text-right text-slate-700">Total Akumulasi Capaian:</td>
+          <td colspan="4" class="py-3.5 px-4 text-right text-slate-700">Total Akumulasi Ketidakhadiran:</td>
           <td colspan="2" class="py-3.5 px-4 text-left sm:text-right">
             <div class="flex flex-wrap sm:justify-end gap-2">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 text-xs">
-                Usulan: ${formatAngka(totalUsulan)}
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-orange-100 text-orange-900 text-xs">
+                Izin: ${formatAngka(totalIzinCount)} kali (${formatAngka(totalIzinHari)} hari)
               </span>
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs">
-                NIP Arsip Kacau: ${formatAngka(totalNipArsipKacau)}
-              </span>
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs">
-                NIP Jelita: ${formatAngka(totalNipJelita)}
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 text-xs">
+                Sakit: ${formatAngka(totalSakitCount)} kali (${formatAngka(totalSakitHari)} hari)
               </span>
             </div>
           </td>
@@ -1825,27 +2585,54 @@
     }
 
     /**
-     * Mengunduh Data Rekap Kinerja ke File CSV
+     * Mengunduh Data Rekap Kinerja & Ket. Izin/Sakit ke File CSV
      */
     function exportRekapCSV() {
       const filtered = getFilteredRekapRecords();
-      if (!filtered.length) {
+      const filteredIzin = getFilteredIzinRecords();
+      if (!filtered.length && !filteredIzin.length) {
         showToast('Tidak ada data untuk diunduh pada rentang waktu ini.', 'warning');
         return;
       }
 
-      const headers = ['No', 'Tanggal Kinerja', 'Nama Pegawai', 'Jenis', 'Kegiatan', 'NIP / Usulan', 'Durasi (Jam)'];
-      const rows = filtered.map((rec, idx) => [
-        idx + 1,
-        rec.tanggal,
-        rec.pegawai,
-        rec.jenis,
-        `"${String(rec.kegiatan || '-').replace(/"/g, '""')}"`,
-        `"${String(rec.nip || '-').replace(/"/g, '""')}"`,
-        parseNumericValue(rec.durasi),
-      ]);
+      const lines = [];
 
-      const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      if (filtered.length > 0) {
+        const headers = ['No', 'Tanggal Kinerja', 'Nama Pegawai', 'Jenis', 'Kegiatan', 'NIP / Usulan', 'Durasi (Jam)'];
+        lines.push(headers.join(','));
+        filtered.forEach((rec, idx) => {
+          lines.push([
+            idx + 1,
+            rec.tanggal,
+            rec.pegawai,
+            rec.jenis,
+            `"${String(rec.kegiatan || '-').replace(/"/g, '""')}"`,
+            `"${String(rec.nip || '-').replace(/"/g, '""')}"`,
+            parseNumericValue(rec.durasi),
+          ].join(','));
+        });
+      }
+
+      if (filteredIzin.length > 0) {
+        if (lines.length > 0) {
+          lines.push('');
+        }
+        lines.push('DAFTAR KET. IZIN / SAKIT PEGAWAI');
+        lines.push(['No', 'Nama Pegawai', 'Keterangan', 'Tanggal Mulai', 'Tanggal Selesai', 'Rentang Tanggal', 'Jumlah Hari'].join(','));
+        filteredIzin.forEach((rec, idx) => {
+          lines.push([
+            idx + 1,
+            rec.pegawai,
+            rec.keterangan,
+            rec.tanggalMulai,
+            rec.tanggalSelesai,
+            `"${formatRentangTanggalIndonesia(rec.tanggalMulai, rec.tanggalSelesai).replace(/"/g, '""')}"`,
+            hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai),
+          ].join(','));
+        });
+      }
+
+      const csvContent = lines.join('\n');
       const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -1864,24 +2651,35 @@
      */
     window.addEventListener('DOMContentLoaded', () => {
       allRecords = loadLocalRecords();
+      allIzinRecords = loadLocalIzinRecords();
       syncFromDatabase(false, false);
+
+      // Tutup popup izin/sakit dengan tombol Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const modal = document.getElementById('modal-izin-sakit');
+          if (modal && !modal.classList.contains('hidden')) {
+            closeIzinModal();
+          }
+        }
+      });
 
       // Auto-sync berkala setiap 10 detik di latar belakang agar perubahan antar perangkat cepat tampil
       setInterval(() => {
-        if (!isSavingInProgress) {
+        if (!isSavingInProgress && !isSavingIzinInProgress) {
           syncFromDatabase(false, false);
         }
       }, 10000);
 
       // Auto-sync saat tab browser kembali aktif, jendela mendapat fokus, atau koneksi internet pulih
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && !isSavingInProgress) {
+        if (!document.hidden && !isSavingInProgress && !isSavingIzinInProgress) {
           syncFromDatabase(false, false);
         }
       });
 
       window.addEventListener('focus', () => {
-        if (!isSavingInProgress) {
+        if (!isSavingInProgress && !isSavingIzinInProgress) {
           syncFromDatabase(false, false);
         }
       });
