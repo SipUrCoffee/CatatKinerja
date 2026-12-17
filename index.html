@@ -138,21 +138,21 @@
           </div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Anggota Tim PIC Nana</h2>
           <p class="text-sm text-slate-500 mb-6">
-           
+            
           </p>
 
           <!-- Dropdown Nama Pegawai -->
           <div class="space-y-4">
             <div>
               <label for="select-pegawai" class="block text-sm font-semibold text-slate-700 mb-2">
-                Nama Pegawai
+                
               </label>
               <div class="relative">
                 <select
                   id="select-pegawai"
                   class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-10 text-sm sm:text-base font-medium text-slate-800 shadow-xs focus:border-emerald-600 focus:outline-none focus:ring-3 focus:ring-emerald-500/15 transition cursor-pointer"
                 >
-                  <option value="" selected disabled>-- Pilih Nama Pegawai --</option>
+                  <option value="" selected disabled>-- Pilih Anggota --</option>
                   <option value="Nana">Nana</option>
                   <option value="Riyandi">Riyandi</option>
                   <option value="Ticha">Ticha</option>
@@ -370,7 +370,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Capaian Kinerja</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan izin/sakit pegawai berdasarkan rentang tanggal.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan izin/sakit pegawai yang tergabung dalam Daftar Rincian Aktivitas.</p>
         </div>
         <div class="flex items-center gap-2">
           <button
@@ -450,11 +450,18 @@
       <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) + Ringkasan Izin/Sakit -->
       <div id="rekap-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
 
-      <!-- Tabel Rincian Kinerja -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mb-6">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 class="text-sm sm:text-base font-bold text-slate-800">Daftar Rincian Aktivitas</h3>
-          <span id="rekap-total-rows" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 Data</span>
+      <!-- Tabel Rincian Aktivitas Gabungan (Kinerja + Ket. Izin / Sakit) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800">Daftar Rincian Aktivitas</h3>
+            <p class="text-[11px] text-slate-500">Mencakup seluruh aktivitas kinerja dan keterangan izin/sakit pegawai.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="rekap-izin-summary-pill" class="hidden text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full"></span>
+            <span id="rekap-sakit-summary-pill" class="hidden text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full"></span>
+            <span id="rekap-total-rows" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 Data</span>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -465,52 +472,13 @@
                 <th class="py-3 px-4">Tanggal</th>
                 <th class="py-3 px-4">Nama Pegawai</th>
                 <th class="py-3 px-4">Jenis</th>
-                <th class="py-3 px-4">Kegiatan</th>
+                <th class="py-3 px-4">Kegiatan / Keterangan</th>
                 <th class="py-3 px-4">NIP / Usulan</th>
                 <th class="py-3 px-4 text-right">Durasi (Jam)</th>
               </tr>
             </thead>
             <tbody id="rekap-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
             <tfoot id="rekap-table-foot" class="bg-slate-50 border-t-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-900"></tfoot>
-          </table>
-        </div>
-      </div>
-
-      <!-- Tabel Riwayat Ket. Izin / Sakit Pegawai -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </span>
-            <div>
-              <h3 class="text-sm sm:text-base font-bold text-slate-800">Daftar Ket. Izin / Sakit Pegawai</h3>
-              <p class="text-[11px] text-slate-500">Menampilkan catatan tidak masuk kerja yang beririsan dengan rentang filter tanggal.</p>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="rekap-izin-summary-pill" class="hidden text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full"></span>
-            <span id="rekap-sakit-summary-pill" class="hidden text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full"></span>
-            <span id="rekap-izin-total-rows" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 Data</span>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider font-semibold text-slate-500">
-                <th class="py-3 px-4">No</th>
-                <th class="py-3 px-4">Nama Pegawai</th>
-                <th class="py-3 px-4">Keterangan</th>
-                <th class="py-3 px-4">Rentang Tanggal Tidak Masuk Kerja</th>
-                <th class="py-3 px-4 text-center">Jumlah Hari</th>
-                <th class="py-3 px-4 text-right">Waktu Input</th>
-              </tr>
-            </thead>
-            <tbody id="rekap-izin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-            <tfoot id="rekap-izin-table-foot" class="bg-slate-50 border-t-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-900"></tfoot>
           </table>
         </div>
       </div>
@@ -2276,15 +2244,49 @@
     }
 
     /**
-     * Merender Ringkasan, Tabel Rincian Aktivitas & Tabel Ket. Izin / Sakit pada Rekap Kinerja
+     * Menggabungkan Data Kinerja dan Catatan Izin / Sakit yang Telah Difilter
+     * ke dalam Satu Daftar Terpadu Berurutan (Tanggal Terbaru di Atas)
+     */
+    function getCombinedRekapRows(filteredKinerja, filteredIzin) {
+      const combined = [];
+
+      filteredKinerja.forEach((rec) => {
+        combined.push({
+          rowType: 'kinerja',
+          sortDate: rec.tanggal || '',
+          createdAt: rec.createdAt || '',
+          data: rec,
+        });
+      });
+
+      filteredIzin.forEach((rec) => {
+        combined.push({
+          rowType: 'izin',
+          sortDate: rec.tanggalMulai || '',
+          createdAt: rec.createdAt || '',
+          data: rec,
+        });
+      });
+
+      return combined.sort((a, b) => {
+        if (a.sortDate !== b.sortDate) {
+          return b.sortDate.localeCompare(a.sortDate);
+        }
+        return b.createdAt.localeCompare(a.createdAt);
+      });
+    }
+
+    /**
+     * Merender Ringkasan serta Daftar Rincian Aktivitas Gabungan (Kinerja + Izin / Sakit)
      * Ketentuan:
      * 1. Tanpa informasi Total Durasi
      * 2. Memisahkan akumulasi NIP antara Arsip Kacau dan Jelita, serta menampilkan total akumulasi Usulan
-     * 3. Menampilkan informasi Ket. Izin / Sakit beserta rentang tanggal tidak masuk kerja yang dipilih
+     * 3. Menggabungkan catatan Ket. Izin / Sakit beserta rentang tanggal tidak masuk kerja ke dalam Daftar Rincian Aktivitas
      */
     function renderRekapData() {
       const filtered = getFilteredRekapRecords();
       const filteredIzin = getFilteredIzinRecords();
+      const combinedRows = getCombinedRekapRows(filtered, filteredIzin);
 
       let totalKegiatan = filtered.length;
       let totalUsulan = 0;
@@ -2302,6 +2304,23 @@
         }
       });
 
+      let totalIzinCount = 0;
+      let totalIzinHari = 0;
+      let totalSakitCount = 0;
+      let totalSakitHari = 0;
+
+      filteredIzin.forEach((rec) => {
+        const hari = hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai);
+        if (rec.keterangan === 'Izin') {
+          totalIzinCount += 1;
+          totalIzinHari += hari;
+        } else if (rec.keterangan === 'Sakit') {
+          totalSakitCount += 1;
+          totalSakitHari += hari;
+        }
+      });
+
+      // Kartu Ringkasan Total Akumulasi Keseluruhan
       const overallContainer = document.getElementById('rekap-overall-accumulation');
       if (overallContainer) {
         overallContainer.innerHTML = `
@@ -2328,6 +2347,7 @@
         `;
       }
 
+      // Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha)
       const summaryCardsEl = document.getElementById('rekap-summary-cards');
       if (summaryCardsEl) {
         summaryCardsEl.innerHTML = DAFTAR_PEGAWAI.map((nama) => {
@@ -2402,19 +2422,41 @@
         }).join('');
       }
 
+      // Gunakan hasil perhitungan izin/sakit dan combinedRows yang sudah dibuat di awal renderRekapData()
       const totalRowsBadge = document.getElementById('rekap-total-rows');
+      const izinPill = document.getElementById('rekap-izin-summary-pill');
+      const sakitPill = document.getElementById('rekap-sakit-summary-pill');
+
+      if (izinPill) {
+        if (totalIzinCount > 0) {
+          izinPill.textContent = `Izin: ${formatAngka(totalIzinCount)}x (${formatAngka(totalIzinHari)} hari)`;
+          izinPill.classList.remove('hidden');
+        } else {
+          izinPill.classList.add('hidden');
+        }
+      }
+
+      if (sakitPill) {
+        if (totalSakitCount > 0) {
+          sakitPill.textContent = `Sakit: ${formatAngka(totalSakitCount)}x (${formatAngka(totalSakitHari)} hari)`;
+          sakitPill.classList.remove('hidden');
+        } else {
+          sakitPill.classList.add('hidden');
+        }
+      }
+
       if (totalRowsBadge) {
-        totalRowsBadge.textContent = `${filtered.length} Data`;
+        totalRowsBadge.textContent = `${combinedRows.length} Data`;
       }
 
       const tbody = document.getElementById('rekap-table-body');
       const tfoot = document.getElementById('rekap-table-foot');
       if (tbody && tfoot) {
-        if (filtered.length === 0) {
+        if (combinedRows.length === 0) {
           tbody.innerHTML = `
             <tr>
               <td colspan="7" class="py-10 px-4 text-center text-sm text-slate-400">
-                Belum ada data kinerja yang ditemukan pada rentang waktu ini.
+                Belum ada data kinerja atau keterangan izin/sakit yang ditemukan pada rentang waktu ini.
               </td>
             </tr>
           `;
@@ -2427,8 +2469,52 @@
             Jelita: 'bg-emerald-50 text-emerald-700 border-emerald-200',
           };
 
-          tbody.innerHTML = filtered
-            .map((rec, idx) => {
+          tbody.innerHTML = combinedRows
+            .map((entry, idx) => {
+              if (entry.rowType === 'izin') {
+                const rec = entry.data;
+                const isSakit = rec.keterangan === 'Sakit';
+                const rowBgClass = isSakit
+                  ? 'bg-rose-50/40 hover:bg-rose-50/70 transition'
+                  : 'bg-orange-50/40 hover:bg-orange-50/70 transition';
+                const badgeClass = isSakit
+                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                  : 'bg-orange-50 text-orange-700 border-orange-200';
+                const hariBadgeClass = isSakit
+                  ? 'bg-rose-100/70 text-rose-800 border-rose-200'
+                  : 'bg-orange-100/70 text-orange-800 border-orange-200';
+                const rentangLabel = formatRentangTanggalIndonesia(rec.tanggalMulai, rec.tanggalSelesai);
+                const jumlahHari = hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai);
+                const tanggalDisplay =
+                  !rec.tanggalSelesai || rec.tanggalMulai === rec.tanggalSelesai
+                    ? escapeHtml(rec.tanggalMulai)
+                    : `${escapeHtml(rec.tanggalMulai)}<span class="block text-[11px] text-slate-400">s/d ${escapeHtml(rec.tanggalSelesai)}</span>`;
+
+                return `
+                  <tr class="${rowBgClass}">
+                    <td class="py-3 px-4 text-xs text-slate-500">${idx + 1}</td>
+                    <td class="py-3 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">${tanggalDisplay}</td>
+                    <td class="py-3 px-4 text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(rec.pegawai)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
+                        ${escapeHtml(rec.keterangan)}
+                      </span>
+                    </td>
+                    <td class="py-3 px-4 text-xs sm:text-sm text-slate-700">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-medium text-slate-800">${escapeHtml(rentangLabel)}</span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${hariBadgeClass}">
+                          ${formatAngka(jumlahHari)} Hari
+                        </span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-xs sm:text-sm text-slate-400 whitespace-nowrap">-</td>
+                    <td class="py-3 px-4 text-xs sm:text-sm text-right text-slate-400">-</td>
+                  </tr>
+                `;
+              }
+
+              const rec = entry.data;
               const badgeClass = badgeStyles[rec.jenis] || badgeStyles.Biasa;
               let extraDisplay = '-';
               if (rec.jenis === 'Verifikasi' && rec.nip && rec.nip !== '-') {
@@ -2455,137 +2541,51 @@
             })
             .join('');
 
-          tfoot.innerHTML = `
-            <tr>
-              <td colspan="5" class="py-3.5 px-4 text-right text-slate-700">Total Akumulasi Capaian:</td>
-              <td colspan="2" class="py-3.5 px-4 text-left sm:text-right">
-                <div class="flex flex-wrap sm:justify-end gap-2">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 text-xs">
-                    Usulan: ${formatAngka(totalUsulan)}
-                  </span>
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs">
-                    NIP Arsip Kacau: ${formatAngka(totalNipArsipKacau)}
-                  </span>
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs">
-                    NIP Jelita: ${formatAngka(totalNipJelita)}
-                  </span>
-                </div>
-              </td>
-            </tr>
-          `;
+          const footerRows = [];
+          if (filtered.length > 0) {
+            footerRows.push(`
+              <tr>
+                <td colspan="5" class="py-3.5 px-4 text-right text-slate-700">Total Akumulasi Capaian:</td>
+                <td colspan="2" class="py-3.5 px-4 text-left sm:text-right">
+                  <div class="flex flex-wrap sm:justify-end gap-2">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 text-xs">
+                      Usulan: ${formatAngka(totalUsulan)}
+                    </span>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs">
+                      NIP Arsip Kacau: ${formatAngka(totalNipArsipKacau)}
+                    </span>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs">
+                      NIP Jelita: ${formatAngka(totalNipJelita)}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            `);
+          }
+          if (filteredIzin.length > 0) {
+            footerRows.push(`
+              <tr class="${filtered.length > 0 ? 'border-t border-slate-200' : ''}">
+                <td colspan="5" class="py-3.5 px-4 text-right text-slate-700">Total Akumulasi Ketidakhadiran:</td>
+                <td colspan="2" class="py-3.5 px-4 text-left sm:text-right">
+                  <div class="flex flex-wrap sm:justify-end gap-2">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-orange-100 text-orange-900 text-xs">
+                      Izin: ${formatAngka(totalIzinCount)} kali (${formatAngka(totalIzinHari)} hari)
+                    </span>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 text-xs">
+                      Sakit: ${formatAngka(totalSakitCount)} kali (${formatAngka(totalSakitHari)} hari)
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            `);
+          }
+          tfoot.innerHTML = footerRows.join('');
         }
       }
-
-      renderRekapIzinSection(filteredIzin);
     }
 
     /**
-     * Merender Bagian Tabel Riwayat Ket. Izin / Sakit pada Halaman Rekap Kinerja
-     */
-    function renderRekapIzinSection(filteredIzin) {
-      const totalBadge = document.getElementById('rekap-izin-total-rows');
-      const izinPill = document.getElementById('rekap-izin-summary-pill');
-      const sakitPill = document.getElementById('rekap-sakit-summary-pill');
-      const tbody = document.getElementById('rekap-izin-table-body');
-      const tfoot = document.getElementById('rekap-izin-table-foot');
-
-      if (totalBadge) {
-        totalBadge.textContent = `${filteredIzin.length} Data`;
-      }
-
-      let totalIzinCount = 0;
-      let totalIzinHari = 0;
-      let totalSakitCount = 0;
-      let totalSakitHari = 0;
-
-      filteredIzin.forEach((rec) => {
-        const hari = hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai);
-        if (rec.keterangan === 'Izin') {
-          totalIzinCount += 1;
-          totalIzinHari += hari;
-        } else if (rec.keterangan === 'Sakit') {
-          totalSakitCount += 1;
-          totalSakitHari += hari;
-        }
-      });
-
-      if (izinPill) {
-        if (totalIzinCount > 0) {
-          izinPill.textContent = `Izin: ${formatAngka(totalIzinCount)}x (${formatAngka(totalIzinHari)} hari)`;
-          izinPill.classList.remove('hidden');
-        } else {
-          izinPill.classList.add('hidden');
-        }
-      }
-
-      if (sakitPill) {
-        if (totalSakitCount > 0) {
-          sakitPill.textContent = `Sakit: ${formatAngka(totalSakitCount)}x (${formatAngka(totalSakitHari)} hari)`;
-          sakitPill.classList.remove('hidden');
-        } else {
-          sakitPill.classList.add('hidden');
-        }
-      }
-
-      if (!tbody || !tfoot) return;
-
-      if (filteredIzin.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="py-8 px-4 text-center text-sm text-slate-400">
-              Belum ada catatan izin atau sakit yang ditemukan pada rentang waktu ini.
-            </td>
-          </tr>
-        `;
-        tfoot.innerHTML = '';
-        return;
-      }
-
-      tbody.innerHTML = filteredIzin
-        .map((rec, idx) => {
-          const isSakit = rec.keterangan === 'Sakit';
-          const badgeClass = isSakit
-            ? 'bg-rose-50 text-rose-700 border-rose-200'
-            : 'bg-orange-50 text-orange-700 border-orange-200';
-          const rentangLabel = formatRentangTanggalIndonesia(rec.tanggalMulai, rec.tanggalSelesai);
-          const jumlahHari = hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai);
-
-          return `
-            <tr class="hover:bg-slate-50/80 transition">
-              <td class="py-3 px-4 text-xs text-slate-500">${idx + 1}</td>
-              <td class="py-3 px-4 text-xs sm:text-sm font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(rec.pegawai)}</td>
-              <td class="py-3 px-4 whitespace-nowrap">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
-                  ${escapeHtml(rec.keterangan)}
-                </span>
-              </td>
-              <td class="py-3 px-4 text-xs sm:text-sm font-medium text-slate-800 whitespace-nowrap">${escapeHtml(rentangLabel)}</td>
-              <td class="py-3 px-4 text-xs sm:text-sm text-center font-semibold text-slate-700 whitespace-nowrap">${formatAngka(jumlahHari)} Hari</td>
-              <td class="py-3 px-4 text-xs text-right text-slate-500 whitespace-nowrap">${escapeHtml(formatWaktuInput(rec.createdAt))}</td>
-            </tr>
-          `;
-        })
-        .join('');
-
-      tfoot.innerHTML = `
-        <tr>
-          <td colspan="4" class="py-3.5 px-4 text-right text-slate-700">Total Akumulasi Ketidakhadiran:</td>
-          <td colspan="2" class="py-3.5 px-4 text-left sm:text-right">
-            <div class="flex flex-wrap sm:justify-end gap-2">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-orange-100 text-orange-900 text-xs">
-                Izin: ${formatAngka(totalIzinCount)} kali (${formatAngka(totalIzinHari)} hari)
-              </span>
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 text-xs">
-                Sakit: ${formatAngka(totalSakitCount)} kali (${formatAngka(totalSakitHari)} hari)
-              </span>
-            </div>
-          </td>
-        </tr>
-      `;
-    }
-
-    /**
-     * Mengunduh Data Rekap Kinerja & Ket. Izin/Sakit ke File CSV
+     * Mengunduh Data Rekap Kinerja & Ket. Izin/Sakit Gabungan ke File CSV
      */
     function exportRekapCSV() {
       const filtered = getFilteredRekapRecords();
@@ -2595,12 +2595,49 @@
         return;
       }
 
-      const lines = [];
+      const combinedRows = [
+        ...filtered.map((rec) => ({
+          rowType: 'kinerja',
+          sortDate: rec.tanggal || '',
+          createdAt: rec.createdAt || '',
+          data: rec,
+        })),
+        ...filteredIzin.map((rec) => ({
+          rowType: 'izin',
+          sortDate: rec.tanggalMulai || '',
+          createdAt: rec.createdAt || '',
+          data: rec,
+        })),
+      ].sort((a, b) => {
+        if (a.sortDate !== b.sortDate) {
+          return b.sortDate.localeCompare(a.sortDate);
+        }
+        return (b.createdAt || '').localeCompare(a.createdAt || '');
+      });
 
-      if (filtered.length > 0) {
-        const headers = ['No', 'Tanggal Kinerja', 'Nama Pegawai', 'Jenis', 'Kegiatan', 'NIP / Usulan', 'Durasi (Jam)'];
-        lines.push(headers.join(','));
-        filtered.forEach((rec, idx) => {
+      const lines = [];
+      const headers = ['No', 'Tanggal', 'Nama Pegawai', 'Jenis', 'Kegiatan / Keterangan', 'NIP / Usulan', 'Durasi (Jam)'];
+      lines.push(headers.join(','));
+
+      combinedRows.forEach((entry, idx) => {
+        if (entry.rowType === 'izin') {
+          const rec = entry.data;
+          const tglStr =
+            !rec.tanggalSelesai || rec.tanggalMulai === rec.tanggalSelesai
+              ? rec.tanggalMulai
+              : `${rec.tanggalMulai} s/d ${rec.tanggalSelesai}`;
+          const ketStr = `${formatRentangTanggalIndonesia(rec.tanggalMulai, rec.tanggalSelesai)} (${hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai)} Hari)`;
+          lines.push([
+            idx + 1,
+            `"${tglStr.replace(/"/g, '""')}"`,
+            rec.pegawai,
+            rec.keterangan,
+            `"${ketStr.replace(/"/g, '""')}"`,
+            '-',
+            '-',
+          ].join(','));
+        } else {
+          const rec = entry.data;
           lines.push([
             idx + 1,
             rec.tanggal,
@@ -2610,27 +2647,8 @@
             `"${String(rec.nip || '-').replace(/"/g, '""')}"`,
             parseNumericValue(rec.durasi),
           ].join(','));
-        });
-      }
-
-      if (filteredIzin.length > 0) {
-        if (lines.length > 0) {
-          lines.push('');
         }
-        lines.push('DAFTAR KET. IZIN / SAKIT PEGAWAI');
-        lines.push(['No', 'Nama Pegawai', 'Keterangan', 'Tanggal Mulai', 'Tanggal Selesai', 'Rentang Tanggal', 'Jumlah Hari'].join(','));
-        filteredIzin.forEach((rec, idx) => {
-          lines.push([
-            idx + 1,
-            rec.pegawai,
-            rec.keterangan,
-            rec.tanggalMulai,
-            rec.tanggalSelesai,
-            `"${formatRentangTanggalIndonesia(rec.tanggalMulai, rec.tanggalSelesai).replace(/"/g, '""')}"`,
-            hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai),
-          ].join(','));
-        });
-      }
+      });
 
       const csvContent = lines.join('\n');
       const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
