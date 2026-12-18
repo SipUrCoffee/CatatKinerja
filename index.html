@@ -147,7 +147,7 @@
             Halaman Utama
           </div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Anggota Tim PIC Nana</h2>
-          <p class="text-sm text-slate-50 mb-4">
+          <p class="text-sm text-slate-500 mb-4">
           </p>
 
           <!-- Dropdown Nama Pegawai -->
@@ -2648,22 +2648,26 @@
           avatar: 'bg-violet-100 text-violet-800 border-violet-200',
           dot: 'bg-violet-500',
           chipActive: 'bg-violet-600 text-white border-violet-600',
+          line: 'border-violet-200',
         },
         Riyandi: {
           avatar: 'bg-cyan-100 text-cyan-800 border-cyan-200',
           dot: 'bg-cyan-500',
           chipActive: 'bg-cyan-600 text-white border-cyan-600',
+          line: 'border-cyan-200',
         },
         Ticha: {
           avatar: 'bg-teal-100 text-teal-800 border-teal-200',
           dot: 'bg-teal-500',
           chipActive: 'bg-teal-600 text-white border-teal-600',
+          line: 'border-teal-200',
         },
       };
       return styles[nama] || {
         avatar: 'bg-slate-100 text-slate-700 border-slate-200',
         dot: 'bg-slate-500',
         chipActive: 'bg-slate-800 text-white border-slate-800',
+        line: 'border-slate-200',
       };
     }
 
@@ -2886,7 +2890,8 @@
 
     /**
      * Merender satu panel status kerja (WFH di kiri atau WFO di kanan)
-     * dalam format daftar kartu kompak yang dikelompokkan per hari.
+     * dalam format daftar kartu kompak yang dikelompokkan per hari dan per petugas
+     * (nama petugas hanya tampil satu kali pada setiap tanggal).
      */
     function renderWorkStatusPanel(allStatusRows, dayIsoList, status, bodyId, footId, countBadgeId) {
       const bodyEl = document.getElementById(bodyId);
@@ -2971,6 +2976,8 @@
               const oa = pegawaiOrder[a.data.pegawai] ?? 99;
               const ob = pegawaiOrder[b.data.pegawai] ?? 99;
               if (oa !== ob) return oa - ob;
+              const nameCmp = (a.data.pegawai || '').localeCompare(b.data.pegawai || '');
+              if (nameCmp !== 0) return nameCmp;
               return (a.createdAt || '').localeCompare(b.createdAt || '');
             });
 
@@ -3018,82 +3025,103 @@
               </div>`
             : `<span class="text-[10px] text-slate-400 font-medium">Kosong</span>`;
 
+          // Kelompokkan baris per petugas agar nama petugas hanya tampil satu kali per tanggal
+          const pegawaiGroups = [];
+          const pegawaiMap = new Map();
+          dayRows.forEach((entry) => {
+            const namaPegawai = entry.data.pegawai || '-';
+            if (!pegawaiMap.has(namaPegawai)) {
+              const group = { pegawai: namaPegawai, entries: [] };
+              pegawaiMap.set(namaPegawai, group);
+              pegawaiGroups.push(group);
+            }
+            pegawaiMap.get(namaPegawai).entries.push(entry);
+          });
+
           const rowsContentHtml = dayRows.length === 0
             ? `<div class="px-3.5 py-2.5 text-[11px] text-slate-400 italic">Belum ada pencatatan pada hari ini.</div>`
-            : `<div class="divide-y divide-slate-100">${dayRows
-                .map((entry) => {
-                  const rec = entry.data;
-                  const pStyle = getPegawaiStyle(rec.pegawai);
-                  const initial = (rec.pegawai || '?').charAt(0).toUpperCase();
+            : `<div class="divide-y divide-slate-100">${pegawaiGroups
+                .map((group) => {
+                  const pStyle = getPegawaiStyle(group.pegawai);
+                  const initial = (group.pegawai || '?').charAt(0).toUpperCase();
 
-                  if (entry.rowType === 'izin') {
-                    const isSakit = rec.keterangan === 'Sakit';
-                    const rowAccent = isSakit
-                      ? 'border-l-[3px] border-l-rose-400 bg-rose-50/40 hover:bg-rose-50/70'
-                      : 'border-l-[3px] border-l-orange-400 bg-orange-50/40 hover:bg-orange-50/70';
-                    const ketBadgeCls = isSakit
-                      ? 'bg-rose-100 text-rose-800 border-rose-200'
-                      : 'bg-orange-100 text-orange-800 border-orange-200';
-                    const totalHariRentang = entry.totalHariRentang || hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai) || 1;
-                    const isMultiDay = totalHariRentang > 1;
-                    const hariChip = isMultiDay
-                      ? `Hari ${entry.dayIndex} dari ${totalHariRentang}`
-                      : '1 Hari';
-                    const compactRange = isMultiDay
-                      ? `<span class="text-[10px] text-slate-500 font-medium">(${escapeHtml(formatRentangKompak(rec.tanggalMulai, rec.tanggalSelesai))})</span>`
-                      : '';
+                  const itemsHtml = group.entries
+                    .map((entry) => {
+                      const rec = entry.data;
 
-                    return `
-                      <div class="px-3 py-2 flex items-center justify-between gap-2 transition ${rowAccent}">
-                        <div class="flex items-center gap-2 min-w-0">
-                          <span class="w-6 h-6 rounded-lg border text-[10px] font-bold flex items-center justify-center shrink-0 ${pStyle.avatar}">${escapeHtml(initial)}</span>
-                          <div class="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                            <span class="text-xs font-bold text-slate-900">${escapeHtml(rec.pegawai)}</span>
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border leading-none ${ketBadgeCls}">${escapeHtml(rec.keterangan)}</span>
-                            ${compactRange}
+                      if (entry.rowType === 'izin') {
+                        const isSakit = rec.keterangan === 'Sakit';
+                        const itemAccent = isSakit
+                          ? 'border-rose-200/70 border-l-[3px] border-l-rose-400 bg-rose-50/45 hover:bg-rose-50/75'
+                          : 'border-orange-200/70 border-l-[3px] border-l-orange-400 bg-orange-50/45 hover:bg-orange-50/75';
+                        const ketBadgeCls = isSakit
+                          ? 'bg-rose-100 text-rose-800 border-rose-200'
+                          : 'bg-orange-100 text-orange-800 border-orange-200';
+                        const totalHariRentang = entry.totalHariRentang || hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai) || 1;
+                        const isMultiDay = totalHariRentang > 1;
+                        const hariChip = isMultiDay
+                          ? `Hari ${entry.dayIndex} dari ${totalHariRentang}`
+                          : '1 Hari';
+                        const compactRange = isMultiDay
+                          ? `<span class="text-[10px] text-slate-500 font-medium">(${escapeHtml(formatRentangKompak(rec.tanggalMulai, rec.tanggalSelesai))})</span>`
+                          : '';
+
+                        return `
+                          <div class="px-2 py-1.5 rounded-lg border flex flex-wrap items-center justify-between gap-x-2 gap-y-1 transition ${itemAccent}">
+                            <div class="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                              <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border leading-none ${ketBadgeCls}">${escapeHtml(rec.keterangan)}</span>
+                              ${compactRange}
+                            </div>
+                            <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border tabular-nums ${ketBadgeCls}">${escapeHtml(hariChip)}</span>
                           </div>
+                        `;
+                      }
+
+                      const badgeClass = jenisBadges[rec.jenis] || jenisBadges.Biasa;
+                      const kegiatanText = rec.kegiatan && rec.kegiatan !== '-'
+                        ? `<span class="text-[11px] text-slate-700 leading-snug break-words">${escapeHtml(rec.kegiatan)}</span>`
+                        : '';
+
+                      let metricChip = '';
+                      if (rec.jenis === 'Verifikasi' && rec.nip && rec.nip !== '-') {
+                        metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200/80 text-[11px] text-indigo-800 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">Usulan</span></span>`;
+                      } else if (rec.jenis === 'Bulk' && rec.nip && rec.nip !== '-') {
+                        metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200/80 text-[11px] text-sky-800 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">Dokumen</span></span>`;
+                      } else if (rec.jenis === 'Arsip Kacau' && rec.nip && rec.nip !== '-') {
+                        metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">NIP</span></span>`;
+                      } else if (rec.jenis === 'Jelita' && rec.nip && rec.nip !== '-') {
+                        metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-800 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">NIP</span></span>`;
+                      }
+
+                      const durasiNum = parseNumericValue(rec.durasi);
+                      const jamChip = durasiNum > 0
+                        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold tabular-nums whitespace-nowrap" title="Durasi ${formatAngka(durasiNum)} jam">${formatAngka(durasiNum)} jam</span>`
+                        : '';
+
+                      const rightChipsHtml = (metricChip || jamChip)
+                        ? `<div class="flex flex-wrap items-center justify-end gap-1 shrink-0">${metricChip}${jamChip}</div>`
+                        : '';
+
+                      return `
+                        <div class="px-2 py-1.5 rounded-lg flex flex-wrap items-start justify-between gap-x-2 gap-y-1 hover:bg-slate-50/90 transition">
+                          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold border leading-none shrink-0 ${badgeClass}">${escapeHtml(rec.jenis)}</span>
+                            ${kegiatanText}
+                          </div>
+                          ${rightChipsHtml}
                         </div>
-                        <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border tabular-nums ${ketBadgeCls}">${escapeHtml(hariChip)}</span>
-                      </div>
-                    `;
-                  }
-
-                  const badgeClass = jenisBadges[rec.jenis] || jenisBadges.Biasa;
-                  const kegiatanLine = rec.kegiatan && rec.kegiatan !== '-'
-                    ? `<p class="text-[11px] text-slate-600 leading-snug mt-0.5 break-words">${escapeHtml(rec.kegiatan)}</p>`
-                    : '';
-
-                  let metricChip = '';
-                  if (rec.jenis === 'Verifikasi' && rec.nip && rec.nip !== '-') {
-                    metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200/80 text-[11px] text-indigo-800 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">Usulan</span></span>`;
-                  } else if (rec.jenis === 'Bulk' && rec.nip && rec.nip !== '-') {
-                    metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200/80 text-[11px] text-sky-800 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">Dokumen</span></span>`;
-                  } else if (rec.jenis === 'Arsip Kacau' && rec.nip && rec.nip !== '-') {
-                    metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">NIP</span></span>`;
-                  } else if (rec.jenis === 'Jelita' && rec.nip && rec.nip !== '-') {
-                    metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-800 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">NIP</span></span>`;
-                  }
-
-                  const durasiNum = parseNumericValue(rec.durasi);
-                  const jamChip = durasiNum > 0
-                    ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold tabular-nums whitespace-nowrap" title="Durasi ${formatAngka(durasiNum)} jam">${formatAngka(durasiNum)} jam</span>`
-                    : '';
+                      `;
+                    })
+                    .join('');
 
                   return `
-                    <div class="px-3 py-2 flex items-start justify-between gap-2 hover:bg-slate-50/90 transition">
-                      <div class="flex items-start gap-2 min-w-0 flex-1">
-                        <span class="w-6 h-6 rounded-lg border text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${pStyle.avatar}">${escapeHtml(initial)}</span>
-                        <div class="min-w-0 flex-1">
-                          <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-xs font-bold text-slate-900">${escapeHtml(rec.pegawai)}</span>
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold border leading-none ${badgeClass}">${escapeHtml(rec.jenis)}</span>
-                          </div>
-                          ${kegiatanLine}
-                        </div>
+                    <div class="px-3 py-2">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg border text-[10px] font-bold flex items-center justify-center shrink-0 ${pStyle.avatar}">${escapeHtml(initial)}</span>
+                        <span class="text-xs font-bold text-slate-900">${escapeHtml(group.pegawai)}</span>
                       </div>
-                      <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 pt-0.5">
-                        ${metricChip}
-                        ${jamChip}
+                      <div class="mt-1.5 ml-3 pl-2.5 border-l-2 ${pStyle.line} space-y-1">
+                        ${itemsHtml}
                       </div>
                     </div>
                   `;
