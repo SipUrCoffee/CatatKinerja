@@ -134,18 +134,16 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            &bull; Halaman Utama &bull; 
+            &bull; Halaman Utama &bull;
           </div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Anggota Tim PIC Nana</h2>
           <p class="text-sm text-slate-500 mb-6">
-            
           </p>
 
           <!-- Dropdown Nama Pegawai -->
           <div class="space-y-4">
             <div>
               <label for="select-pegawai" class="block text-sm font-semibold text-slate-700 mb-2">
-               
               </label>
               <div class="relative">
                 <select
@@ -444,8 +442,8 @@
         </div>
       </div>
 
-      <!-- Ringkasan Total Akumulasi Rentang Waktu Terpilih (Kegiatan, Usulan, NIP Arsip Kacau, NIP Jelita) -->
-      <div id="rekap-overall-accumulation" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6"></div>
+      <!-- Ringkasan Total Akumulasi Rentang Waktu Terpilih (Kegiatan, Usulan, NIP Arsip Kacau, NIP Jelita, Dokumen Bulk) -->
+      <div id="rekap-overall-accumulation" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6"></div>
 
       <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) + Ringkasan Izin/Sakit -->
       <div id="rekap-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
@@ -473,7 +471,7 @@
                 <th class="py-3 px-4">Nama Pegawai</th>
                 <th class="py-3 px-4">Jenis</th>
                 <th class="py-3 px-4">Kegiatan / Keterangan</th>
-                <th class="py-3 px-4">NIP / Usulan</th>
+                <th class="py-3 px-4">NIP / Usulan / Dokumen</th>
                 <th class="py-3 px-4 text-right">Durasi (Jam)</th>
               </tr>
             </thead>
@@ -655,7 +653,7 @@
     const STORAGE_KEY_PENDING_QUEUE = 'kinerja_pegawai_pending_queue_v3';
     const STORAGE_KEY_DISCOVERED_URL = 'kinerja_pegawai_discovered_webapp_url_v3';
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
-    const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita'];
+    const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita', 'Bulk'];
     const KETERANGAN_IZIN_VALID = ['Izin', 'Sakit'];
 
     /**
@@ -1324,13 +1322,36 @@
     }
 
     /**
+     * Mengembalikan judul dan placeholder field tambahan sesuai Jenis kegiatan
+     */
+    function getExtraFieldMeta(jenis) {
+      if (jenis === 'Verifikasi') {
+        return {
+          label: 'Usulan',
+          placeholder: 'Masukkan jumlah / catatan usulan...',
+        };
+      }
+      if (jenis === 'Bulk') {
+        return {
+          label: 'Jumlah Dokumen',
+          placeholder: 'Masukkan jumlah dokumen...',
+        };
+      }
+      return {
+        label: 'NIP',
+        placeholder: 'Masukkan total NIP yang dicapai...',
+      };
+    }
+
+    /**
      * Membuat Elemen Satu Baris/Kartu Kegiatan pada Halaman Kedua
      * Ketentuan:
      * - Posisi field Jenis ditempatkan pertama sebelum Kegiatan dan Durasi (jam)
-     * - Jika Jenis = Verifikasi / Arsip Kacau / Jelita, field Kegiatan dihapus/disembunyikan
+     * - Jika Jenis = Verifikasi / Arsip Kacau / Jelita / Bulk, field Kegiatan dihapus/disembunyikan
      * - Jika Jenis = Verifikasi, judul field tambahan adalah "Usulan"
+     * - Jika Jenis = Bulk, judul field tambahan adalah "Jumlah Dokumen"
      * - Jika Jenis = Arsip Kacau / Jelita, judul field tambahan adalah "NIP"
-     * - Field NIP / Usulan dapat diisi bebas tanpa aturan validasi apa pun
+     * - Field NIP / Usulan / Jumlah Dokumen dapat diisi bebas tanpa aturan validasi apa pun
      */
     function createKegiatanCardElement(data = {}, options = {}) {
       const { readOnly = false } = options;
@@ -1338,8 +1359,7 @@
 
       const jenis = data.jenis || 'Biasa';
       const isNonBiasa = JENIS_NON_BIASA.includes(jenis);
-      const extraLabel = jenis === 'Verifikasi' ? 'Usulan' : 'NIP';
-      const extraPlaceholder = jenis === 'Verifikasi' ? 'Masukkan jumlah / catatan usulan...' : 'Masukkan total NIP yang dicapai...';
+      const extraMeta = getExtraFieldMeta(jenis);
       const kegiatanVal = data.kegiatan && data.kegiatan !== '-' ? data.kegiatan : '';
       const nipVal = data.nip && data.nip !== '-' ? data.nip : '';
       const durasiVal = data.durasi !== undefined && data.durasi !== null && data.durasi !== '' ? data.durasi : '';
@@ -1394,6 +1414,7 @@
               <option value="Verifikasi" ${jenis === 'Verifikasi' ? 'selected' : ''}>Verifikasi</option>
               <option value="Arsip Kacau" ${jenis === 'Arsip Kacau' ? 'selected' : ''}>Arsip Kacau</option>
               <option value="Jelita" ${jenis === 'Jelita' ? 'selected' : ''}>Jelita</option>
+              <option value="Bulk" ${jenis === 'Bulk' ? 'selected' : ''}>Bulk</option>
             </select>
           </div>
 
@@ -1409,13 +1430,13 @@
             />
           </div>
 
-          <!-- Field 2B: Field Tambahan NIP / Usulan (Tampil jika Verifikasi / Arsip Kacau / Jelita, tanpa validasi) -->
+          <!-- Field 2B: Field Tambahan NIP / Usulan / Jumlah Dokumen (tanpa validasi) -->
           <div class="field-nip-group md:col-span-5 ${isNonBiasa ? '' : 'hidden'}">
-            <label class="field-nip-label block text-xs font-semibold text-slate-700 mb-1.5">${extraLabel}</label>
+            <label class="field-nip-label block text-xs font-semibold text-slate-700 mb-1.5">${extraMeta.label}</label>
             <input
               type="text"
               value="${escapeHtml(nipVal)}"
-              placeholder="${extraPlaceholder}"
+              placeholder="${extraMeta.placeholder}"
               ${disabledAttr}
               class="field-nip w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-100"
             />
@@ -1452,7 +1473,7 @@
     }
 
     /**
-     * Menangani Perubahan Pilihan Jenis Kegiatan (Biasa vs Verifikasi / Arsip Kacau / Jelita)
+     * Menangani Perubahan Pilihan Jenis Kegiatan (Biasa vs Verifikasi / Arsip Kacau / Jelita / Bulk)
      */
     function handleJenisChange(selectEl) {
       const card = selectEl.closest('.kegiatan-item');
@@ -1466,16 +1487,14 @@
       const nipInput = card.querySelector('.field-nip');
 
       if (isNonBiasa) {
+        const extraMeta = getExtraFieldMeta(jenis);
         if (kegiatanGroup) kegiatanGroup.classList.add('hidden');
         if (nipGroup) nipGroup.classList.remove('hidden');
         if (nipLabel) {
-          nipLabel.textContent = jenis === 'Verifikasi' ? 'Usulan' : 'NIP';
+          nipLabel.textContent = extraMeta.label;
         }
         if (nipInput) {
-          nipInput.placeholder =
-            jenis === 'Verifikasi'
-              ? 'Masukkan jumlah / catatan usulan...'
-              : 'Masukkan total NIP yang dicapai...';
+          nipInput.placeholder = extraMeta.placeholder;
         }
       } else {
         if (kegiatanGroup) kegiatanGroup.classList.remove('hidden');
@@ -2331,8 +2350,8 @@
      * Merender Ringkasan serta Daftar Rincian Aktivitas Gabungan (Kinerja + Izin / Sakit)
      * Ketentuan:
      * 1. Tanpa informasi Total Durasi
-     * 2. Memisahkan akumulasi NIP antara Arsip Kacau dan Jelita, serta menampilkan total akumulasi Usulan
-     * 3. Menggabungkan catatan Ket. Izin / Sakit beserta rentang tanggal tidak masuk kerja ke dalam Daftar Rincian Aktivitas
+     * 2. Memisahkan akumulasi NIP antara Arsip Kacau dan Jelita, serta menampilkan total akumulasi Usulan dan Dokumen (Bulk)
+     * 3. Menggabungkan catatan Ket. Izin / Sakit ke dalam Daftar Rincian Aktivitas
      */
     function renderRekapData() {
       const filtered = getFilteredRekapRecords();
@@ -2343,6 +2362,7 @@
       let totalUsulan = 0;
       let totalNipArsipKacau = 0;
       let totalNipJelita = 0;
+      let totalDokumenBulk = 0;
 
       filtered.forEach((rec) => {
         const val = parseNumericValue(rec.nip);
@@ -2352,6 +2372,8 @@
           totalNipArsipKacau += val;
         } else if (rec.jenis === 'Jelita') {
           totalNipJelita += val;
+        } else if (rec.jenis === 'Bulk') {
+          totalDokumenBulk += val;
         }
       });
 
@@ -2395,6 +2417,11 @@
             <p class="text-2xl font-bold text-emerald-950 mt-1">${formatAngka(totalNipJelita)}</p>
             <p class="text-[11px] text-emerald-600 mt-1">Jenis: Jelita</p>
           </div>
+          <div class="bg-white rounded-2xl border border-sky-200/80 p-4 shadow-xs">
+            <p class="text-xs font-medium text-sky-700">Total Akumulasi Dokumen</p>
+            <p class="text-2xl font-bold text-sky-950 mt-1">${formatAngka(totalDokumenBulk)}</p>
+            <p class="text-[11px] text-sky-600 mt-1">Jenis: Bulk</p>
+          </div>
         `;
       }
 
@@ -2408,6 +2435,7 @@
           let usulanSum = 0;
           let arsipKacauSum = 0;
           let jelitaSum = 0;
+          let bulkSum = 0;
           let izinCount = 0;
           let izinHari = 0;
           let sakitCount = 0;
@@ -2418,6 +2446,7 @@
             if (r.jenis === 'Verifikasi') usulanSum += v;
             else if (r.jenis === 'Arsip Kacau') arsipKacauSum += v;
             else if (r.jenis === 'Jelita') jelitaSum += v;
+            else if (r.jenis === 'Bulk') bulkSum += v;
           });
 
           izinItems.forEach((r) => {
@@ -2457,6 +2486,10 @@
                   <span class="font-medium">Total NIP (Jelita)</span>
                   <span class="font-bold">${formatAngka(jelitaSum)}</span>
                 </div>
+                <div class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-sky-50/70 text-sky-900">
+                  <span class="font-medium">Total Dokumen (Bulk)</span>
+                  <span class="font-bold">${formatAngka(bulkSum)}</span>
+                </div>
                 <div class="pt-2 mt-2 border-t border-slate-100 space-y-1.5">
                   <div class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-orange-50/80 text-orange-900">
                     <span class="font-medium">Ket. Izin</span>
@@ -2473,7 +2506,6 @@
         }).join('');
       }
 
-      // Gunakan hasil perhitungan izin/sakit dan combinedRows yang sudah dibuat di awal renderRekapData()
       const totalRowsBadge = document.getElementById('rekap-total-rows');
       const izinPill = document.getElementById('rekap-izin-summary-pill');
       const sakitPill = document.getElementById('rekap-sakit-summary-pill');
@@ -2518,6 +2550,7 @@
             Verifikasi: 'bg-indigo-50 text-indigo-700 border-indigo-200',
             'Arsip Kacau': 'bg-amber-50 text-amber-700 border-amber-200',
             Jelita: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            Bulk: 'bg-sky-50 text-sky-700 border-sky-200',
           };
 
           tbody.innerHTML = combinedRows
@@ -2575,6 +2608,8 @@
               let extraDisplay = '-';
               if (rec.jenis === 'Verifikasi' && rec.nip && rec.nip !== '-') {
                 extraDisplay = `<span class="font-semibold text-indigo-700">${escapeHtml(rec.nip)}</span> <span class="text-[11px] text-slate-400">(Usulan)</span>`;
+              } else if (rec.jenis === 'Bulk' && rec.nip && rec.nip !== '-') {
+                extraDisplay = `<span class="font-semibold text-sky-700">${escapeHtml(rec.nip)}</span> <span class="text-[11px] text-slate-400">(Dokumen)</span>`;
               } else if ((rec.jenis === 'Arsip Kacau' || rec.jenis === 'Jelita') && rec.nip && rec.nip !== '-') {
                 extraDisplay = `<span class="font-semibold text-emerald-700">${escapeHtml(rec.nip)}</span> <span class="text-[11px] text-slate-400">(NIP)</span>`;
               }
@@ -2612,6 +2647,9 @@
                     </span>
                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs">
                       NIP Jelita: ${formatAngka(totalNipJelita)}
+                    </span>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs">
+                      Dokumen Bulk: ${formatAngka(totalDokumenBulk)}
                     </span>
                   </div>
                 </td>
@@ -2654,7 +2692,7 @@
       const combinedRows = getCombinedRekapRows(filtered, filteredIzin);
 
       const lines = [];
-      const headers = ['No', 'Tanggal', 'Nama Pegawai', 'Jenis', 'Kegiatan / Keterangan', 'NIP / Usulan', 'Durasi (Jam)'];
+      const headers = ['No', 'Tanggal', 'Nama Pegawai', 'Jenis', 'Kegiatan / Keterangan', 'NIP / Usulan / Dokumen', 'Durasi (Jam)'];
       lines.push(headers.join(','));
 
       combinedRows.forEach((entry, idx) => {
