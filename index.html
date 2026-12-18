@@ -79,6 +79,15 @@
       opacity: 0;
       cursor: pointer;
     }
+
+    /* Sembunyikan scrollbar horizontal pada deretan filter chip di layar sempit */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
@@ -135,10 +144,12 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            &bull; Halaman Utama &bull;
+            Halaman Utama
           </div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Anggota Tim PIC Nana</h2>
-          
+          <p class="text-sm text-slate-50 mb-4">
+          </p>
+
           <!-- Dropdown Nama Pegawai -->
           <div class="space-y-4">
             <div>
@@ -451,61 +462,64 @@
       <!-- Daftar Rincian Aktivitas Per Minggu (Senin–Jumat) Terpisah: WFH (Kiri) & WFO (Kanan) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <!-- Header & Pill Ringkasan Mingguan -->
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-800">Daftar Rincian Aktivitas</h3>
-            <p class="text-[11px] text-slate-500">Hanya menampilkan aktivitas hari Senin–Jumat per minggu: <strong>WFH</strong> (Senin &amp; Jumat) di kiri, <strong>WFO</strong> (Selasa–Kamis) di kanan.</p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Daftar Rincian Aktivitas</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Minggu kerja Senin–Jumat &bull; <span class="text-blue-700 font-medium">WFH</span> di kiri, <span class="text-emerald-700 font-medium">WFO</span> di kanan.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="rekap-wfh-summary-pill" class="text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">WFH: 0</span>
-            <span id="rekap-wfo-summary-pill" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">WFO: 0</span>
-            <span id="rekap-izin-summary-pill" class="hidden text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full"></span>
-            <span id="rekap-sakit-summary-pill" class="hidden text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full"></span>
-            <span id="rekap-total-rows" class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">0 Data</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="rekap-wfh-summary-pill" class="text-[11px] font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">WFH: 0</span>
+            <span id="rekap-wfo-summary-pill" class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">WFO: 0</span>
+            <span id="rekap-izin-summary-pill" class="hidden text-[11px] font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full"></span>
+            <span id="rekap-sakit-summary-pill" class="hidden text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full"></span>
+            <span id="rekap-total-rows" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Data</span>
           </div>
         </div>
 
-        <!-- Navigasi Minggu (Senin sampai Jumat) -->
-        <div class="px-4 sm:px-5 py-3.5 bg-slate-50/90 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
+        <!-- Toolbar Navigasi Minggu (Senin sampai Jumat) -->
+        <div class="px-4 sm:px-5 py-2.5 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+          <!-- Segmented Navigator Minggu -->
+          <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white shadow-xs overflow-hidden">
             <button
               type="button"
               onclick="shiftRekapWeek(-1)"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 shadow-xs transition cursor-pointer"
+              title="Minggu Sebelumnya"
+              class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 border-r border-slate-200 transition cursor-pointer"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
               </svg>
-              <span>Minggu Lalu</span>
+              <span class="hidden sm:inline">Minggu Lalu</span>
             </button>
             <button
               type="button"
               id="rekap-btn-current-week"
               onclick="resetRekapWeekToCurrent()"
-              class="px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer"
+              class="px-3 py-1.5 text-xs font-semibold border-r border-slate-200 transition cursor-pointer"
             >
               Minggu Ini
             </button>
             <button
               type="button"
               onclick="shiftRekapWeek(1)"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 shadow-xs transition cursor-pointer"
+              title="Minggu Berikutnya"
+              class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
             >
-              <span>Minggu Berikutnya</span>
+              <span class="hidden sm:inline">Minggu Berikutnya</span>
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </button>
           </div>
 
-          <!-- Pemilih Minggu Berbentuk Kalender -->
-          <div class="group relative inline-flex items-center self-start lg:self-auto">
-            <div class="inline-flex items-center gap-2.5 rounded-xl border border-slate-300 bg-white group-hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs transition pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <!-- Pemilih Minggu Berbentuk Kalender Kompak -->
+          <div class="group relative inline-flex items-center">
+            <div class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white group-hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition pointer-events-none">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span id="rekap-week-label">Memuat minggu...</span>
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </div>
@@ -514,79 +528,80 @@
               id="rekap-week-picker"
               onclick="openDatePickerSafely(this)"
               onchange="handleRekapWeekPick(this.value)"
-              title="Pilih tanggal untuk melompat ke minggu tersebut (Senin–Jumat)"
-              aria-label="Pilih Minggu Aktivitas"
+              title="Pilih tanggal untuk membuka minggu kerja (Senin–Jumat)"
+              aria-label="Pilih minggu kerja"
               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
           </div>
         </div>
 
+        <!-- Strip 5 Hari Kerja Interaktif (Senin–Jumat) -->
+        <div class="px-4 sm:px-5 py-2.5 bg-white border-b border-slate-200">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-semibold text-slate-500">Klik hari untuk memfokuskan tampilan (Senin–Jumat):</span>
+            <button
+              type="button"
+              id="rekap-active-filter-indicator"
+              onclick="resetRekapActivityFilters()"
+              class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer"
+            >
+              Reset Filter
+            </button>
+          </div>
+          <div id="rekap-week-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2"></div>
+        </div>
+
+        <!-- Bar Filter Cepat: Pegawai & Jenis Kegiatan -->
+        <div id="rekap-activity-filters" class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
         <!-- Kontainer 2 Kolom Terpisah: WFH (Kiri) dan WFO (Kanan) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 p-4 sm:p-5 bg-slate-50/50">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 p-3.5 sm:p-4 bg-slate-100/70">
           <!-- Panel Kiri: Kinerja WFH (Senin & Jumat) -->
-          <div class="bg-white rounded-2xl border border-blue-200 shadow-xs overflow-hidden flex flex-col">
-            <div class="px-4 py-3.5 bg-blue-50/90 border-b border-blue-200 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <div class="bg-white rounded-2xl border border-blue-200/90 border-t-4 border-t-blue-500 shadow-xs overflow-hidden flex flex-col">
+            <div class="px-3.5 py-2.5 bg-blue-50/75 border-b border-blue-200/80 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                   </svg>
                 </span>
-                <div>
-                  <h4 class="text-sm font-bold text-blue-950 leading-tight">Kinerja WFH</h4>
-                  <p id="rekap-wfh-dates" class="text-[11px] font-medium text-blue-700 mt-0.5">Senin &amp; Jumat</p>
+                <div class="min-w-0">
+                  <h4 class="text-xs sm:text-sm font-bold text-blue-950 leading-tight">Kinerja WFH</h4>
+                  <p id="rekap-wfh-dates" class="text-[10px] sm:text-[11px] font-medium text-blue-700 leading-snug">Senin &amp; Jumat</p>
                 </div>
               </div>
-              <span id="rekap-wfh-count" class="text-xs font-bold text-blue-800 bg-white border border-blue-200 px-2.5 py-1 rounded-full shrink-0">0 Data</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="rekap-wfh-count" class="text-[11px] font-bold text-blue-800 bg-white border border-blue-200 px-2.5 py-0.5 rounded-full tabular-nums">0 Data</span>
+              </div>
             </div>
-            <div class="overflow-x-auto flex-1">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-blue-50/40 border-b border-blue-100 text-[10px] uppercase tracking-wider font-semibold text-blue-800/80">
-                    <th class="py-2.5 px-3">Hari &amp; Status</th>
-                    <th class="py-2.5 px-3">Pegawai</th>
-                    <th class="py-2.5 px-3">Jenis &amp; Rincian</th>
-                    <th class="py-2.5 px-3">Output</th>
-                    <th class="py-2.5 px-3 text-right">Jam</th>
-                  </tr>
-                </thead>
-                <tbody id="rekap-wfh-body" class="divide-y divide-slate-100 text-xs"></tbody>
-                <tfoot id="rekap-wfh-foot" class="bg-blue-50/50 border-t-2 border-blue-200 text-[11px] font-bold text-blue-950"></tfoot>
-              </table>
-            </div>
+            <!-- Feed Kompak Dikelompokkan per Hari (WFH) -->
+            <div id="rekap-wfh-body" class="flex-1 divide-y divide-slate-100"></div>
+            <!-- Footer Ringkasan Output Kompak (Tanpa Total Durasi) -->
+            <div id="rekap-wfh-foot" class="bg-blue-50/55 border-t border-blue-200/80 px-3.5 py-2.5"></div>
           </div>
 
           <!-- Panel Kanan: Kinerja WFO (Selasa – Kamis) -->
-          <div class="bg-white rounded-2xl border border-emerald-200 shadow-xs overflow-hidden flex flex-col">
-            <div class="px-4 py-3.5 bg-emerald-50/90 border-b border-emerald-200 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <div class="bg-white rounded-2xl border border-emerald-200/90 border-t-4 border-t-emerald-500 shadow-xs overflow-hidden flex flex-col">
+            <div class="px-3.5 py-2.5 bg-emerald-50/75 border-b border-emerald-200/80 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </span>
-                <div>
-                  <h4 class="text-sm font-bold text-emerald-950 leading-tight">Kinerja WFO</h4>
-                  <p id="rekap-wfo-dates" class="text-[11px] font-medium text-emerald-700 mt-0.5">Selasa – Kamis</p>
+                <div class="min-w-0">
+                  <h4 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Kinerja WFO</h4>
+                  <p id="rekap-wfo-dates" class="text-[10px] sm:text-[11px] font-medium text-emerald-700 leading-snug">Selasa – Kamis</p>
                 </div>
               </div>
-              <span id="rekap-wfo-count" class="text-xs font-bold text-emerald-800 bg-white border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">0 Data</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="rekap-wfo-count" class="text-[11px] font-bold text-emerald-800 bg-white border border-emerald-200 px-2.5 py-0.5 rounded-full tabular-nums">0 Data</span>
+              </div>
             </div>
-            <div class="overflow-x-auto flex-1">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-emerald-50/40 border-b border-emerald-100 text-[10px] uppercase tracking-wider font-semibold text-emerald-800/80">
-                    <th class="py-2.5 px-3">Hari &amp; Status</th>
-                    <th class="py-2.5 px-3">Pegawai</th>
-                    <th class="py-2.5 px-3">Jenis &amp; Rincian</th>
-                    <th class="py-2.5 px-3">Output</th>
-                    <th class="py-2.5 px-3 text-right">Jam</th>
-                  </tr>
-                </thead>
-                <tbody id="rekap-wfo-body" class="divide-y divide-slate-100 text-xs"></tbody>
-                <tfoot id="rekap-wfo-foot" class="bg-emerald-50/50 border-t-2 border-emerald-200 text-[11px] font-bold text-emerald-950"></tfoot>
-              </table>
-            </div>
+            <!-- Feed Kompak Dikelompokkan per Hari (WFO) -->
+            <div id="rekap-wfo-body" class="flex-1 divide-y divide-slate-100"></div>
+            <!-- Footer Ringkasan Output Kompak (Tanpa Total Durasi) -->
+            <div id="rekap-wfo-foot" class="bg-emerald-50/55 border-t border-emerald-200/80 px-3.5 py-2.5"></div>
           </div>
         </div>
       </div>
@@ -785,6 +800,9 @@
     let isSavingIzinInProgress = false;
     let isSyncingInProgress = false;
     let rekapSelectedWeekMonday = '';
+    let rekapSelectedDayFilter = '';
+    let rekapJenisFilter = 'ALL';
+
     /**
      * Memvalidasi apakah string merupakan URL Web App Google Apps Script (/exec) yang sah
      */
@@ -1042,7 +1060,7 @@
     function formatTanggalRingkas(isoDateStr) {
       if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return isoDateStr || '-';
       const [y, m, d] = isoDateStr.split('-').map(Number);
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       return `${d} ${months[m - 1]}`;
     }
 
@@ -2376,6 +2394,8 @@
       if (!rekapSelectedWeekMonday) {
         rekapSelectedWeekMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
       }
+      rekapSelectedDayFilter = '';
+      rekapJenisFilter = 'ALL';
 
       switchView('view-rekap');
       renderRekapData();
@@ -2541,18 +2561,121 @@
         rekapSelectedWeekMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
       }
       rekapSelectedWeekMonday = addDaysUTC(rekapSelectedWeekMonday, weekDelta * 7);
+      rekapSelectedDayFilter = '';
       renderRekapData();
     }
 
     function resetRekapWeekToCurrent() {
       rekapSelectedWeekMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
+      rekapSelectedDayFilter = '';
       renderRekapData();
     }
 
     function handleRekapWeekPick(isoDateStr) {
       if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return;
       rekapSelectedWeekMonday = getWeekBoundsMondayToFriday(isoDateStr).monday;
+      rekapSelectedDayFilter = '';
       renderRekapData();
+    }
+
+    /**
+     * Pengendali Filter Cepat pada Daftar Rincian Aktivitas (Hari, Jenis, Pegawai)
+     */
+    function setRekapDayFilter(isoDateStr) {
+      rekapSelectedDayFilter = rekapSelectedDayFilter === isoDateStr ? '' : isoDateStr;
+      renderRekapData();
+    }
+
+    function setRekapJenisFilter(jenisKey) {
+      rekapJenisFilter = jenisKey || 'ALL';
+      renderRekapData();
+    }
+
+    function setRekapPegawaiQuickFilter(pegawaiVal) {
+      const selectEl = document.getElementById('filter-pegawai');
+      if (selectEl) {
+        selectEl.value = pegawaiVal || 'ALL';
+      }
+      renderRekapData();
+    }
+
+    function resetRekapActivityFilters() {
+      rekapSelectedDayFilter = '';
+      rekapJenisFilter = 'ALL';
+      const selectEl = document.getElementById('filter-pegawai');
+      if (selectEl) {
+        selectEl.value = 'ALL';
+      }
+      renderRekapData();
+    }
+
+    /**
+     * Format rentang tanggal ringkas untuk tampilan kompak (contoh: 14–18 Des 2026 atau 15–17 Des)
+     */
+    function formatRentangKompak(startIso, endIso, includeYear = false) {
+      if (!startIso && !endIso) return '-';
+      const s = startIso || endIso;
+      const e = endIso || startIso;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || !/^\d{4}-\d{2}-\d{2}$/.test(e)) {
+        return formatRentangTanggalIndonesia(s, e);
+      }
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const [y1, m1, d1] = s.split('-').map(Number);
+      const [y2, m2, d2] = e.split('-').map(Number);
+
+      if (s === e) {
+        return includeYear ? `${d1} ${months[m1 - 1]} ${y1}` : `${d1} ${months[m1 - 1]}`;
+      }
+      if (y1 === y2 && m1 === m2) {
+        return includeYear
+          ? `${d1}–${d2} ${months[m1 - 1]} ${y1}`
+          : `${d1}–${d2} ${months[m1 - 1]}`;
+      }
+      if (y1 === y2) {
+        return includeYear
+          ? `${d1} ${months[m1 - 1]} – ${d2} ${months[m2 - 1]} ${y1}`
+          : `${d1} ${months[m1 - 1]} – ${d2} ${months[m2 - 1]}`;
+      }
+      return `${d1} ${months[m1 - 1]} ${y1} – ${d2} ${months[m2 - 1]} ${y2}`;
+    }
+
+    /**
+     * Token warna konsisten per pegawai agar mudah dipindai secara visual
+     */
+    function getPegawaiStyle(nama) {
+      const styles = {
+        Nana: {
+          avatar: 'bg-violet-100 text-violet-800 border-violet-200',
+          dot: 'bg-violet-500',
+          chipActive: 'bg-violet-600 text-white border-violet-600',
+        },
+        Riyandi: {
+          avatar: 'bg-cyan-100 text-cyan-800 border-cyan-200',
+          dot: 'bg-cyan-500',
+          chipActive: 'bg-cyan-600 text-white border-cyan-600',
+        },
+        Ticha: {
+          avatar: 'bg-teal-100 text-teal-800 border-teal-200',
+          dot: 'bg-teal-500',
+          chipActive: 'bg-teal-600 text-white border-teal-600',
+        },
+      };
+      return styles[nama] || {
+        avatar: 'bg-slate-100 text-slate-700 border-slate-200',
+        dot: 'bg-slate-500',
+        chipActive: 'bg-slate-800 text-white border-slate-800',
+      };
+    }
+
+    /**
+     * Memfilter baris aktivitas mingguan sesuai filter jenis aktif
+     */
+    function filterRowsByJenis(rows) {
+      if (rekapJenisFilter === 'ALL') return rows;
+      if (rekapJenisFilter === 'IZIN_SAKIT') {
+        return rows.filter((entry) => entry.rowType === 'izin');
+      }
+      return rows.filter((entry) => entry.rowType === 'kinerja' && entry.data.jenis === rekapJenisFilter);
     }
 
     /**
@@ -2604,43 +2727,233 @@
     }
 
     /**
-     * Merender satu tabel panel status kerja (WFH di kiri atau WFO di kanan)
+     * Merender strip ringkasan 5 hari kerja interaktif (Senin–Jumat)
      */
-    function renderWorkStatusPanel(rows, status, bodyId, footId, countBadgeId) {
-      const tbody = document.getElementById(bodyId);
-      const tfoot = document.getElementById(footId);
+    function renderWeeklyDayStrip(weekBundle) {
+      const stripEl = document.getElementById('rekap-week-strip');
+      if (!stripEl) return;
+
+      const todayIso = getTodayISO();
+      const allWeekRows = [...weekBundle.wfhRows, ...weekBundle.wfoRows];
+      const days = [
+        { iso: weekBundle.monday, dayName: 'Senin', status: 'WFH' },
+        { iso: weekBundle.tuesday, dayName: 'Selasa', status: 'WFO' },
+        { iso: weekBundle.wednesday, dayName: 'Rabu', status: 'WFO' },
+        { iso: weekBundle.thursday, dayName: 'Kamis', status: 'WFO' },
+        { iso: weekBundle.friday, dayName: 'Jumat', status: 'WFH' },
+      ];
+
+      stripEl.innerHTML = days
+        .map((d, idx) => {
+          const dayRows = allWeekRows.filter((entry) => entry.effectiveDate === d.iso);
+          const kinerjaCount = dayRows.filter((e) => e.rowType === 'kinerja').length;
+          const izinCount = dayRows.filter((e) => e.rowType === 'izin' && e.data.keterangan === 'Izin').length;
+          const sakitCount = dayRows.filter((e) => e.rowType === 'izin' && e.data.keterangan === 'Sakit').length;
+          const isWfh = d.status === 'WFH';
+          const isSelected = rekapSelectedDayFilter === d.iso;
+          const isToday = d.iso === todayIso;
+          const tglNum = Number(d.iso.split('-')[2]);
+          const spanClass = idx === 4 ? 'col-span-2 sm:col-span-1 ' : '';
+
+          let cardClasses = `${spanClass}group rounded-xl border px-2.5 py-2 text-left transition cursor-pointer flex flex-col gap-1 min-w-0 `;
+          if (isSelected) {
+            cardClasses += isWfh
+              ? 'bg-blue-600 text-white border-blue-600 shadow-sm ring-2 ring-blue-300/70'
+              : 'bg-emerald-600 text-white border-emerald-600 shadow-sm ring-2 ring-emerald-300/70';
+          } else if (isToday) {
+            cardClasses += isWfh
+              ? 'bg-blue-50/90 text-blue-950 border-blue-300 ring-1 ring-blue-300 hover:bg-blue-100/80'
+              : 'bg-emerald-50/90 text-emerald-950 border-emerald-300 ring-1 ring-emerald-300 hover:bg-emerald-100/80';
+          } else {
+            cardClasses += isWfh
+              ? 'bg-blue-50/35 text-slate-800 border-blue-200/75 hover:bg-blue-50/80'
+              : 'bg-emerald-50/35 text-slate-800 border-emerald-200/75 hover:bg-emerald-50/80';
+          }
+
+          const badgeClasses = isSelected
+            ? 'bg-white/20 text-white'
+            : isWfh
+              ? 'bg-blue-100 text-blue-800'
+              : 'bg-emerald-100 text-emerald-800';
+
+          const subTextClass = isSelected ? 'text-white/85' : 'text-slate-500';
+          const dotsHtml = (izinCount > 0 || sakitCount > 0)
+            ? `<span class="inline-flex items-center gap-0.5 ml-auto shrink-0">
+                ${izinCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-orange-200' : 'bg-orange-500'}" title="${izinCount} Izin"></span>` : ''}
+                ${sakitCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-rose-200' : 'bg-rose-500'}" title="${sakitCount} Sakit"></span>` : ''}
+              </span>`
+            : '';
+
+          return `
+            <button
+              type="button"
+              onclick="setRekapDayFilter('${d.iso}')"
+              title="${escapeHtml(getNamaHariIndonesia(d.iso))}, ${escapeHtml(formatTanggalPendekIndonesia(d.iso))} (${d.status})"
+              class="${cardClasses}"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-[11px] sm:text-xs font-bold leading-tight">
+                  ${d.dayName} <span class="${isSelected ? 'text-white/90' : 'text-slate-500'} font-semibold tabular-nums">${tglNum}</span>
+                </span>
+                <span class="inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${badgeClasses}">${d.status}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-semibold leading-tight tabular-nums ${kinerjaCount === 0 && izinCount === 0 && sakitCount === 0 ? (isSelected ? 'text-white/60' : 'text-slate-400') : subTextClass}">
+                  ${kinerjaCount} aktivitas
+                </span>
+                ${isToday ? `<span class="inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded leading-none ${isSelected ? 'bg-white/25 text-white' : (isWfh ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white')}">Hari Ini</span>` : ''}
+                ${dotsHtml}
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Merender bar filter cepat Pegawai & Jenis Kegiatan dengan penghitung langsung
+     */
+    function renderActivityQuickFilters(allWeekRows) {
+      const container = document.getElementById('rekap-activity-filters');
+      if (!container) return;
+
+      const activePegawai = document.getElementById('filter-pegawai')?.value || 'ALL';
+      const baseDayRows = rekapSelectedDayFilter
+        ? allWeekRows.filter((e) => e.effectiveDate === rekapSelectedDayFilter)
+        : allWeekRows;
+
+      const jenisOptions = [
+        { key: 'ALL', label: 'Semua' },
+        { key: 'Biasa', label: 'Biasa' },
+        { key: 'Verifikasi', label: 'Verifikasi' },
+        { key: 'Arsip Kacau', label: 'Arsip Kacau' },
+        { key: 'Jelita', label: 'Jelita' },
+        { key: 'Bulk', label: 'Bulk' },
+        { key: 'IZIN_SAKIT', label: 'Izin/Sakit' },
+      ];
+
+      const pegawaiChips = [
+        { value: 'ALL', label: 'Semua Pegawai' },
+        ...DAFTAR_PEGAWAI.map((n) => ({ value: n, label: n })),
+      ].map((opt) => {
+        const isActive = activePegawai === opt.value;
+        const pStyle = opt.value !== 'ALL' ? getPegawaiStyle(opt.value) : null;
+        const cls = isActive
+          ? (pStyle ? pStyle.chipActive : 'bg-slate-800 text-white border-slate-800')
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+        const dot = opt.value !== 'ALL'
+          ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-white/90' : pStyle.dot}"></span>`
+          : '';
+        return `
+          <button
+            type="button"
+            onclick="setRekapPegawaiQuickFilter('${opt.value}')"
+            class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${cls}"
+          >${dot}${escapeHtml(opt.label)}</button>
+        `;
+      }).join('');
+
+      const jenisChips = jenisOptions.map((opt) => {
+        const count = opt.key === 'ALL'
+          ? baseDayRows.length
+          : opt.key === 'IZIN_SAKIT'
+            ? baseDayRows.filter((e) => e.rowType === 'izin').length
+            : baseDayRows.filter((e) => e.rowType === 'kinerja' && e.data.jenis === opt.key).length;
+        const isActive = rekapJenisFilter === opt.key;
+        const cls = isActive
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+        const countCls = isActive ? 'text-white/90' : 'text-slate-400';
+
+        return `
+          <button
+            type="button"
+            onclick="setRekapJenisFilter('${opt.key}')"
+            class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${cls}"
+          >
+            <span>${escapeHtml(opt.label)}</span>
+            <span class="tabular-nums text-[10px] ${countCls}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex items-center gap-1.5 shrink-0">${pegawaiChips}</div>
+        <span class="h-4 w-px bg-slate-300 shrink-0 mx-0.5"></span>
+        <div class="flex items-center gap-1.5 shrink-0">${jenisChips}</div>
+      `;
+    }
+
+    /**
+     * Merender satu panel status kerja (WFH di kiri atau WFO di kanan)
+     * dalam format daftar kartu kompak yang dikelompokkan per hari.
+     */
+    function renderWorkStatusPanel(allStatusRows, dayIsoList, status, bodyId, footId, countBadgeId) {
+      const bodyEl = document.getElementById(bodyId);
+      const footEl = document.getElementById(footId);
       const countBadge = document.getElementById(countBadgeId);
       const isWfh = status === 'WFH';
+      const todayIso = getTodayISO();
+
+      // Terapkan filter hari (jika dipilih dari strip 5 hari) dan filter jenis
+      const dayFilteredRows = rekapSelectedDayFilter
+        ? allStatusRows.filter((entry) => entry.effectiveDate === rekapSelectedDayFilter)
+        : allStatusRows;
+      const visibleRows = filterRowsByJenis(dayFilteredRows);
 
       if (countBadge) {
-        countBadge.textContent = `${rows.length} Data`;
+        countBadge.textContent = `${visibleRows.length} Data`;
       }
-      if (!tbody || !tfoot) return;
 
-      if (rows.length === 0) {
-        const emptyDesc = isWfh ? 'WFH (Senin & Jumat)' : 'WFO (Selasa–Kamis)';
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" class="py-10 px-4 text-center text-xs text-slate-400">
-              Belum ada aktivitas ${escapeHtml(emptyDesc)} pada minggu ini.
-            </td>
-          </tr>
+      if (!bodyEl || !footEl) return;
+
+      // Jika user sedang fokus ke hari yang bukan milik panel ini
+      const hasSelectedDayInThisPanel = !rekapSelectedDayFilter || dayIsoList.includes(rekapSelectedDayFilter);
+      if (!hasSelectedDayInThisPanel) {
+        const selectedLabel = `${getNamaHariIndonesia(rekapSelectedDayFilter)}, ${formatTanggalRingkas(rekapSelectedDayFilter)}`;
+        const otherStatus = isWfh ? 'WFO' : 'WFH';
+        bodyEl.innerHTML = `
+          <div class="py-10 px-4 text-center">
+            <p class="text-xs font-medium text-slate-400">Hari terpilih (${escapeHtml(selectedLabel)}) berstatus <strong>${otherStatus}</strong>.</p>
+            <button type="button" onclick="setRekapDayFilter('${rekapSelectedDayFilter}')" class="mt-2 text-[11px] font-semibold ${isWfh ? 'text-blue-600' : 'text-emerald-600'} hover:underline cursor-pointer">
+              Tampilkan semua hari ${status}
+            </button>
+          </div>
         `;
-        tfoot.innerHTML = '';
+        footEl.innerHTML = '';
+        return;
+      }
+
+      if (visibleRows.length === 0 && (rekapJenisFilter !== 'ALL' || rekapSelectedDayFilter)) {
+        const emptyJenisLabel = rekapJenisFilter === 'IZIN_SAKIT'
+          ? 'Izin/Sakit'
+          : (rekapJenisFilter !== 'ALL' ? rekapJenisFilter : 'aktivitas');
+        bodyEl.innerHTML = `
+          <div class="py-10 px-4 text-center text-xs text-slate-400">
+            Tidak ada catatan ${escapeHtml(emptyJenisLabel)} untuk filter ${escapeHtml(status)} ini.
+          </div>
+        `;
+        footEl.innerHTML = '';
         return;
       }
 
       const jenisBadges = {
         Biasa: 'bg-slate-100 text-slate-700 border-slate-200',
         Verifikasi: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        'Arsip Kacau': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Arsip Kacau': 'bg-amber-50 text-amber-800 border-amber-200',
         Jelita: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         Bulk: 'bg-sky-50 text-sky-700 border-sky-200',
       };
 
-      const statusBadgeClass = isWfh
-        ? 'bg-blue-100 text-blue-800 border-blue-200'
-        : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      const dayHeaderBg = isWfh ? 'bg-blue-50/45' : 'bg-emerald-50/45';
+      const dayTitleColor = isWfh ? 'text-blue-950' : 'text-emerald-950';
+      const todayBadgeCls = isWfh ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white';
+
+      const targetDays = rekapSelectedDayFilter
+        ? dayIsoList.filter((iso) => iso === rekapSelectedDayFilter)
+        : dayIsoList;
+
+      const pegawaiOrder = { Nana: 0, Riyandi: 1, Ticha: 2 };
 
       let kinerjaCount = 0;
       let usulanSum = 0;
@@ -2650,131 +2963,196 @@
       let izinHariCount = 0;
       let sakitHariCount = 0;
 
-      tbody.innerHTML = rows
-        .map((entry) => {
-          const effectiveDate = entry.effectiveDate || '';
-          const hariNama = getNamaHariIndonesia(effectiveDate);
-          const tglRingkas = formatTanggalRingkas(effectiveDate);
+      const daySectionsHtml = targetDays
+        .map((dayIso) => {
+          const dayRows = visibleRows
+            .filter((entry) => entry.effectiveDate === dayIso)
+            .sort((a, b) => {
+              const oa = pegawaiOrder[a.data.pegawai] ?? 99;
+              const ob = pegawaiOrder[b.data.pegawai] ?? 99;
+              if (oa !== ob) return oa - ob;
+              return (a.createdAt || '').localeCompare(b.createdAt || '');
+            });
 
-          if (entry.rowType === 'izin') {
-            const rec = entry.data;
-            const isSakit = rec.keterangan === 'Sakit';
-            if (isSakit) sakitHariCount += 1;
-            else izinHariCount += 1;
+          const isToday = dayIso === todayIso;
+          const hariNama = getNamaHariIndonesia(dayIso);
+          const tglRingkas = formatTanggalRingkas(dayIso);
 
-            const rowBgClass = isSakit
-              ? 'bg-rose-50/40 hover:bg-rose-50/70 transition'
-              : 'bg-orange-50/40 hover:bg-orange-50/70 transition';
-            const badgeClass = isSakit
-              ? 'bg-rose-50 text-rose-700 border-rose-200'
-              : 'bg-orange-50 text-orange-700 border-orange-200';
-            const hariBadgeClass = isSakit
-              ? 'bg-rose-100/70 text-rose-800 border-rose-200'
-              : 'bg-orange-100/70 text-orange-800 border-orange-200';
-            const totalHariRentang = entry.totalHariRentang || hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai) || 1;
-            const isMultiDay = totalHariRentang > 1;
-            const hariBadgeLabel = isMultiDay
-              ? `Hari ${entry.dayIndex} dari ${totalHariRentang}`
-              : '1 Hari';
-            const rentangSubLine = isMultiDay
-              ? `<span class="block text-[10px] text-slate-500 mt-0.5">${escapeHtml(formatRentangTanggalIndonesia(rec.tanggalMulai, rec.tanggalSelesai))}</span>`
-              : '';
+          let dUsulan = 0;
+          let dArsip = 0;
+          let dJelita = 0;
+          let dBulk = 0;
+          let dKinerja = 0;
 
-            return `
-              <tr class="${rowBgClass}">
-                <td class="py-2.5 px-3 whitespace-nowrap align-top">
-                  <div class="font-semibold text-slate-800">${escapeHtml(hariNama)}</div>
-                  <div class="text-[11px] text-slate-500">${escapeHtml(tglRingkas)}</div>
-                  <span class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border ${statusBadgeClass}">${escapeHtml(status)}</span>
-                </td>
-                <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap align-top">${escapeHtml(rec.pegawai)}</td>
-                <td class="py-2.5 px-3 align-top">
-                  <div class="flex flex-wrap items-center gap-1">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeClass}">${escapeHtml(rec.keterangan)}</span>
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold border ${hariBadgeClass}">${escapeHtml(hariBadgeLabel)}</span>
-                  </div>
-                  <div class="text-[11px] text-slate-700 mt-1">${escapeHtml(formatTanggalPendekIndonesia(effectiveDate))}</div>
-                  ${rentangSubLine}
-                </td>
-                <td class="py-2.5 px-3 text-slate-400 align-top whitespace-nowrap">-</td>
-                <td class="py-2.5 px-3 text-right text-slate-400 align-top whitespace-nowrap">-</td>
-              </tr>
-            `;
-          }
+          dayRows.forEach((entry) => {
+            if (entry.rowType === 'izin') {
+              if (entry.data.keterangan === 'Sakit') sakitHariCount += 1;
+              else izinHariCount += 1;
+              return;
+            }
+            const r = entry.data;
+            dKinerja += 1;
+            kinerjaCount += 1;
+            const val = parseNumericValue(r.nip);
+            if (r.jenis === 'Verifikasi') { dUsulan += val; usulanSum += val; }
+            else if (r.jenis === 'Arsip Kacau') { dArsip += val; arsipKacauSum += val; }
+            else if (r.jenis === 'Jelita') { dJelita += val; jelitaSum += val; }
+            else if (r.jenis === 'Bulk') { dBulk += val; bulkSum += val; }
+          });
 
-          const rec = entry.data;
-          kinerjaCount += 1;
-          const val = parseNumericValue(rec.nip);
-          if (rec.jenis === 'Verifikasi') usulanSum += val;
-          else if (rec.jenis === 'Arsip Kacau') arsipKacauSum += val;
-          else if (rec.jenis === 'Jelita') jelitaSum += val;
-          else if (rec.jenis === 'Bulk') bulkSum += val;
+          const dailyMiniChips = [];
+          if (dUsulan > 0) dailyMiniChips.push(`<span class="text-indigo-700 font-semibold">${formatAngka(dUsulan)} Usulan</span>`);
+          if (dArsip > 0) dailyMiniChips.push(`<span class="text-amber-700 font-semibold">${formatAngka(dArsip)} NIP Arsip Kacau</span>`);
+          if (dJelita > 0) dailyMiniChips.push(`<span class="text-emerald-700 font-semibold">${formatAngka(dJelita)} NIP Jelita</span>`);
+          if (dBulk > 0) dailyMiniChips.push(`<span class="text-sky-700 font-semibold">${formatAngka(dBulk)} Dokumen</span>`);
 
-          const badgeClass = jenisBadges[rec.jenis] || jenisBadges.Biasa;
-          const kegiatanLine = rec.kegiatan && rec.kegiatan !== '-'
-            ? `<div class="text-[11px] text-slate-700 mt-1 break-words">${escapeHtml(rec.kegiatan)}</div>`
-            : '';
+          const dAbsen = dayRows.length - dKinerja;
+          const countParts = [];
+          if (dKinerja > 0) countParts.push(`${dKinerja} aktivitas`);
+          if (dAbsen > 0) countParts.push(`${dAbsen} tidak masuk`);
 
-          let extraDisplay = '-';
-          if (rec.jenis === 'Verifikasi' && rec.nip && rec.nip !== '-') {
-            extraDisplay = `<span class="font-semibold text-indigo-700">${escapeHtml(rec.nip)}</span> <span class="text-[10px] text-slate-400 block">Usulan</span>`;
-          } else if (rec.jenis === 'Bulk' && rec.nip && rec.nip !== '-') {
-            extraDisplay = `<span class="font-semibold text-sky-700">${escapeHtml(rec.nip)}</span> <span class="text-[10px] text-slate-400 block">Dokumen</span>`;
-          } else if ((rec.jenis === 'Arsip Kacau' || rec.jenis === 'Jelita') && rec.nip && rec.nip !== '-') {
-            extraDisplay = `<span class="font-semibold text-emerald-700">${escapeHtml(rec.nip)}</span> <span class="text-[10px] text-slate-400 block">NIP</span>`;
-          }
+          const headerRight = dayRows.length > 0
+            ? `<div class="flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 text-[10px] tabular-nums">
+                ${dailyMiniChips.join('<span class="text-slate-300">&bull;</span>')}
+                <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 font-bold whitespace-nowrap">${countParts.join(', ')}</span>
+              </div>`
+            : `<span class="text-[10px] text-slate-400 font-medium">Kosong</span>`;
+
+          const rowsContentHtml = dayRows.length === 0
+            ? `<div class="px-3.5 py-2.5 text-[11px] text-slate-400 italic">Belum ada pencatatan pada hari ini.</div>`
+            : `<div class="divide-y divide-slate-100">${dayRows
+                .map((entry) => {
+                  const rec = entry.data;
+                  const pStyle = getPegawaiStyle(rec.pegawai);
+                  const initial = (rec.pegawai || '?').charAt(0).toUpperCase();
+
+                  if (entry.rowType === 'izin') {
+                    const isSakit = rec.keterangan === 'Sakit';
+                    const rowAccent = isSakit
+                      ? 'border-l-[3px] border-l-rose-400 bg-rose-50/40 hover:bg-rose-50/70'
+                      : 'border-l-[3px] border-l-orange-400 bg-orange-50/40 hover:bg-orange-50/70';
+                    const ketBadgeCls = isSakit
+                      ? 'bg-rose-100 text-rose-800 border-rose-200'
+                      : 'bg-orange-100 text-orange-800 border-orange-200';
+                    const totalHariRentang = entry.totalHariRentang || hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai) || 1;
+                    const isMultiDay = totalHariRentang > 1;
+                    const hariChip = isMultiDay
+                      ? `Hari ${entry.dayIndex} dari ${totalHariRentang}`
+                      : '1 Hari';
+                    const compactRange = isMultiDay
+                      ? `<span class="text-[10px] text-slate-500 font-medium">(${escapeHtml(formatRentangKompak(rec.tanggalMulai, rec.tanggalSelesai))})</span>`
+                      : '';
+
+                    return `
+                      <div class="px-3 py-2 flex items-center justify-between gap-2 transition ${rowAccent}">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="w-6 h-6 rounded-lg border text-[10px] font-bold flex items-center justify-center shrink-0 ${pStyle.avatar}">${escapeHtml(initial)}</span>
+                          <div class="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                            <span class="text-xs font-bold text-slate-900">${escapeHtml(rec.pegawai)}</span>
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border leading-none ${ketBadgeCls}">${escapeHtml(rec.keterangan)}</span>
+                            ${compactRange}
+                          </div>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border tabular-nums ${ketBadgeCls}">${escapeHtml(hariChip)}</span>
+                      </div>
+                    `;
+                  }
+
+                  const badgeClass = jenisBadges[rec.jenis] || jenisBadges.Biasa;
+                  const kegiatanLine = rec.kegiatan && rec.kegiatan !== '-'
+                    ? `<p class="text-[11px] text-slate-600 leading-snug mt-0.5 break-words">${escapeHtml(rec.kegiatan)}</p>`
+                    : '';
+
+                  let metricChip = '';
+                  if (rec.jenis === 'Verifikasi' && rec.nip && rec.nip !== '-') {
+                    metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200/80 text-[11px] text-indigo-800 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">Usulan</span></span>`;
+                  } else if (rec.jenis === 'Bulk' && rec.nip && rec.nip !== '-') {
+                    metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200/80 text-[11px] text-sky-800 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">Dokumen</span></span>`;
+                  } else if (rec.jenis === 'Arsip Kacau' && rec.nip && rec.nip !== '-') {
+                    metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">NIP</span></span>`;
+                  } else if (rec.jenis === 'Jelita' && rec.nip && rec.nip !== '-') {
+                    metricChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-800 tabular-nums whitespace-nowrap"><strong class="font-bold">${escapeHtml(rec.nip)}</strong><span class="text-[10px] font-medium opacity-85">NIP</span></span>`;
+                  }
+
+                  const durasiNum = parseNumericValue(rec.durasi);
+                  const jamChip = durasiNum > 0
+                    ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold tabular-nums whitespace-nowrap" title="Durasi ${formatAngka(durasiNum)} jam">${formatAngka(durasiNum)} jam</span>`
+                    : '';
+
+                  return `
+                    <div class="px-3 py-2 flex items-start justify-between gap-2 hover:bg-slate-50/90 transition">
+                      <div class="flex items-start gap-2 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-lg border text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${pStyle.avatar}">${escapeHtml(initial)}</span>
+                        <div class="min-w-0 flex-1">
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs font-bold text-slate-900">${escapeHtml(rec.pegawai)}</span>
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold border leading-none ${badgeClass}">${escapeHtml(rec.jenis)}</span>
+                          </div>
+                          ${kegiatanLine}
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 pt-0.5">
+                        ${metricChip}
+                        ${jamChip}
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}</div>`;
 
           return `
-            <tr class="hover:bg-slate-50/90 transition">
-              <td class="py-2.5 px-3 whitespace-nowrap align-top">
-                <div class="font-semibold text-slate-800">${escapeHtml(hariNama)}</div>
-                <div class="text-[11px] text-slate-500">${escapeHtml(tglRingkas)}</div>
-                <span class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border ${statusBadgeClass}">${escapeHtml(status)}</span>
-              </td>
-              <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap align-top">${escapeHtml(rec.pegawai)}</td>
-              <td class="py-2.5 px-3 align-top">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeClass}">${escapeHtml(rec.jenis)}</span>
-                ${kegiatanLine}
-              </td>
-              <td class="py-2.5 px-3 whitespace-nowrap align-top">${extraDisplay}</td>
-              <td class="py-2.5 px-3 text-right font-medium text-slate-700 whitespace-nowrap align-top">${formatAngka(parseNumericValue(rec.durasi))}</td>
-            </tr>
+            <div>
+              <div class="px-3 py-1.5 ${dayHeaderBg} border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[11px] font-bold ${dayTitleColor}">${escapeHtml(hariNama)}, ${escapeHtml(tglRingkas)}</span>
+                  ${isToday ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${todayBadgeCls} shrink-0">Hari Ini</span>` : ''}
+                </div>
+                ${headerRight}
+              </div>
+              ${rowsContentHtml}
+            </div>
           `;
         })
         .join('');
 
-      const footerRows = [];
+      bodyEl.innerHTML = daySectionsHtml;
+
+      // Footer ringkasan output kompak (tanpa Total Durasi)
+      const footSections = [];
       if (kinerjaCount > 0) {
-        footerRows.push(`
-          <tr>
-            <td colspan="5" class="py-3 px-3">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="mr-1 text-[10px] uppercase tracking-wider opacity-75">Total ${escapeHtml(status)}:</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 text-[10px]">Usulan: ${formatAngka(usulanSum)}</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px]">NIP Arsip Kacau: ${formatAngka(arsipKacauSum)}</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px]">NIP Jelita: ${formatAngka(jelitaSum)}</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 text-[10px]">Dokumen Bulk: ${formatAngka(bulkSum)}</span>
-              </div>
-            </td>
-          </tr>
+        footSections.push(`
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <div class="rounded-lg bg-white/90 border border-indigo-200/70 px-2 py-1.5 text-center">
+              <div class="text-[10px] font-semibold text-indigo-600 leading-tight">Usulan</div>
+              <div class="text-xs font-bold text-indigo-950 mt-0.5 tabular-nums">${formatAngka(usulanSum)}</div>
+            </div>
+            <div class="rounded-lg bg-white/90 border border-amber-200/70 px-2 py-1.5 text-center">
+              <div class="text-[10px] font-semibold text-amber-700 leading-tight">NIP Arsip Kacau</div>
+              <div class="text-xs font-bold text-amber-950 mt-0.5 tabular-nums">${formatAngka(arsipKacauSum)}</div>
+            </div>
+            <div class="rounded-lg bg-white/90 border border-emerald-200/70 px-2 py-1.5 text-center">
+              <div class="text-[10px] font-semibold text-emerald-700 leading-tight">NIP Jelita</div>
+              <div class="text-xs font-bold text-emerald-950 mt-0.5 tabular-nums">${formatAngka(jelitaSum)}</div>
+            </div>
+            <div class="rounded-lg bg-white/90 border border-sky-200/70 px-2 py-1.5 text-center">
+              <div class="text-[10px] font-semibold text-sky-700 leading-tight">Dokumen Bulk</div>
+              <div class="text-xs font-bold text-sky-950 mt-0.5 tabular-nums">${formatAngka(bulkSum)}</div>
+            </div>
+          </div>
         `);
       }
 
       if (izinHariCount > 0 || sakitHariCount > 0) {
-        footerRows.push(`
-          <tr class="${kinerjaCount > 0 ? 'border-t border-slate-200' : ''}">
-            <td colspan="5" class="py-2.5 px-3">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="mr-1 text-[10px] uppercase tracking-wider opacity-75">Absen ${escapeHtml(status)}:</span>
-                ${izinHariCount > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-orange-100 text-orange-900 text-[10px]">Izin: ${formatAngka(izinHariCount)} hari</span>` : ''}
-                ${sakitHariCount > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 text-[10px]">Sakit: ${formatAngka(sakitHariCount)} hari</span>` : ''}
-              </div>
-            </td>
-          </tr>
+        footSections.push(`
+          <div class="flex flex-wrap items-center gap-1.5 ${kinerjaCount > 0 ? 'mt-2 pt-2 border-t border-slate-200/70' : ''}">
+            <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 mr-0.5">Tidak Masuk:</span>
+            ${izinHariCount > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-orange-100 text-orange-900 text-[10px] font-bold tabular-nums">Izin: ${formatAngka(izinHariCount)} hari</span>` : ''}
+            ${sakitHariCount > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 text-[10px] font-bold tabular-nums">Sakit: ${formatAngka(sakitHariCount)} hari</span>` : ''}
+          </div>
         `);
       }
 
-      tfoot.innerHTML = footerRows.join('');
+      footEl.innerHTML = footSections.join('');
     }
 
     /**
@@ -2786,6 +3164,7 @@
       const filteredIzin = getFilteredIzinRecords();
       const weekBundle = getWeeklyActivityBundle();
       const currentMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
+      const activePegawai = document.getElementById('filter-pegawai')?.value || 'ALL';
 
       let totalKegiatan = filtered.length;
       let totalUsulan = 0;
@@ -2935,9 +3314,10 @@
       const btnCurrentWeek = document.getElementById('rekap-btn-current-week');
       const wfhDatesEl = document.getElementById('rekap-wfh-dates');
       const wfoDatesEl = document.getElementById('rekap-wfo-dates');
+      const resetFilterBtn = document.getElementById('rekap-active-filter-indicator');
 
       if (weekLabelEl) {
-        weekLabelEl.textContent = `Senin, ${formatTanggalPendekIndonesia(weekBundle.monday)} – Jumat, ${formatTanggalPendekIndonesia(weekBundle.friday)}`;
+        weekLabelEl.textContent = formatRentangKompak(weekBundle.monday, weekBundle.friday, true);
       }
       if (weekPickerEl) {
         weekPickerEl.value = weekBundle.monday;
@@ -2945,14 +3325,18 @@
       if (btnCurrentWeek) {
         const isCurrentWeek = weekBundle.monday === currentMonday;
         btnCurrentWeek.className = isCurrentWeek
-          ? 'px-3 py-2 rounded-xl text-xs font-semibold border border-emerald-300 bg-emerald-50 text-emerald-800 cursor-default'
-          : 'px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-slate-700 shadow-xs transition cursor-pointer';
+          ? 'px-3 py-1.5 text-xs font-semibold border-r border-slate-200 bg-emerald-50 text-emerald-800 cursor-default'
+          : 'px-3 py-1.5 text-xs font-semibold border-r border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition cursor-pointer';
       }
       if (wfhDatesEl) {
-        wfhDatesEl.textContent = `Senin (${formatTanggalRingkas(weekBundle.monday)}) & Jumat (${formatTanggalRingkas(weekBundle.friday)})`;
+        wfhDatesEl.textContent = `Senin, ${formatTanggalRingkas(weekBundle.monday)} & Jumat, ${formatTanggalRingkas(weekBundle.friday)}`;
       }
       if (wfoDatesEl) {
-        wfoDatesEl.textContent = `Selasa (${formatTanggalRingkas(weekBundle.tuesday)}) – Kamis (${formatTanggalRingkas(weekBundle.thursday)})`;
+        wfoDatesEl.textContent = `Selasa, ${formatTanggalRingkas(weekBundle.tuesday)} – Kamis, ${formatTanggalRingkas(weekBundle.thursday)}`;
+      }
+      if (resetFilterBtn) {
+        const hasActiveFilter = Boolean(rekapSelectedDayFilter || rekapJenisFilter !== 'ALL' || activePegawai !== 'ALL');
+        resetFilterBtn.classList.toggle('hidden', !hasActiveFilter);
       }
 
       // Hitung pill ringkasan khusus minggu terpilih (Senin–Jumat)
@@ -2997,9 +3381,25 @@
         totalRowsBadge.textContent = `${allWeekRows.length} Data`;
       }
 
-      // Render panel WFH (kiri) dan WFO (kanan)
-      renderWorkStatusPanel(weekBundle.wfhRows, 'WFH', 'rekap-wfh-body', 'rekap-wfh-foot', 'rekap-wfh-count');
-      renderWorkStatusPanel(weekBundle.wfoRows, 'WFO', 'rekap-wfo-body', 'rekap-wfo-foot', 'rekap-wfo-count');
+      // Render strip 5 hari, bar filter cepat, serta panel WFH (kiri) dan WFO (kanan)
+      renderWeeklyDayStrip(weekBundle);
+      renderActivityQuickFilters(allWeekRows);
+      renderWorkStatusPanel(
+        weekBundle.wfhRows,
+        [weekBundle.monday, weekBundle.friday],
+        'WFH',
+        'rekap-wfh-body',
+        'rekap-wfh-foot',
+        'rekap-wfh-count'
+      );
+      renderWorkStatusPanel(
+        weekBundle.wfoRows,
+        [weekBundle.tuesday, weekBundle.wednesday, weekBundle.thursday],
+        'WFO',
+        'rekap-wfo-body',
+        'rekap-wfo-foot',
+        'rekap-wfo-count'
+      );
     }
 
     /**
