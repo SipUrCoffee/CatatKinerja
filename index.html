@@ -144,7 +144,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            Halaman Utama
+            Halaman Utama 
           </div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Anggota Tim PIC Nana</h2>
           <p class="text-sm text-slate-500 mb-4">
@@ -378,7 +378,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Capaian Kinerja</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan izin/sakit dengan pemisahan status WFH (Senin & Jumat) serta WFO (Selasa–Kamis).</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
         </div>
         <div class="flex items-center gap-2">
           <button
@@ -404,56 +404,27 @@
         </div>
       </div>
 
-      <!-- Panel Filter Rentang Waktu -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 mb-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
-          <div>
-            <label for="filter-start-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Dari Tanggal</label>
-            <input
-              type="date"
-              id="filter-start-date"
-              onclick="openDatePickerSafely(this)"
-              onchange="renderRekapData()"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
-            />
-          </div>
-          <div>
-            <label for="filter-end-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Sampai Tanggal</label>
-            <input
-              type="date"
-              id="filter-end-date"
-              onclick="openDatePickerSafely(this)"
-              onchange="renderRekapData()"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
-            />
-          </div>
-          <div>
-            <label for="filter-pegawai" class="block text-xs font-semibold text-slate-600 mb-1.5">Filter Pegawai</label>
-            <select
-              id="filter-pegawai"
-              onchange="renderRekapData()"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-            >
-              <option value="ALL">Semua Pegawai</option>
-              <option value="Nana">Nana</option>
-              <option value="Riyandi">Riyandi</option>
-              <option value="Ticha">Ticha</option>
-            </select>
-          </div>
+      <!-- Panel Filter Pegawai -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <label for="filter-pegawai" class="block text-sm font-bold text-slate-800">Filter Pegawai</label>
+          <p class="text-xs text-slate-500 mt-0.5">Menampilkan total akumulasi keseluruhan; Daftar Rincian Aktivitas tampil per minggu (Senin–Jumat).</p>
         </div>
-
-        <!-- Preset Rentang Waktu Cepat -->
-        <div class="flex flex-wrap items-center gap-2 mt-4 pt-3.5 border-t border-slate-100">
-          <span class="text-xs font-medium text-slate-500 mr-1">Rentang Cepat:</span>
-          <button type="button" onclick="setDatePreset('today')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition cursor-pointer">Hari Ini</button>
-          <button type="button" onclick="setDatePreset('7days')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition cursor-pointer">7 Hari Terakhir</button>
-          <button type="button" onclick="setDatePreset('month')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition cursor-pointer">Bulan Ini</button>
-          <button type="button" onclick="setDatePreset('all')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition cursor-pointer">Semua Waktu</button>
-          <span class="w-full sm:w-auto sm:ml-auto text-[11px] text-slate-400">Filter tanggal berlaku untuk kartu akumulasi di bawah; Daftar Rincian Aktivitas tampil per minggu (Senin–Jumat).</span>
+        <div class="w-full sm:w-60 shrink-0">
+          <select
+            id="filter-pegawai"
+            onchange="renderRekapData()"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+          >
+            <option value="ALL">Semua Pegawai</option>
+            <option value="Nana">Nana</option>
+            <option value="Riyandi">Riyandi</option>
+            <option value="Ticha">Ticha</option>
+          </select>
         </div>
       </div>
 
-      <!-- Ringkasan Total Akumulasi Rentang Waktu Terpilih (Kegiatan, Usulan, NIP Arsip Kacau, NIP Jelita, Dokumen Bulk) -->
+      <!-- Ringkasan Total Akumulasi Keseluruhan (Kegiatan, Usulan, NIP Arsip Kacau, NIP Jelita, Dokumen Bulk) -->
       <div id="rekap-overall-accumulation" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6"></div>
 
       <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) + Ringkasan Izin/Sakit -->
@@ -2381,15 +2352,9 @@
      * HALAMAN PERTAMA -> HALAMAN REKAP KINERJA
      */
     async function openRekapView() {
-      const startInput = document.getElementById('filter-start-date');
-      const endInput = document.getElementById('filter-end-date');
       const pegawaiFilter = document.getElementById('filter-pegawai');
 
       if (pegawaiFilter) pegawaiFilter.value = 'ALL';
-
-      if (startInput && endInput && (!startInput.value || !endInput.value)) {
-        setDatePreset('month', false);
-      }
 
       if (!rekapSelectedWeekMonday) {
         rekapSelectedWeekMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
@@ -2403,59 +2368,14 @@
     }
 
     /**
-     * Mengatur Preset Rentang Waktu pada Halaman Rekap Kinerja
-     */
-    function setDatePreset(preset, triggerRender = true) {
-      const startInput = document.getElementById('filter-start-date');
-      const endInput = document.getElementById('filter-end-date');
-      if (!startInput || !endInput) return;
-
-      const todayStr = getTodayISO();
-      const now = new Date();
-
-      if (preset === 'today') {
-        startInput.value = todayStr;
-        endInput.value = todayStr;
-      } else if (preset === '7days') {
-        const past = new Date(now);
-        past.setDate(now.getDate() - 6);
-        const offset = past.getTimezoneOffset();
-        const localPast = new Date(past.getTime() - offset * 60 * 1000);
-        startInput.value = localPast.toISOString().split('T')[0];
-        endInput.value = todayStr;
-      } else if (preset === 'month') {
-        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-        const offset = firstDay.getTimezoneOffset();
-        const localFirst = new Date(firstDay.getTime() - offset * 60 * 1000);
-        startInput.value = localFirst.toISOString().split('T')[0];
-        endInput.value = todayStr;
-      } else if (preset === 'all') {
-        startInput.value = '';
-        endInput.value = '';
-      }
-
-      if (triggerRender) {
-        renderRekapData();
-      }
-    }
-
-    /**
-     * Memfilter Data Kinerja Berdasarkan Rentang Tanggal dan Nama Pegawai
+     * Memfilter Data Kinerja Berdasarkan Nama Pegawai (Seluruh Data Tercatat)
      */
     function getFilteredRekapRecords() {
-      const startDate = document.getElementById('filter-start-date')?.value || '';
-      const endDate = document.getElementById('filter-end-date')?.value || '';
       const pegawaiFilter = document.getElementById('filter-pegawai')?.value || 'ALL';
 
       return allRecords
         .filter((rec) => {
           if (pegawaiFilter !== 'ALL' && rec.pegawai !== pegawaiFilter) {
-            return false;
-          }
-          if (startDate && rec.tanggal < startDate) {
-            return false;
-          }
-          if (endDate && rec.tanggal > endDate) {
             return false;
           }
           return true;
@@ -2469,11 +2389,9 @@
     }
 
     /**
-     * Memfilter Data Ket. Izin / Sakit Berdasarkan Irisan Rentang Tanggal & Nama Pegawai
+     * Memfilter Data Ket. Izin / Sakit Berdasarkan Nama Pegawai (Seluruh Data Tercatat)
      */
     function getFilteredIzinRecords() {
-      const startDate = document.getElementById('filter-start-date')?.value || '';
-      const endDate = document.getElementById('filter-end-date')?.value || '';
       const pegawaiFilter = document.getElementById('filter-pegawai')?.value || 'ALL';
 
       return allIzinRecords
@@ -2482,16 +2400,7 @@
             return false;
           }
           const recStart = rec.tanggalMulai || '';
-          const recEnd = rec.tanggalSelesai || recStart;
           if (!recStart) return false;
-
-          // Tampilkan jika rentang izin/sakit beririsan dengan rentang filter yang dipilih
-          if (startDate && recEnd < startDate) {
-            return false;
-          }
-          if (endDate && recStart > endDate) {
-            return false;
-          }
           return true;
         })
         .sort((a, b) => {
@@ -2508,8 +2417,8 @@
      * Catatan Izin/Sakit berdurasi > 1 hari diuraikan menjadi satu baris per tanggal.
      */
     function getCombinedRekapRows(filteredKinerja, filteredIzin, rangeStartOverride = null, rangeEndOverride = null) {
-      const startDate = rangeStartOverride !== null ? rangeStartOverride : (document.getElementById('filter-start-date')?.value || '');
-      const endDate = rangeEndOverride !== null ? rangeEndOverride : (document.getElementById('filter-end-date')?.value || '');
+      const startDate = rangeStartOverride || '';
+      const endDate = rangeEndOverride || '';
       const combined = [];
 
       filteredKinerja.forEach((rec) => {
