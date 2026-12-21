@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Pencatatan Kinerja Pegawai</title>
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS CDN (v3) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -100,7 +100,7 @@
   <!-- =====================================================================
        HEADER APLIKASI UTAMA
   ====================================================================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div id="header-inner" class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Identitas Aplikasi -->
       <div class="flex items-center gap-3">
@@ -154,7 +154,7 @@
                 <select
                   id="select-pegawai"
                   aria-label="Pilih Anggota"
-                  class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-10 text-sm sm:text-base font-medium text-slate-800 shadow-xs focus:border-emerald-600 focus:outline-none focus:ring-3 focus:ring-emerald-500/15 transition cursor-pointer"
+                  class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-10 text-sm sm:text-base font-medium text-slate-800 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-[3px] focus:ring-emerald-500/15 transition cursor-pointer"
                 >
                   <option value="" selected disabled>-- Pilih Anggota --</option>
                   <option value="Nana">Nana</option>
@@ -202,13 +202,13 @@
             <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 class="text-sm font-semibold text-slate-800">Rekapitulasi Capaian Kinerja</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Lihat ringkasan kinerja serta riwayat izin/sakit berdasarkan rentang tanggal.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Lihat ringkasan kinerja serta riwayat izin/sakit berdasarkan minggu kerja.</p>
               </div>
               <button
                 type="button"
                 id="btn-rekap-kinerja"
                 onclick="openRekapView()"
-                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xs hover:bg-slate-800 active:scale-[0.99] transition cursor-pointer"
+                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 active:scale-[0.99] transition cursor-pointer"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -227,7 +227,7 @@
                 type="button"
                 id="btn-ket-izin-sakit"
                 onclick="openIzinModal()"
-                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white shadow-xs hover:bg-amber-700 active:scale-[0.99] transition cursor-pointer"
+                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 active:scale-[0.99] transition cursor-pointer"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -245,7 +245,7 @@
     ==================================================================== -->
     <section id="view-input" class="hidden animate-fade-in">
       <!-- Banner Petugas Terkunci & Tombol Kembali -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0" id="locked-avatar">
             N
@@ -274,7 +274,7 @@
       </div>
 
       <!-- Card Pemilihan Tanggal Kinerja Berbentuk Kalender -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 mb-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <label for="input-tanggal-kinerja" class="block text-sm font-bold text-slate-800">
@@ -286,7 +286,7 @@
           <!-- Tombol Pemilihan Tanggal Berbentuk Kalender (Kompatibel PC & Mobile) -->
           <div class="group relative inline-flex items-center">
             <div
-              class="inline-flex items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50/70 group-hover:bg-emerald-100/80 px-4 py-2.5 text-sm font-semibold text-emerald-900 shadow-xs transition pointer-events-none"
+              class="inline-flex items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50/70 group-hover:bg-emerald-100/80 px-4 py-2.5 text-sm font-semibold text-emerald-900 shadow-sm transition pointer-events-none"
             >
               <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -369,20 +369,20 @@
     </section>
 
     <!-- ===================================================================
-         HALAMAN REKAP KINERJA (RENTANG WAKTU TERTENTU)
+         HALAMAN REKAP KINERJA (MINGGUAN SENIN–JUMAT, WFH & WFO TERPISAH)
     ==================================================================== -->
     <section id="view-rekap" class="hidden animate-fade-in">
       <!-- Header Rekap -->
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Capaian Kinerja</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan izin/sakit dengan pemisahan status WFH (Senin & Jumat) serta WFO (Selasa–Kamis).</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan izin/sakit dengan pemisahan status WFH (Senin &amp; Jumat) serta WFO (Selasa–Kamis).</p>
         </div>
         <div class="flex items-center gap-2">
           <button
             type="button"
             onclick="kembaliKeHalamanPertama()"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 shadow-xs transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 shadow-sm transition cursor-pointer"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -399,7 +399,7 @@
       <div id="rekap-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
 
       <!-- Daftar Rincian Aktivitas Per Minggu (Senin–Jumat) Terpisah: WFH (Kiri) & WFO (Kanan) -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <!-- Header & Pill Ringkasan Mingguan -->
         <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
           <div>
@@ -409,7 +409,7 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="rekap-wfh-summary-pill" class="text-[11px] font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">WFH: 0</span>
             <span id="rekap-wfo-summary-pill" class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">WFO: 0</span>
-            <span id="rekap-holiday-summary-pill" class="hidden text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full"></span>
+            <span id="rekap-holiday-summary-pill" class="hidden text-[11px] font-semibold text-rose-900 bg-rose-100/80 border border-rose-300 px-2.5 py-0.5 rounded-full"></span>
             <span id="rekap-izin-summary-pill" class="hidden text-[11px] font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full"></span>
             <span id="rekap-sakit-summary-pill" class="hidden text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full"></span>
             <span id="rekap-total-rows" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Data</span>
@@ -419,7 +419,7 @@
         <!-- Toolbar Navigasi Minggu (Senin sampai Jumat) -->
         <div class="px-4 sm:px-5 py-2.5 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
           <!-- Segmented Navigator Minggu -->
-          <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white shadow-xs overflow-hidden">
+          <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white shadow-sm overflow-hidden">
             <button
               type="button"
               onclick="shiftRekapWeek(-1)"
@@ -455,7 +455,7 @@
           <!-- Pemilih Minggu Berbentuk Kalender Kompak & Tombol Sinkron Hari Libur -->
           <div class="flex flex-wrap items-center gap-2">
             <div class="group relative inline-flex items-center">
-              <div class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white group-hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition pointer-events-none">
+              <div class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white group-hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm transition pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
@@ -479,8 +479,8 @@
               type="button"
               id="btn-sync-holidays"
               onclick="syncHolidaysManual()"
-              title="Sinkronkan Libur Nasional & Cuti Bersama dari Google Calendar"
-              class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-100 px-2.5 py-1.5 text-xs font-semibold text-rose-800 shadow-xs transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              title="Sinkronkan Libur Nasional & Cuti Bersama"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-100 px-2.5 py-1.5 text-xs font-semibold text-rose-800 shadow-sm transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <svg id="icon-sync-holidays" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -512,7 +512,7 @@
         <!-- Kontainer 2 Kolom Terpisah: WFH (Kiri) dan WFO (Kanan) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 p-3.5 sm:p-4 bg-slate-100/70">
           <!-- Panel Kiri: Kinerja WFH (Senin & Jumat) -->
-          <div class="bg-white rounded-2xl border border-blue-200/90 border-t-4 border-t-blue-500 shadow-xs overflow-hidden flex flex-col">
+          <div class="bg-white rounded-2xl border border-blue-200/90 border-t-4 border-t-blue-500 shadow-sm overflow-hidden flex flex-col">
             <div class="px-3.5 py-2.5 bg-blue-50/75 border-b border-blue-200/80 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
@@ -532,11 +532,11 @@
             <!-- Feed Kompak Dikelompokkan per Hari (WFH) -->
             <div id="rekap-wfh-body" class="flex-1 divide-y divide-slate-100"></div>
             <!-- Footer Ringkasan Output Kompak (Tanpa Total Durasi) -->
-            <div id="rekap-wfh-foot" class="bg-blue-50/55 border-t border-blue-200/80 px-3.5 py-2.5"></div>
+            <div id="rekap-wfh-foot" class="hidden bg-blue-50/55 border-t border-blue-200/80 px-3.5 py-2.5"></div>
           </div>
 
           <!-- Panel Kanan: Kinerja WFO (Selasa – Kamis) -->
-          <div class="bg-white rounded-2xl border border-emerald-200/90 border-t-4 border-t-emerald-500 shadow-xs overflow-hidden flex flex-col">
+          <div class="bg-white rounded-2xl border border-emerald-200/90 border-t-4 border-t-emerald-500 shadow-sm overflow-hidden flex flex-col">
             <div class="px-3.5 py-2.5 bg-emerald-50/75 border-b border-emerald-200/80 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
@@ -556,7 +556,7 @@
             <!-- Feed Kompak Dikelompokkan per Hari (WFO) -->
             <div id="rekap-wfo-body" class="flex-1 divide-y divide-slate-100"></div>
             <!-- Footer Ringkasan Output Kompak (Tanpa Total Durasi) -->
-            <div id="rekap-wfo-foot" class="bg-emerald-50/55 border-t border-emerald-200/80 px-3.5 py-2.5"></div>
+            <div id="rekap-wfo-foot" class="hidden bg-emerald-50/55 border-t border-emerald-200/80 px-3.5 py-2.5"></div>
           </div>
         </div>
       </div>
@@ -701,7 +701,7 @@
           type="button"
           id="btn-save-izin"
           onclick="simpanKetIzinSakit()"
-          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-xs transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -725,7 +725,7 @@
   >
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-modal-in">
       <div class="p-6 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-xs">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-sm">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
@@ -788,7 +788,6 @@
      * State Aplikasi
      */
     let lockedPegawai = '';
-    let kegiatanCounter = 0;
     let allRecords = [];
     let allIzinRecords = [];
     let allHolidays = [];
@@ -803,6 +802,7 @@
     let rekapSelectedDayFilter = '';
     let rekapJenisFilter = 'ALL';
     let rekapPegawaiFilter = 'ALL';
+
     /**
      * Memvalidasi apakah string merupakan URL Web App Google Apps Script (/exec) yang sah
      */
@@ -829,7 +829,6 @@
         return discoveredWebAppUrl.trim().split('?')[0];
       }
 
-      // Cek parameter URL (?url=...) atau hash (#url=...) jika dibagikan dengan tautan terpadu
       try {
         const searchParams = new URLSearchParams(window.location.search);
         const paramUrl = searchParams.get('url') || '';
@@ -997,7 +996,7 @@
 
     /**
      * Menghasilkan daftar seluruh tanggal (format YYYY-MM-DD) secara inklusif
-     * di antara tanggal mulai dan tanggal selesai menggunakan UTC agar bebas bias zona waktu.
+     * menggunakan UTC agar bebas bias zona waktu.
      */
     function expandDateRange(startIso, endIso) {
       if (!startIso || !/^\d{4}-\d{2}-\d{2}$/.test(startIso)) {
@@ -1030,7 +1029,6 @@
 
     /**
      * Mengembalikan indeks hari UTC (0 = Minggu, 1 = Senin, ..., 6 = Sabtu)
-     * agar penentuan WFH/WFO bebas dari bias zona waktu perangkat.
      */
     function getDayOfWeekUTC(isoDateStr) {
       if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return -1;
@@ -1042,7 +1040,7 @@
      * Menentukan status kerja berdasarkan hari:
      * - Senin & Jumat => WFH
      * - Selasa s/d Kamis => WFO
-     * - Sabtu & Minggu => '' (bukan hari kerja Senin–Jumat)
+     * - Sabtu & Minggu => ''
      */
     function getWorkStatusFromDate(isoDateStr) {
       const day = getDayOfWeekUTC(isoDateStr);
@@ -1059,7 +1057,7 @@
 
     function formatTanggalRingkas(isoDateStr) {
       if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return isoDateStr || '-';
-      const [y, m, d] = isoDateStr.split('-').map(Number);
+      const [, m, d] = isoDateStr.split('-').map(Number);
       const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       return `${d} ${months[m - 1]}`;
     }
@@ -1140,7 +1138,7 @@
       if (typeof val === 'number') {
         return Number.isFinite(val) ? val : 0;
       }
-      if (!val) return 0;
+      if (val === null || val === undefined || val === '') return 0;
       const cleaned = String(val).replace(',', '.').replace(/[^0-9.-]/g, '');
       const parsed = parseFloat(cleaned);
       return Number.isFinite(parsed) ? parsed : 0;
@@ -1152,7 +1150,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str === null || str === undefined ? '' : str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -1224,7 +1222,7 @@
 
     /**
      * ====================================================================
-     * HELPER & CACHE HARI LIBUR NASIONAL / CUTI BERSAMA (GOOGLE CALENDAR)
+     * HELPER & CACHE HARI LIBUR NASIONAL / CUTI BERSAMA (SKB 3 MENTERI / ICS)
      * ====================================================================
      */
     function rebuildHolidayMap(records) {
@@ -1236,7 +1234,7 @@
             tanggal: item.tanggal,
             nama: String(item.nama).trim(),
             kategori: String(item.kategori || 'Libur Nasional').trim(),
-            sumber: String(item.sumber || 'Google Calendar').trim(),
+            sumber: String(item.sumber || 'SKB 3 Menteri').trim(),
           };
         }
       });
@@ -1368,7 +1366,7 @@
         <div>
           <p class="font-bold">${escapeHtml(holiday.kategori)}: ${escapeHtml(holiday.nama)}</p>
           <p class="text-xs mt-0.5 ${token.bannerSub}">
-            Tanggal ini ditandai sebagai hari libur berdasarkan sinkronisasi Google Calendar. Anda tetap dapat mencatat kinerja apabila terdapat piket atau lembur.
+            Tanggal ini ditandai sebagai hari libur (${escapeHtml(holiday.sumber || 'SKB 3 Menteri')}). Anda tetap dapat mencatat kinerja apabila terdapat piket atau lembur.
           </p>
         </div>
       `;
@@ -1385,14 +1383,14 @@
       label.textContent = isSyncingHolidays ? 'Menyinkron...' : 'Sinkron Libur';
 
       if (holidayMeta && holidayMeta.lastSynced) {
-        btn.title = `Sinkronisasi Google Calendar terakhir: ${formatWaktuInput(holidayMeta.lastSynced)} (${allHolidays.length} tanggal libur tersimpan). Klik untuk memperbarui.`;
+        btn.title = `Sinkronisasi hari libur terakhir: ${formatWaktuInput(holidayMeta.lastSynced)} (${allHolidays.length} tanggal libur tersimpan). Klik untuk memperbarui.`;
       } else {
-        btn.title = 'Sinkronkan Libur Nasional & Cuti Bersama dari Google Calendar';
+        btn.title = 'Sinkronkan Libur Nasional & Cuti Bersama';
       }
     }
 
     /**
-     * Memicu sinkronisasi ulang Libur Nasional & Cuti Bersama dari Google Calendar secara manual
+     * Memicu sinkronisasi ulang Libur Nasional & Cuti Bersama secara manual
      */
     async function syncHolidaysManual() {
       if (isSyncingHolidays) return;
@@ -1421,6 +1419,7 @@
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({ action: 'sync_holidays' }),
             });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             result = await res.json();
           } catch (fetchErr) {
             result = await sendJsonpRequest(`${activeUrl}?action=sync_holidays`, 20000);
@@ -1433,7 +1432,7 @@
             renderRekapData();
           }
           showToast(
-            `Berhasil membaca ${fallbackHolidays.length} tanggal libur dari tab HariLibur. Buka lewat Web App untuk menyinkronkan ulang Google Calendar.`,
+            `Berhasil membaca ${fallbackHolidays.length} tanggal libur dari tab HariLibur. Buka lewat Web App untuk menyinkronkan ulang.`,
             'info'
           );
           return;
@@ -1449,19 +1448,22 @@
         }
 
         if (result && result.status === 'success') {
+          const totalCount = result.count || allHolidays.length;
           showToast(
-            `Sinkronisasi Google Calendar berhasil (${result.count || allHolidays.length} tanggal libur/cuti bersama).`,
+            result.note
+              ? `Data hari libur SKB 3 Menteri aktif (${totalCount} tanggal).`
+              : `Sinkronisasi hari libur berhasil (${totalCount} tanggal libur/cuti bersama).`,
             'success'
           );
         } else {
           showToast(
-            (result && result.message) || 'Sinkronisasi Google Calendar belum berhasil.',
+            (result && result.message) || 'Sinkronisasi hari libur belum berhasil.',
             'warning'
           );
         }
       } catch (err) {
         showToast(
-          'Gagal menyinkronkan Google Calendar (' + (err.message || 'Cek otorisasi Web App') + ').',
+          'Gagal menyinkronkan hari libur (' + ((err && err.message) || 'Cek koneksi Web App') + ').',
           'error'
         );
       } finally {
@@ -1537,7 +1539,10 @@
       const modal = document.getElementById('modal-izin-sakit');
       if (modal) {
         modal.classList.add('hidden');
-        document.body.classList.remove('overflow-hidden');
+        const suksesModal = document.getElementById('modal-sukses-simpan');
+        if (!suksesModal || suksesModal.classList.contains('hidden')) {
+          document.body.classList.remove('overflow-hidden');
+        }
       }
     }
 
@@ -1629,7 +1634,6 @@
       const endInput = document.getElementById('izin-end-date');
       if (!startInput || !endInput) return;
 
-      // Jika tanggal mulai diubah melampaui tanggal selesai, otomatis sesuaikan tanggal selesai
       if (source === 'start' && startInput.value && (!endInput.value || endInput.value < startInput.value)) {
         endInput.value = startInput.value;
       }
@@ -1721,7 +1725,6 @@
       if (textSave) textSave.textContent = 'Menyimpan...';
       setSyncBadgeState('syncing', 'Menyimpan ke Sheets...');
 
-      // Pastikan endpoint Web App sudah terdeteksi sebelum menyimpan
       if (getConnectionMode() === 'unlinked') {
         await discoverWebAppUrlFromSheet();
       }
@@ -1750,7 +1753,6 @@
           renderRekapData();
         }
       } catch (err) {
-        // Simpan sementara ke antrean lokal agar otomatis terkirim saat koneksi pulih
         allIzinRecords = [...allIzinRecords, newRecord];
         saveLocalIzinRecords(allIzinRecords);
 
@@ -1762,7 +1764,7 @@
         isSavingIzinInProgress = false;
         closeIzinModal();
         showToast(
-          'Gagal terhubung langsung ke Spreadsheet (' + (err.message || 'Cek Web App') + '). Data izin masuk antrean sinkronisasi.',
+          'Gagal terhubung langsung ke Spreadsheet (' + ((err && err.message) || 'Cek Web App') + '). Data izin masuk antrean sinkronisasi.',
           'error'
         );
 
@@ -1808,7 +1810,6 @@
       switchView('view-input');
       loadFormForSelectedDate();
 
-      // Sinkronkan data terbaru dari Spreadsheet agar catatan hari ini langsung termuat untuk diedit
       await syncFromDatabase(false, false);
       if (lockedPegawai === chosen && !document.getElementById('view-input').classList.contains('hidden')) {
         loadFormForSelectedDate();
@@ -1864,28 +1865,20 @@
 
     /**
      * Membuat Elemen Satu Baris/Kartu Kegiatan pada Halaman Kedua
-     * Ketentuan:
-     * - Posisi field Jenis ditempatkan pertama sebelum Kegiatan dan Durasi (jam)
-     * - Jika Jenis = Verifikasi / Arsip Kacau / Jelita / Bulk, field Kegiatan dihapus/disembunyikan
-     * - Jika Jenis = Verifikasi, judul field tambahan adalah "Usulan"
-     * - Jika Jenis = Bulk, judul field tambahan adalah "Jumlah Dokumen"
-     * - Jika Jenis = Arsip Kacau / Jelita, judul field tambahan adalah "NIP"
-     * - Field NIP / Usulan / Jumlah Dokumen dapat diisi bebas tanpa aturan validasi apa pun
      */
     function createKegiatanCardElement(data = {}, options = {}) {
       const { readOnly = false } = options;
-      kegiatanCounter += 1;
 
       const jenis = data.jenis || 'Biasa';
       const isNonBiasa = JENIS_NON_BIASA.includes(jenis);
       const extraMeta = getExtraFieldMeta(jenis);
       const kegiatanVal = data.kegiatan && data.kegiatan !== '-' ? data.kegiatan : '';
-      const nipVal = data.nip && data.nip !== '-' ? data.nip : '';
+      const nipVal = data.nip !== undefined && data.nip !== null && data.nip !== '-' ? data.nip : '';
       const durasiVal = data.durasi !== undefined && data.durasi !== null && data.durasi !== '' ? data.durasi : '';
 
       const wrapper = document.createElement('div');
       wrapper.className = `kegiatan-item rounded-2xl border ${
-        readOnly ? 'border-slate-200 bg-slate-50/90 opacity-85' : 'border-slate-200 bg-white shadow-xs'
+        readOnly ? 'border-slate-200 bg-slate-50/90 opacity-85' : 'border-slate-200 bg-white shadow-sm'
       } p-5 transition animate-fade-in`;
       wrapper.dataset.recordId = data.id || generateRecordId();
       wrapper.dataset.createdAt = data.createdAt || new Date().toISOString();
@@ -1921,7 +1914,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-          <!-- Field 1: Jenis (Ditukar posisinya menjadi sebelum Kegiatan) -->
+          <!-- Field 1: Jenis -->
           <div class="md:col-span-4">
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis</label>
             <select
@@ -2009,12 +2002,8 @@
         const extraMeta = getExtraFieldMeta(jenis);
         if (kegiatanGroup) kegiatanGroup.classList.add('hidden');
         if (nipGroup) nipGroup.classList.remove('hidden');
-        if (nipLabel) {
-          nipLabel.textContent = extraMeta.label;
-        }
-        if (nipInput) {
-          nipInput.placeholder = extraMeta.placeholder;
-        }
+        if (nipLabel) nipLabel.textContent = extraMeta.label;
+        if (nipInput) nipInput.placeholder = extraMeta.placeholder;
       } else {
         if (kegiatanGroup) kegiatanGroup.classList.remove('hidden');
         if (nipGroup) nipGroup.classList.add('hidden');
@@ -2067,9 +2056,7 @@
     }
 
     /**
-     * Memuat Form Berdasarkan Tanggal yang Dipilih:
-     * - Jika hari yang sama (today): muat seluruh kegiatan hari ini agar dapat diubah/dihapus/ditambah
-     * - Jika tanggal lain: tampilkan catatan lama sebagai read-only & sediakan form kosong baru
+     * Memuat Form Berdasarkan Tanggal yang Dipilih
      */
     function loadFormForSelectedDate() {
       const listEl = document.getElementById('kegiatan-list');
@@ -2220,7 +2207,10 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload),
           })
-            .then((response) => response.json())
+            .then((response) => {
+              if (!response.ok) throw new Error('HTTP ' + response.status);
+              return response.json();
+            })
             .then((res) => {
               if (res && res.status === 'success') {
                 resolve(res);
@@ -2229,7 +2219,6 @@
               }
             })
             .catch(() => {
-              // Fallback otomatis via JSONP GET jika origin lokal atau browser seluler memblokir redirect POST
               const encodedPayload = encodeURIComponent(JSON.stringify(payload));
               const fallbackAction = payload && payload.action === 'save_izin' ? 'write_izin' : 'write';
               const fallbackUrl = `${activeUrl}?action=${fallbackAction}&data=${encodedPayload}`;
@@ -2283,7 +2272,7 @@
         return;
       }
 
-      const selectedDate = document.getElementById('input-tanggal-kinerja').value || getTodayISO();
+      const selectedDate = document.getElementById('input-tanggal-kinerja')?.value || getTodayISO();
       const today = getTodayISO();
       const isSameDay = selectedDate === today;
       const items = document.querySelectorAll('#kegiatan-list .kegiatan-item[data-read-only="false"]');
@@ -2295,7 +2284,7 @@
         const rowNumber = i + 1;
         const recordId = item.dataset.recordId || generateRecordId();
         const createdAt = item.dataset.createdAt || new Date().toISOString();
-        const jenis = item.querySelector('.field-jenis').value || 'Biasa';
+        const jenis = item.querySelector('.field-jenis')?.value || 'Biasa';
         const isNonBiasa = JENIS_NON_BIASA.includes(jenis);
 
         const kegiatanRaw = (item.querySelector('.field-kegiatan')?.value || '').trim();
@@ -2325,7 +2314,7 @@
           pegawai: lockedPegawai,
           kegiatan: isNonBiasa ? '-' : kegiatanRaw,
           jenis: jenis,
-          nip: isNonBiasa ? (nipRaw || '-') : '-',
+          nip: isNonBiasa ? (nipRaw !== '' ? nipRaw : '-') : '-',
           durasi: durasiNum,
         });
       }
@@ -2346,7 +2335,6 @@
       if (textSimpan) textSimpan.textContent = 'Menyimpan...';
       setSyncBadgeState('syncing', 'Menyimpan ke Sheets...');
 
-      // Pastikan endpoint Web App sudah terdeteksi sebelum menyimpan
       if (getConnectionMode() === 'unlinked') {
         await discoverWebAppUrlFromSheet();
       }
@@ -2388,7 +2376,6 @@
         }
         openSuksesSimpanModal(savedPegawai, selectedDate, savedCount, isSameDay);
       } catch (err) {
-        // Simpan sementara ke antrean lokal agar otomatis terkirim saat koneksi pulih
         if (isSameDay) {
           allRecords = allRecords.filter(
             (r) => !(r.pegawai === lockedPegawai && r.tanggal === today)
@@ -2403,7 +2390,7 @@
 
         setSyncBadgeState('default', 'Menunggu Koneksi Sheets');
         showToast(
-          'Gagal terhubung langsung ke Spreadsheet (' + (err.message || 'Cek Web App') + '). Data masuk antrean sinkronisasi.',
+          'Gagal terhubung langsung ke Spreadsheet (' + ((err && err.message) || 'Cek Web App') + '). Data masuk antrean sinkronisasi.',
           'error'
         );
         loadFormForSelectedDate();
@@ -2526,7 +2513,7 @@
             pegawai: getVal(3),
             kegiatan: getVal(4) || '-',
             jenis: getVal(5) || 'Biasa',
-            nip: getVal(6) || '-',
+            nip: getVal(6) !== '' ? getVal(6) : '-',
             durasi: parseNumericValue(c[7] ? c[7].v : 0),
           };
         })
@@ -2541,7 +2528,6 @@
       const cols = (parsed && parsed.table && parsed.table.cols) || [];
       const rows = (parsed && parsed.table && parsed.table.rows) || [];
 
-      // Hindari salah baca apabila tab IzinSakit belum dibuat dan gviz mengembalikan tab Kinerja
       if (cols.length >= 4 && cols[3] && cols[3].label && cols[3].label !== 'Keterangan') {
         return [];
       }
@@ -2577,7 +2563,6 @@
       const cols = (parsed && parsed.table && parsed.table.cols) || [];
       const rows = (parsed && parsed.table && parsed.table.rows) || [];
 
-      // Hindari salah baca apabila tab HariLibur belum dibuat dan gviz mengembalikan tab Kinerja
       if (cols.length >= 3 && cols[2] && cols[2].label && cols[2].label !== 'Kategori') {
         return [];
       }
@@ -2590,7 +2575,7 @@
             tanggal: normalizeGvizDate(c[0]),
             nama: getVal(1),
             kategori: getVal(2) || 'Libur Nasional',
-            sumber: getVal(3) || 'Google Calendar',
+            sumber: getVal(3) || 'SKB 3 Menteri',
           };
         })
         .filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.tanggal) && item.nama);
@@ -2613,7 +2598,7 @@
     }
 
     /**
-     * Sinkronisasi Otomatis Kinerja & Ket. Izin/Sakit dari Database Google Spreadsheet
+     * Sinkronisasi Otomatis Kinerja, Izin/Sakit & Hari Libur dari Google Spreadsheet
      */
     async function syncFromDatabase(showFeedback = false, shouldRenderRekap = false) {
       if (isSyncingInProgress) return;
@@ -2655,6 +2640,7 @@
           const activeUrl = getActiveWebAppUrl();
           try {
             const res = await fetch(`${activeUrl}?action=read`, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             const json = await res.json();
             if (json && json.status === 'success') {
               if (Array.isArray(json.data)) remoteRecords = json.data;
@@ -2672,7 +2658,6 @@
             }
           }
         } else {
-          // Coba baca dari sheet publik jika tersedia
           remoteRecords = await fetchFromPublicSheetFallback();
           try {
             remoteIzinRecords = await fetchIzinFromPublicSheetFallback();
@@ -2762,53 +2747,8 @@
     }
 
     /**
-     * Memfilter Data Kinerja Berdasarkan Nama Pegawai (Seluruh Data Tercatat)
-     */
-    function getFilteredRekapRecords() {
-      const pegawaiFilter = rekapPegawaiFilter || 'ALL';
-
-      return allRecords
-        .filter((rec) => {
-          if (pegawaiFilter !== 'ALL' && rec.pegawai !== pegawaiFilter) {
-            return false;
-          }
-          return true;
-        })
-        .sort((a, b) => {
-          if (a.tanggal !== b.tanggal) {
-            return b.tanggal.localeCompare(a.tanggal);
-          }
-          return (b.createdAt || '').localeCompare(a.createdAt || '');
-        });
-    }
-
-    /**
-     * Memfilter Data Ket. Izin / Sakit Berdasarkan Nama Pegawai (Seluruh Data Tercatat)
-     */
-    function getFilteredIzinRecords() {
-      const pegawaiFilter = rekapPegawaiFilter || 'ALL';
-
-      return allIzinRecords
-        .filter((rec) => {
-          if (pegawaiFilter !== 'ALL' && rec.pegawai !== pegawaiFilter) {
-            return false;
-          }
-          const recStart = rec.tanggalMulai || '';
-          if (!recStart) return false;
-          return true;
-        })
-        .sort((a, b) => {
-          if (a.tanggalMulai !== b.tanggalMulai) {
-            return (b.tanggalMulai || '').localeCompare(a.tanggalMulai || '');
-          }
-          return (b.createdAt || '').localeCompare(a.createdAt || '');
-        });
-    }
-
-    /**
      * Menggabungkan Data Kinerja dan Catatan Izin / Sakit yang Telah Difilter
      * ke dalam Satu Daftar Terpadu Berurutan (Tanggal Terbaru di Atas).
-     * Catatan Izin/Sakit berdurasi > 1 hari diuraikan menjadi satu baris per tanggal.
      */
     function getCombinedRekapRows(filteredKinerja, filteredIzin, rangeStartOverride = null, rangeEndOverride = null) {
       const startDate = rangeStartOverride || '';
@@ -2832,7 +2772,6 @@
         const totalHariRentang = datesToRender.length || 1;
 
         datesToRender.forEach((tgl, dayIdx) => {
-          // Hanya tampilkan tanggal yang berada dalam rentang aktif
           if (startDate && tgl < startDate) return;
           if (endDate && tgl > endDate) return;
 
@@ -2907,7 +2846,7 @@
     }
 
     /**
-     * Format rentang tanggal ringkas untuk tampilan kompak (contoh: 14–18 Des 2026 atau 15–17 Des)
+     * Format rentang tanggal ringkas untuk tampilan kompak
      */
     function formatRentangKompak(startIso, endIso, includeYear = false) {
       if (!startIso && !endIso) return '-';
@@ -2937,7 +2876,7 @@
     }
 
     /**
-     * Token warna konsisten per pegawai agar mudah dipindai secara visual
+     * Token warna konsisten per pegawai
      */
     function getPegawaiStyle(nama) {
       const styles = {
@@ -3179,7 +3118,7 @@
             : baseDayRows.filter((e) => e.rowType === 'kinerja' && e.data.jenis === opt.key).length;
         const isActive = rekapJenisFilter === opt.key;
         const cls = isActive
-          ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
         const countCls = isActive ? 'text-white/90' : 'text-slate-400';
 
@@ -3204,8 +3143,6 @@
 
     /**
      * Merender satu panel status kerja (WFH di kiri atau WFO di kanan)
-     * dalam format daftar kartu kompak yang dikelompokkan per hari dan per petugas
-     * (nama petugas hanya tampil satu kali pada setiap tanggal).
      */
     function renderWorkStatusPanel(allStatusRows, dayIsoList, status, bodyId, footId, countBadgeId) {
       const bodyEl = document.getElementById(bodyId);
@@ -3214,7 +3151,6 @@
       const isWfh = status === 'WFH';
       const todayIso = getTodayISO();
 
-      // Terapkan filter hari (jika dipilih dari strip 5 hari) dan filter jenis
       const dayFilteredRows = rekapSelectedDayFilter
         ? allStatusRows.filter((entry) => entry.effectiveDate === rekapSelectedDayFilter)
         : allStatusRows;
@@ -3226,7 +3162,6 @@
 
       if (!bodyEl || !footEl) return;
 
-      // Jika user sedang fokus ke hari yang bukan milik panel ini
       const hasSelectedDayInThisPanel = !rekapSelectedDayFilter || dayIsoList.includes(rekapSelectedDayFilter);
       if (!hasSelectedDayInThisPanel) {
         const selectedLabel = `${getNamaHariIndonesia(rekapSelectedDayFilter)}, ${formatTanggalRingkas(rekapSelectedDayFilter)}`;
@@ -3240,6 +3175,7 @@
           </div>
         `;
         footEl.innerHTML = '';
+        footEl.classList.add('hidden');
         return;
       }
 
@@ -3253,6 +3189,7 @@
           </div>
         `;
         footEl.innerHTML = '';
+        footEl.classList.add('hidden');
         return;
       }
 
@@ -3343,7 +3280,6 @@
               </div>`
             : `<span class="text-[10px] text-slate-400 font-medium">Kosong</span>`;
 
-          // Kelompokkan baris per petugas agar nama petugas hanya tampil satu kali per tanggal
           const pegawaiGroups = [];
           const pegawaiMap = new Map();
           dayRows.forEach((entry) => {
@@ -3475,7 +3411,6 @@
 
       bodyEl.innerHTML = daySectionsHtml;
 
-      // Footer ringkasan output kompak (tanpa Total Durasi)
       const footSections = [];
       if (kinerjaCount > 0) {
         footSections.push(`
@@ -3511,10 +3446,11 @@
       }
 
       footEl.innerHTML = footSections.join('');
+      footEl.classList.toggle('hidden', footSections.length === 0);
     }
 
     /**
-     * Merender Ringkasan Rentang Waktu serta Daftar Rincian Aktivitas Per Minggu (Senin–Jumat)
+     * Merender Ringkasan Minggu Kerja serta Daftar Rincian Aktivitas (Senin–Jumat)
      * yang terpisah antara WFH (kiri) dan WFO (kanan).
      */
     function renderRekapData() {
@@ -3522,8 +3458,6 @@
       const currentMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
       const activePegawai = rekapPegawaiFilter || 'ALL';
 
-      // Ambil data yang sama persis dengan yang ditampilkan pada Daftar Rincian Aktivitas
-      // (Minggu kerja Senin–Jumat, filter pegawai, filter hari terpilih, serta filter jenis)
       const allWeekRows = [...weekBundle.wfhRows, ...weekBundle.wfoRows];
       const dayFilteredWfhRows = rekapSelectedDayFilter
         ? weekBundle.wfhRows.filter((entry) => entry.effectiveDate === rekapSelectedDayFilter)
@@ -3564,31 +3498,30 @@
         ? `${getNamaHariIndonesia(rekapSelectedDayFilter)}, ${formatTanggalRingkas(rekapSelectedDayFilter)}`
         : `Minggu ${formatRentangKompak(weekBundle.monday, weekBundle.friday)}`;
 
-      // Kartu Ringkasan Total Akumulasi Sesuai Daftar Rincian Aktivitas (tanpa Total Durasi)
       const overallContainer = document.getElementById('rekap-overall-accumulation');
       if (overallContainer) {
         overallContainer.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
             <p class="text-xs font-medium text-slate-500">Total Kegiatan</p>
             <p class="text-2xl font-bold text-slate-900 mt-1">${formatAngka(totalKegiatan)}</p>
             <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(activeScopeLabel)}</p>
           </div>
-          <div class="bg-white rounded-2xl border border-indigo-200/80 p-4 shadow-xs">
+          <div class="bg-white rounded-2xl border border-indigo-200/80 p-4 shadow-sm">
             <p class="text-xs font-medium text-indigo-600">Total Akumulasi Usulan</p>
             <p class="text-2xl font-bold text-indigo-950 mt-1">${formatAngka(totalUsulan)}</p>
             <p class="text-[11px] text-indigo-500 mt-1">Jenis: Verifikasi</p>
           </div>
-          <div class="bg-white rounded-2xl border border-amber-200/80 p-4 shadow-xs">
+          <div class="bg-white rounded-2xl border border-amber-200/80 p-4 shadow-sm">
             <p class="text-xs font-medium text-amber-700">Total Akumulasi NIP</p>
             <p class="text-2xl font-bold text-amber-950 mt-1">${formatAngka(totalNipArsipKacau)}</p>
             <p class="text-[11px] text-amber-600 mt-1">Jenis: Arsip Kacau</p>
           </div>
-          <div class="bg-white rounded-2xl border border-emerald-200/80 p-4 shadow-xs">
+          <div class="bg-white rounded-2xl border border-emerald-200/80 p-4 shadow-sm">
             <p class="text-xs font-medium text-emerald-700">Total Akumulasi NIP</p>
             <p class="text-2xl font-bold text-emerald-950 mt-1">${formatAngka(totalNipJelita)}</p>
             <p class="text-[11px] text-emerald-600 mt-1">Jenis: Jelita</p>
           </div>
-          <div class="bg-white rounded-2xl border border-sky-200/80 p-4 shadow-xs">
+          <div class="bg-white rounded-2xl border border-sky-200/80 p-4 shadow-sm">
             <p class="text-xs font-medium text-sky-700">Total Akumulasi Dokumen</p>
             <p class="text-2xl font-bold text-sky-950 mt-1">${formatAngka(totalDokumenBulk)}</p>
             <p class="text-[11px] text-sky-600 mt-1">Jenis: Bulk</p>
@@ -3596,7 +3529,6 @@
         `;
       }
 
-      // Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) sesuai data Daftar Rincian Aktivitas
       const summaryCardsEl = document.getElementById('rekap-summary-cards');
       if (summaryCardsEl) {
         summaryCardsEl.innerHTML = DAFTAR_PEGAWAI.map((nama) => {
@@ -3647,7 +3579,7 @@
           const sakitCount = sakitIds.size;
 
           return `
-            <div class="bg-white rounded-2xl border ${cardStateClass} p-5 shadow-xs transition">
+            <div class="bg-white rounded-2xl border ${cardStateClass} p-5 shadow-sm transition">
               <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm shrink-0">
@@ -3696,7 +3628,6 @@
         }).join('');
       }
 
-      // Perbarui label & tombol navigasi minggu Senin–Jumat
       const weekLabelEl = document.getElementById('rekap-week-label');
       const weekPickerEl = document.getElementById('rekap-week-picker');
       const btnCurrentWeek = document.getElementById('rekap-btn-current-week');
@@ -3727,7 +3658,6 @@
         resetFilterBtn.classList.toggle('hidden', !hasActiveFilter);
       }
 
-      // Hitung pill ringkasan sesuai data aktif yang tampil pada Daftar Rincian Aktivitas
       let weekIzinDays = 0;
       let weekSakitDays = 0;
       visibleIzinEntries.forEach((entry) => {
@@ -3781,7 +3711,6 @@
         totalRowsBadge.textContent = `${visibleActivityRows.length} Data`;
       }
 
-      // Render strip 5 hari, bar filter cepat, serta panel WFH (kiri) dan WFO (kanan)
       renderWeeklyDayStrip(weekBundle);
       renderActivityQuickFilters(allWeekRows);
       renderWorkStatusPanel(
@@ -3813,7 +3742,6 @@
       updateHolidaySyncButtonState();
       syncFromDatabase(false, false);
 
-      // Tutup popup modal dengan tombol Escape
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           const suksesModal = document.getElementById('modal-sukses-simpan');
@@ -3828,14 +3756,13 @@
         }
       });
 
-      // Auto-sync berkala setiap 10 detik di latar belakang agar perubahan antar perangkat cepat tampil
+      // Auto-sync berkala setiap 10 detik di latar belakang
       setInterval(() => {
         if (!isSavingInProgress && !isSavingIzinInProgress) {
           syncFromDatabase(false, false);
         }
       }, 10000);
 
-      // Auto-sync saat tab browser kembali aktif, jendela mendapat fokus, atau koneksi internet pulih
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && !isSavingInProgress && !isSavingIzinInProgress) {
           syncFromDatabase(false, false);
