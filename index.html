@@ -133,7 +133,7 @@
   <main id="main-container" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
     <!-- ===================================================================
-         HALAMAN PERTAMA: PEMILIHAN PETUGAS, REKAP KINERJA & KET. IZIN/SAKIT
+         HALAMAN PERTAMA: PEMILIHAN PETUGAS, REKAP KINERJA & KET. IZIN/SAKIT/CUTI
     ==================================================================== -->
     <section id="view-home" class="animate-fade-in">
       <div class="max-w-xl mx-auto">
@@ -196,13 +196,13 @@
             </div>
           </div>
 
-          <!-- Aksi Rekap Kinerja & Ket. Izin/Sakit (Masih pada Halaman Utama) -->
+          <!-- Aksi Rekap Kinerja & Ket. Izin/Sakit/Cuti (Masih pada Halaman Utama) -->
           <div class="space-y-3">
             <!-- Tombol Rekap Kinerja -->
             <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 class="text-sm font-semibold text-slate-800">Rekapitulasi Capaian Kinerja</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Lihat ringkasan kinerja serta riwayat izin/sakit berdasarkan minggu kerja.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Lihat ringkasan kinerja serta riwayat izin/sakit/cuti berdasarkan minggu kerja.</p>
               </div>
               <button
                 type="button"
@@ -217,11 +217,11 @@
               </button>
             </div>
 
-            <!-- Tombol Ket. Izin/Sakit -->
+            <!-- Tombol Ket. Izin/Sakit/Cuti -->
             <div class="bg-amber-50/75 rounded-xl p-4 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 class="text-sm font-semibold text-amber-950">Keterangan Tidak Masuk Kerja</h3>
-                <p class="text-xs text-amber-800/80 mt-0.5">Catat keterangan Izin atau Sakit beserta rentang tanggal tidak masuk kerja.</p>
+                <p class="text-xs text-amber-800/80 mt-0.5">Catat keterangan Izin, Sakit, atau Cuti beserta rentang tanggal tidak masuk kerja.</p>
               </div>
               <button
                 type="button"
@@ -232,7 +232,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <span>Ket. Izin/Sakit</span>
+                <span>Ket. Izin/Sakit/Cuti</span>
               </button>
             </div>
           </div>
@@ -376,7 +376,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Capaian Kinerja</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan izin/sakit dengan pemisahan status WFH (Senin &amp; Jumat) serta WFO (Selasa–Kamis).</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan izin/sakit/cuti dengan pemisahan status WFH (Senin &amp; Jumat) serta WFO (Selasa–Kamis).</p>
         </div>
         <div class="flex items-center gap-2">
           <button
@@ -395,7 +395,7 @@
       <!-- Ringkasan Total Akumulasi Keseluruhan (Kegiatan, Usulan, NIP Arsip Kacau, NIP Jelita, Dokumen Bulk) -->
       <div id="rekap-overall-accumulation" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6"></div>
 
-      <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) + Ringkasan Izin/Sakit -->
+      <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) + Ringkasan Izin/Sakit/Cuti -->
       <div id="rekap-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
 
       <!-- Daftar Rincian Aktivitas Per Minggu (Senin–Jumat) Terpisah: WFH (Kiri) & WFO (Kanan) -->
@@ -412,6 +412,7 @@
             <span id="rekap-holiday-summary-pill" class="hidden text-[11px] font-semibold text-rose-900 bg-rose-100/80 border border-rose-300 px-2.5 py-0.5 rounded-full"></span>
             <span id="rekap-izin-summary-pill" class="hidden text-[11px] font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full"></span>
             <span id="rekap-sakit-summary-pill" class="hidden text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full"></span>
+            <span id="rekap-cuti-summary-pill" class="hidden text-[11px] font-semibold text-purple-800 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full"></span>
             <span id="rekap-total-rows" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Data</span>
           </div>
         </div>
@@ -565,7 +566,7 @@
   </main>
 
   <!-- =====================================================================
-       POPUP MODAL: PENCATATAN KET. IZIN / SAKIT
+       POPUP MODAL: PENCATATAN KET. IZIN / SAKIT / CUTI
   ====================================================================== -->
   <div
     id="modal-izin-sakit"
@@ -585,7 +586,7 @@
             </svg>
           </div>
           <div>
-            <h3 id="modal-izin-title" class="text-base font-bold text-slate-900">Ket. Izin / Sakit</h3>
+            <h3 id="modal-izin-title" class="text-base font-bold text-slate-900">Ket. Izin / Sakit / Cuti</h3>
             <p class="text-xs text-slate-500">Catat rentang tanggal pegawai tidak masuk kerja.</p>
           </div>
         </div>
@@ -628,7 +629,7 @@
           </div>
         </div>
 
-        <!-- 2. Dropdown Pilihan Izin dan Sakit -->
+        <!-- 2. Dropdown Pilihan Izin, Sakit, dan Cuti -->
         <div>
           <label for="izin-keterangan" class="block text-sm font-semibold text-slate-700 mb-1.5">
             Keterangan Tidak Masuk Kerja
@@ -639,9 +640,10 @@
               onchange="clearIzinError()"
               class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer"
             >
-              <option value="" selected disabled>-- Pilih Izin / Sakit --</option>
+              <option value="" selected disabled>-- Pilih Izin / Sakit / Cuti --</option>
               <option value="Izin">Izin</option>
               <option value="Sakit">Sakit</option>
+              <option value="Cuti">Cuti</option>
             </select>
             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -775,7 +777,7 @@
     const STORAGE_KEY_DISCOVERED_URL = 'kinerja_pegawai_discovered_webapp_url_v3';
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
     const JENIS_NON_BIASA = ['Verifikasi', 'Arsip Kacau', 'Jelita', 'Bulk'];
-    const KETERANGAN_IZIN_VALID = ['Izin', 'Sakit'];
+    const KETERANGAN_IZIN_VALID = ['Izin', 'Sakit', 'Cuti'];
 
     /**
      * Opsional: URL Web App (/exec) jika ingin ditanamkan secara permanen di file HTML statis.
@@ -1500,7 +1502,7 @@
 
     /**
      * ====================================================================
-     * LOGIKA POPUP MODAL: KET. IZIN / SAKIT
+     * LOGIKA POPUP MODAL: KET. IZIN / SAKIT / CUTI
      * ====================================================================
      */
     function openIzinModal() {
@@ -1673,7 +1675,7 @@
     }
 
     /**
-     * Menyimpan Catatan Ket. Izin / Sakit ke Database Google Spreadsheet
+     * Menyimpan Catatan Ket. Izin / Sakit / Cuti ke Database Google Spreadsheet
      */
     async function simpanKetIzinSakit() {
       if (isSavingIzinInProgress) return;
@@ -1688,7 +1690,7 @@
         return;
       }
       if (!keterangan || !KETERANGAN_IZIN_VALID.includes(keterangan)) {
-        showIzinError('Silakan pilih keterangan tidak masuk kerja (Izin atau Sakit).');
+        showIzinError('Silakan pilih keterangan tidak masuk kerja (Izin, Sakit, atau Cuti).');
         return;
       }
       if (!tanggalMulai || !tanggalSelesai) {
@@ -1764,7 +1766,7 @@
         isSavingIzinInProgress = false;
         closeIzinModal();
         showToast(
-          'Gagal terhubung langsung ke Spreadsheet (' + ((err && err.message) || 'Cek Web App') + '). Data izin masuk antrean sinkronisasi.',
+          'Gagal terhubung langsung ke Spreadsheet (' + ((err && err.message) || 'Cek Web App') + '). Data keterangan masuk antrean sinkronisasi.',
           'error'
         );
 
@@ -2173,7 +2175,7 @@
     }
 
     /**
-     * Mengirim Payload Penyimpanan ke Backend (Kinerja maupun Izin/Sakit)
+     * Mengirim Payload Penyimpanan ke Backend (Kinerja maupun Izin/Sakit/Cuti)
      */
     function sendPayloadToBackend(payload) {
       return new Promise((resolve, reject) => {
@@ -2521,7 +2523,7 @@
     }
 
     /**
-     * Membaca Data Izin/Sakit Langsung dari tab IzinSakit via gviz Endpoint (Fallback)
+     * Membaca Data Izin/Sakit/Cuti Langsung dari tab IzinSakit via gviz Endpoint (Fallback)
      */
     async function fetchIzinFromPublicSheetFallback() {
       const parsed = await queryGoogleSheetTable(IZIN_SHEET_NAME);
@@ -2598,7 +2600,7 @@
     }
 
     /**
-     * Sinkronisasi Otomatis Kinerja, Izin/Sakit & Hari Libur dari Google Spreadsheet
+     * Sinkronisasi Otomatis Kinerja, Izin/Sakit/Cuti & Hari Libur dari Google Spreadsheet
      */
     async function syncFromDatabase(showFeedback = false, shouldRenderRekap = false) {
       if (isSyncingInProgress) return;
@@ -2709,7 +2711,7 @@
 
         if (showFeedback) {
           showToast(
-            `Data berhasil diperbarui (${allRecords.length} kinerja, ${allIzinRecords.length} izin/sakit).`,
+            `Data berhasil diperbarui (${allRecords.length} kinerja, ${allIzinRecords.length} izin/sakit/cuti).`,
             'success'
           );
         }
@@ -2747,7 +2749,7 @@
     }
 
     /**
-     * Menggabungkan Data Kinerja dan Catatan Izin / Sakit yang Telah Difilter
+     * Menggabungkan Data Kinerja dan Catatan Izin / Sakit / Cuti yang Telah Difilter
      * ke dalam Satu Daftar Terpadu Berurutan (Tanggal Terbaru di Atas).
      */
     function getCombinedRekapRows(filteredKinerja, filteredIzin, rangeStartOverride = null, rangeEndOverride = null) {
@@ -2989,6 +2991,7 @@
           const kinerjaCount = dayRows.filter((e) => e.rowType === 'kinerja').length;
           const izinCount = dayRows.filter((e) => e.rowType === 'izin' && e.data.keterangan === 'Izin').length;
           const sakitCount = dayRows.filter((e) => e.rowType === 'izin' && e.data.keterangan === 'Sakit').length;
+          const cutiCount = dayRows.filter((e) => e.rowType === 'izin' && e.data.keterangan === 'Cuti').length;
           const isWfh = d.status === 'WFH';
           const isSelected = rekapSelectedDayFilter === d.iso;
           const isToday = d.iso === todayIso;
@@ -3023,10 +3026,11 @@
                 : 'bg-emerald-100 text-emerald-800';
 
           const subTextClass = isSelected ? 'text-white/85' : (holiday ? 'text-slate-600' : 'text-slate-500');
-          const dotsHtml = (izinCount > 0 || sakitCount > 0)
+          const dotsHtml = (izinCount > 0 || sakitCount > 0 || cutiCount > 0)
             ? `<span class="inline-flex items-center gap-0.5 ml-auto shrink-0">
                 ${izinCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-orange-200' : 'bg-orange-500'}" title="${izinCount} Izin"></span>` : ''}
                 ${sakitCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-rose-200' : 'bg-rose-500'}" title="${sakitCount} Sakit"></span>` : ''}
+                ${cutiCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-purple-200' : 'bg-purple-500'}" title="${cutiCount} Cuti"></span>` : ''}
               </span>`
             : '';
 
@@ -3055,7 +3059,7 @@
               </div>
               ${holidayTagHtml}
               <div class="flex flex-wrap items-center gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-semibold leading-tight tabular-nums ${kinerjaCount === 0 && izinCount === 0 && sakitCount === 0 ? (isSelected ? 'text-white/60' : 'text-slate-400') : subTextClass}">
+                <span class="text-[10px] sm:text-[11px] font-semibold leading-tight tabular-nums ${kinerjaCount === 0 && izinCount === 0 && sakitCount === 0 && cutiCount === 0 ? (isSelected ? 'text-white/60' : 'text-slate-400') : subTextClass}">
                   ${kinerjaCount} aktivitas
                 </span>
                 ${isToday ? `<span class="inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded leading-none ${isSelected ? 'bg-white/25 text-white' : (holiday ? holidayToken.bannerIcon : (isWfh ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white'))}">Hari Ini</span>` : ''}
@@ -3086,7 +3090,7 @@
         { key: 'Arsip Kacau', label: 'Arsip Kacau' },
         { key: 'Jelita', label: 'Jelita' },
         { key: 'Bulk', label: 'Bulk' },
-        { key: 'IZIN_SAKIT', label: 'Izin/Sakit' },
+        { key: 'IZIN_SAKIT', label: 'Izin/Sakit/Cuti' },
       ];
 
       const pegawaiChips = [
@@ -3181,7 +3185,7 @@
 
       if (visibleRows.length === 0 && (rekapJenisFilter !== 'ALL' || rekapSelectedDayFilter)) {
         const emptyJenisLabel = rekapJenisFilter === 'IZIN_SAKIT'
-          ? 'Izin/Sakit'
+          ? 'Izin/Sakit/Cuti'
           : (rekapJenisFilter !== 'ALL' ? rekapJenisFilter : 'aktivitas');
         bodyEl.innerHTML = `
           <div class="py-10 px-4 text-center text-xs text-slate-400">
@@ -3218,6 +3222,7 @@
       let bulkSum = 0;
       let izinHariCount = 0;
       let sakitHariCount = 0;
+      let cutiHariCount = 0;
 
       const daySectionsHtml = targetDays
         .map((dayIso) => {
@@ -3249,6 +3254,7 @@
           dayRows.forEach((entry) => {
             if (entry.rowType === 'izin') {
               if (entry.data.keterangan === 'Sakit') sakitHariCount += 1;
+              else if (entry.data.keterangan === 'Cuti') cutiHariCount += 1;
               else izinHariCount += 1;
               return;
             }
@@ -3309,12 +3315,17 @@
 
                       if (entry.rowType === 'izin') {
                         const isSakit = rec.keterangan === 'Sakit';
+                        const isCuti = rec.keterangan === 'Cuti';
                         const itemAccent = isSakit
                           ? 'border-rose-200/70 border-l-[3px] border-l-rose-400 bg-rose-50/45 hover:bg-rose-50/75'
-                          : 'border-orange-200/70 border-l-[3px] border-l-orange-400 bg-orange-50/45 hover:bg-orange-50/75';
+                          : isCuti
+                            ? 'border-purple-200/70 border-l-[3px] border-l-purple-400 bg-purple-50/45 hover:bg-purple-50/75'
+                            : 'border-orange-200/70 border-l-[3px] border-l-orange-400 bg-orange-50/45 hover:bg-orange-50/75';
                         const ketBadgeCls = isSakit
                           ? 'bg-rose-100 text-rose-800 border-rose-200'
-                          : 'bg-orange-100 text-orange-800 border-orange-200';
+                          : isCuti
+                            ? 'bg-purple-100 text-purple-800 border-purple-200'
+                            : 'bg-orange-100 text-orange-800 border-orange-200';
                         const totalHariRentang = entry.totalHariRentang || hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai) || 1;
                         const isMultiDay = totalHariRentang > 1;
                         const hariChip = isMultiDay
@@ -3435,12 +3446,13 @@
         `);
       }
 
-      if (izinHariCount > 0 || sakitHariCount > 0) {
+      if (izinHariCount > 0 || sakitHariCount > 0 || cutiHariCount > 0) {
         footSections.push(`
           <div class="flex flex-wrap items-center gap-1.5 ${kinerjaCount > 0 ? 'mt-2 pt-2 border-t border-slate-200/70' : ''}">
             <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 mr-0.5">Tidak Masuk:</span>
             ${izinHariCount > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-orange-100 text-orange-900 text-[10px] font-bold tabular-nums">Izin: ${formatAngka(izinHariCount)} hari</span>` : ''}
             ${sakitHariCount > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 text-[10px] font-bold tabular-nums">Sakit: ${formatAngka(sakitHariCount)} hari</span>` : ''}
+            ${cutiHariCount > 0 ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 text-[10px] font-bold tabular-nums">Cuti: ${formatAngka(cutiHariCount)} hari</span>` : ''}
           </div>
         `);
       }
@@ -3550,6 +3562,8 @@
           let izinHari = 0;
           const sakitIds = new Set();
           let sakitHari = 0;
+          const cutiIds = new Set();
+          let cutiHari = 0;
 
           items.forEach((r) => {
             const v = parseNumericValue(r.nip);
@@ -3572,11 +3586,15 @@
             } else if (r.keterangan === 'Sakit') {
               sakitIds.add(entryKey);
               sakitHari += 1;
+            } else if (r.keterangan === 'Cuti') {
+              cutiIds.add(entryKey);
+              cutiHari += 1;
             }
           });
 
           const izinCount = izinIds.size;
           const sakitCount = sakitIds.size;
+          const cutiCount = cutiIds.size;
 
           return `
             <div class="bg-white rounded-2xl border ${cardStateClass} p-5 shadow-sm transition">
@@ -3621,6 +3639,10 @@
                     <span class="font-medium">Ket. Sakit</span>
                     <span class="font-bold">${sakitHari > 0 ? `${formatAngka(sakitCount)} kali (${formatAngka(sakitHari)} hari)` : '0'}</span>
                   </div>
+                  <div class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-purple-50/80 text-purple-900">
+                    <span class="font-medium">Ket. Cuti</span>
+                    <span class="font-bold">${cutiHari > 0 ? `${formatAngka(cutiCount)} kali (${formatAngka(cutiHari)} hari)` : '0'}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -3660,9 +3682,11 @@
 
       let weekIzinDays = 0;
       let weekSakitDays = 0;
+      let weekCutiDays = 0;
       visibleIzinEntries.forEach((entry) => {
         if (entry.data.keterangan === 'Izin') weekIzinDays += 1;
         else if (entry.data.keterangan === 'Sakit') weekSakitDays += 1;
+        else if (entry.data.keterangan === 'Cuti') weekCutiDays += 1;
       });
 
       const wfhPill = document.getElementById('rekap-wfh-summary-pill');
@@ -3670,6 +3694,7 @@
       const holidayPill = document.getElementById('rekap-holiday-summary-pill');
       const izinPill = document.getElementById('rekap-izin-summary-pill');
       const sakitPill = document.getElementById('rekap-sakit-summary-pill');
+      const cutiPill = document.getElementById('rekap-cuti-summary-pill');
       const totalRowsBadge = document.getElementById('rekap-total-rows');
 
       if (wfhPill) wfhPill.textContent = `WFH: ${formatAngka(visibleWfhRows.length)}`;
@@ -3704,6 +3729,15 @@
           sakitPill.classList.remove('hidden');
         } else {
           sakitPill.classList.add('hidden');
+        }
+      }
+
+      if (cutiPill) {
+        if (weekCutiDays > 0) {
+          cutiPill.textContent = `Cuti: ${formatAngka(weekCutiDays)} hari`;
+          cutiPill.classList.remove('hidden');
+        } else {
+          cutiPill.classList.add('hidden');
         }
       }
 
