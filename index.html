@@ -111,7 +111,6 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Sistem Pencatatan Kinerja</h1>
-          <p class="text-xs text-slate-500"></p>
         </div>
       </div>
 
@@ -146,18 +145,15 @@
             </svg>
             Halaman Utama
           </div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Anggota Tim PIC Nana</h2>
-          <p class="text-sm text-slate-500 mb-4">
-          </p>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-5">Anggota Tim PIC Nana</h2>
 
-          <!-- Dropdown Nama Pegawai -->
+          <!-- Dropdown Pilih Anggota -->
           <div class="space-y-4">
             <div>
-              <label for="select-pegawai" class="block text-sm font-semibold text-slate-700 mb-2">
-              </label>
               <div class="relative">
                 <select
                   id="select-pegawai"
+                  aria-label="Pilih Anggota"
                   class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-10 text-sm sm:text-base font-medium text-slate-800 shadow-xs focus:border-emerald-600 focus:outline-none focus:ring-3 focus:ring-emerald-500/15 transition cursor-pointer"
                 >
                   <option value="" selected disabled>-- Pilih Anggota --</option>
@@ -172,11 +168,11 @@
                 </div>
               </div>
               <p id="home-error-msg" class="hidden mt-2 text-xs font-medium text-rose-600">
-                Silakan pilih nama pegawai terlebih dahulu sebelum melanjutkan.
+                Silakan pilih anggota terlebih dahulu sebelum melanjutkan.
               </p>
             </div>
 
-            <!-- Tombol Pilih Petugas -->
+            <!-- Tombol Catat Kinerja -->
             <button
               type="button"
               id="btn-pilih-petugas"
@@ -378,7 +374,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Capaian Kinerja</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan izin/sakit dengan pemisahan status WFH (Senin & Jumat) serta WFO (Selasa–Kamis).</p>
         </div>
         <div class="flex items-center gap-2">
           <button
@@ -693,6 +689,44 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
           <span id="text-save-izin">Simpan Keterangan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       POPUP MODAL: INFORMASI KINERJA SUKSES DISIMPAN
+  ====================================================================== -->
+  <div
+    id="modal-sukses-simpan"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+    onclick="handleSuksesBackdropClick(event)"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-sukses-title"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-modal-in">
+      <div class="p-6 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-xs">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 id="modal-sukses-title" class="text-lg font-bold text-slate-900">Kinerja Sukses Disimpan!</h3>
+        <p id="modal-sukses-desc" class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+          Data kinerja berhasil dicatat dan tersinkronisasi ke Google Spreadsheet.
+        </p>
+
+        <!-- Rincian Singkat Data yang Disimpan -->
+        <div id="modal-sukses-detail" class="mt-4 rounded-xl bg-emerald-50/75 border border-emerald-200/80 px-4 py-3 text-left space-y-1.5 text-xs text-emerald-950"></div>
+
+        <button
+          type="button"
+          id="btn-close-sukses-modal"
+          onclick="closeSuksesSimpanModal()"
+          class="mt-5 w-full inline-flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm active:scale-[0.99] transition cursor-pointer"
+        >
+          OK
         </button>
       </div>
     </div>
@@ -1237,6 +1271,69 @@
     function handleIzinBackdropClick(event) {
       if (event && event.target && event.target.id === 'modal-izin-sakit') {
         closeIzinModal();
+      }
+    }
+
+    /**
+     * ====================================================================
+     * LOGIKA POPUP MODAL: INFORMASI KINERJA SUKSES DISIMPAN
+     * ====================================================================
+     */
+    function openSuksesSimpanModal(pegawaiNama, tanggalIso, jumlahKegiatan, isSameDay) {
+      const modal = document.getElementById('modal-sukses-simpan');
+      const descEl = document.getElementById('modal-sukses-desc');
+      const detailEl = document.getElementById('modal-sukses-detail');
+
+      if (descEl) {
+        descEl.textContent = isSameDay
+          ? 'Data kinerja hari ini berhasil diperbarui dan tersinkronisasi otomatis ke Google Spreadsheet.'
+          : 'Catatan kinerja baru berhasil disimpan dan tersinkronisasi otomatis ke Google Spreadsheet.';
+      }
+
+      if (detailEl) {
+        const jumlahText = jumlahKegiatan > 0
+          ? `${formatAngka(jumlahKegiatan)} Kegiatan`
+          : 'Daftar kegiatan hari ini dikosongkan';
+
+        detailEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-emerald-700 font-medium">Anggota</span>
+            <span class="font-bold text-slate-900">${escapeHtml(pegawaiNama || '-')}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-emerald-700 font-medium">Tanggal</span>
+            <span class="font-semibold text-slate-800 text-right">${escapeHtml(formatTanggalIndonesia(tanggalIso))}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-emerald-700 font-medium">Jumlah Disimpan</span>
+            <span class="font-bold text-emerald-800">${escapeHtml(jumlahText)}</span>
+          </div>
+        `;
+      }
+
+      if (modal) {
+        modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        setTimeout(() => {
+          document.getElementById('btn-close-sukses-modal')?.focus();
+        }, 50);
+      }
+    }
+
+    function closeSuksesSimpanModal() {
+      const modal = document.getElementById('modal-sukses-simpan');
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+      const izinModal = document.getElementById('modal-izin-sakit');
+      if (!izinModal || izinModal.classList.contains('hidden')) {
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    function handleSuksesBackdropClick(event) {
+      if (event && event.target && event.target.id === 'modal-sukses-simpan') {
+        closeSuksesSimpanModal();
       }
     }
 
@@ -2000,15 +2097,16 @@
           saveLocalIzinRecords(allIzinRecords);
         }
 
-        setSyncBadgeState('synced', 'Tersinkronisasi');
-        showToast(
-          isSameDay
-            ? 'Data kinerja hari ini berhasil disimpan & tersinkronisasi ke Spreadsheet!'
-            : 'Catatan kinerja baru berhasil disimpan & tersinkronisasi ke Spreadsheet!',
-          'success'
-        );
+        const savedPegawai = lockedPegawai;
+        const savedCount = collectedRecords.length;
 
-        loadFormForSelectedDate();
+        setSyncBadgeState('synced', 'Tersinkronisasi');
+        kembaliKeHalamanPertama();
+        const selectPegawaiEl = document.getElementById('select-pegawai');
+        if (selectPegawaiEl) {
+          selectPegawaiEl.value = '';
+        }
+        openSuksesSimpanModal(savedPegawai, selectedDate, savedCount, isSameDay);
       } catch (err) {
         // Simpan sementara ke antrean lokal agar otomatis terkirim saat koneksi pulih
         if (isSameDay) {
@@ -2477,16 +2575,6 @@
       rekapSelectedDayFilter = '';
       rekapJenisFilter = 'ALL';
       rekapPegawaiFilter = 'ALL';
-      renderRekapData();
-    }
-
-    function resetRekapActivityFilters() {
-      rekapSelectedDayFilter = '';
-      rekapJenisFilter = 'ALL';
-      const selectEl = document.getElementById('filter-pegawai');
-      if (selectEl) {
-        selectEl.value = 'ALL';
-      }
       renderRekapData();
     }
 
@@ -3069,19 +3157,36 @@
      * yang terpisah antara WFH (kiri) dan WFO (kanan).
      */
     function renderRekapData() {
-      const filtered = getFilteredRekapRecords();
-      const filteredIzin = getFilteredIzinRecords();
       const weekBundle = getWeeklyActivityBundle();
       const currentMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
       const activePegawai = rekapPegawaiFilter || 'ALL';
 
-      let totalKegiatan = filtered.length;
+      // Ambil data yang sama persis dengan yang ditampilkan pada Daftar Rincian Aktivitas
+      // (Minggu kerja Senin–Jumat, filter pegawai, filter hari terpilih, serta filter jenis)
+      const allWeekRows = [...weekBundle.wfhRows, ...weekBundle.wfoRows];
+      const dayFilteredWfhRows = rekapSelectedDayFilter
+        ? weekBundle.wfhRows.filter((entry) => entry.effectiveDate === rekapSelectedDayFilter)
+        : weekBundle.wfhRows;
+      const dayFilteredWfoRows = rekapSelectedDayFilter
+        ? weekBundle.wfoRows.filter((entry) => entry.effectiveDate === rekapSelectedDayFilter)
+        : weekBundle.wfoRows;
+      const visibleWfhRows = filterRowsByJenis(dayFilteredWfhRows);
+      const visibleWfoRows = filterRowsByJenis(dayFilteredWfoRows);
+      const visibleActivityRows = [...visibleWfhRows, ...visibleWfoRows];
+
+      const visibleKinerja = visibleActivityRows
+        .filter((entry) => entry.rowType === 'kinerja')
+        .map((entry) => entry.data);
+      const visibleIzinEntries = visibleActivityRows
+        .filter((entry) => entry.rowType === 'izin');
+
+      let totalKegiatan = visibleKinerja.length;
       let totalUsulan = 0;
       let totalNipArsipKacau = 0;
       let totalNipJelita = 0;
       let totalDokumenBulk = 0;
 
-      filtered.forEach((rec) => {
+      visibleKinerja.forEach((rec) => {
         const val = parseNumericValue(rec.nip);
         if (rec.jenis === 'Verifikasi') {
           totalUsulan += val;
@@ -3094,14 +3199,18 @@
         }
       });
 
-      // Kartu Ringkasan Total Akumulasi Keseluruhan (tanpa Total Durasi)
+      const activeScopeLabel = rekapSelectedDayFilter
+        ? `${getNamaHariIndonesia(rekapSelectedDayFilter)}, ${formatTanggalRingkas(rekapSelectedDayFilter)}`
+        : `Minggu ${formatRentangKompak(weekBundle.monday, weekBundle.friday)}`;
+
+      // Kartu Ringkasan Total Akumulasi Sesuai Daftar Rincian Aktivitas (tanpa Total Durasi)
       const overallContainer = document.getElementById('rekap-overall-accumulation');
       if (overallContainer) {
         overallContainer.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
             <p class="text-xs font-medium text-slate-500">Total Kegiatan</p>
             <p class="text-2xl font-bold text-slate-900 mt-1">${formatAngka(totalKegiatan)}</p>
-            <p class="text-[11px] text-slate-400 mt-1">Seluruh aktivitas tercatat</p>
+            <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(activeScopeLabel)}</p>
           </div>
           <div class="bg-white rounded-2xl border border-indigo-200/80 p-4 shadow-xs">
             <p class="text-xs font-medium text-indigo-600">Total Akumulasi Usulan</p>
@@ -3126,12 +3235,17 @@
         `;
       }
 
-      // Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) beserta jumlah WFH & WFO
+      // Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) sesuai data Daftar Rincian Aktivitas
       const summaryCardsEl = document.getElementById('rekap-summary-cards');
       if (summaryCardsEl) {
         summaryCardsEl.innerHTML = DAFTAR_PEGAWAI.map((nama) => {
-          const items = filtered.filter((r) => r.pegawai === nama);
-          const izinItems = filteredIzin.filter((r) => r.pegawai === nama);
+          const items = visibleKinerja.filter((r) => r.pegawai === nama);
+          const izinEntries = visibleIzinEntries.filter((entry) => entry.data.pegawai === nama);
+          const isDimmed = activePegawai !== 'ALL' && activePegawai !== nama;
+          const cardStateClass = isDimmed
+            ? 'border-slate-200 opacity-55'
+            : (activePegawai === nama ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200');
+
           let count = items.length;
           let usulanSum = 0;
           let arsipKacauSum = 0;
@@ -3139,9 +3253,9 @@
           let bulkSum = 0;
           let wfhCount = 0;
           let wfoCount = 0;
-          let izinCount = 0;
+          const izinIds = new Set();
           let izinHari = 0;
-          let sakitCount = 0;
+          const sakitIds = new Set();
           let sakitHari = 0;
 
           items.forEach((r) => {
@@ -3156,19 +3270,23 @@
             else if (workStatus === 'WFO') wfoCount += 1;
           });
 
-          izinItems.forEach((r) => {
-            const hari = hitungJumlahHari(r.tanggalMulai, r.tanggalSelesai);
+          izinEntries.forEach((entry) => {
+            const r = entry.data;
+            const entryKey = r.id || `${r.pegawai}-${r.keterangan}-${r.tanggalMulai}-${r.tanggalSelesai}`;
             if (r.keterangan === 'Izin') {
-              izinCount += 1;
-              izinHari += hari;
+              izinIds.add(entryKey);
+              izinHari += 1;
             } else if (r.keterangan === 'Sakit') {
-              sakitCount += 1;
-              sakitHari += hari;
+              sakitIds.add(entryKey);
+              sakitHari += 1;
             }
           });
 
+          const izinCount = izinIds.size;
+          const sakitCount = sakitIds.size;
+
           return `
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="bg-white rounded-2xl border ${cardStateClass} p-5 shadow-xs transition">
               <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm shrink-0">
@@ -3204,11 +3322,11 @@
                 <div class="pt-2 mt-2 border-t border-slate-100 space-y-1.5">
                   <div class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-orange-50/80 text-orange-900">
                     <span class="font-medium">Ket. Izin</span>
-                    <span class="font-bold">${izinCount > 0 ? `${formatAngka(izinCount)} kali (${formatAngka(izinHari)} hari)` : '0'}</span>
+                    <span class="font-bold">${izinHari > 0 ? `${formatAngka(izinCount)} kali (${formatAngka(izinHari)} hari)` : '0'}</span>
                   </div>
                   <div class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-rose-50/80 text-rose-900">
                     <span class="font-medium">Ket. Sakit</span>
-                    <span class="font-bold">${sakitCount > 0 ? `${formatAngka(sakitCount)} kali (${formatAngka(sakitHari)} hari)` : '0'}</span>
+                    <span class="font-bold">${sakitHari > 0 ? `${formatAngka(sakitCount)} kali (${formatAngka(sakitHari)} hari)` : '0'}</span>
                   </div>
                 </div>
               </div>
@@ -3248,15 +3366,12 @@
         resetFilterBtn.classList.toggle('hidden', !hasActiveFilter);
       }
 
-      // Hitung pill ringkasan khusus minggu terpilih (Senin–Jumat)
-      const allWeekRows = [...weekBundle.wfhRows, ...weekBundle.wfoRows];
+      // Hitung pill ringkasan sesuai data aktif yang tampil pada Daftar Rincian Aktivitas
       let weekIzinDays = 0;
       let weekSakitDays = 0;
-      allWeekRows.forEach((entry) => {
-        if (entry.rowType === 'izin') {
-          if (entry.data.keterangan === 'Izin') weekIzinDays += 1;
-          else if (entry.data.keterangan === 'Sakit') weekSakitDays += 1;
-        }
+      visibleIzinEntries.forEach((entry) => {
+        if (entry.data.keterangan === 'Izin') weekIzinDays += 1;
+        else if (entry.data.keterangan === 'Sakit') weekSakitDays += 1;
       });
 
       const wfhPill = document.getElementById('rekap-wfh-summary-pill');
@@ -3265,8 +3380,8 @@
       const sakitPill = document.getElementById('rekap-sakit-summary-pill');
       const totalRowsBadge = document.getElementById('rekap-total-rows');
 
-      if (wfhPill) wfhPill.textContent = `WFH: ${formatAngka(weekBundle.wfhRows.length)}`;
-      if (wfoPill) wfoPill.textContent = `WFO: ${formatAngka(weekBundle.wfoRows.length)}`;
+      if (wfhPill) wfhPill.textContent = `WFH: ${formatAngka(visibleWfhRows.length)}`;
+      if (wfoPill) wfoPill.textContent = `WFO: ${formatAngka(visibleWfoRows.length)}`;
 
       if (izinPill) {
         if (weekIzinDays > 0) {
@@ -3287,7 +3402,7 @@
       }
 
       if (totalRowsBadge) {
-        totalRowsBadge.textContent = `${allWeekRows.length} Data`;
+        totalRowsBadge.textContent = `${visibleActivityRows.length} Data`;
       }
 
       // Render strip 5 hari, bar filter cepat, serta panel WFH (kiri) dan WFO (kanan)
@@ -3319,9 +3434,14 @@
       allIzinRecords = loadLocalIzinRecords();
       syncFromDatabase(false, false);
 
-      // Tutup popup izin/sakit dengan tombol Escape
+      // Tutup popup modal dengan tombol Escape
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          const suksesModal = document.getElementById('modal-sukses-simpan');
+          if (suksesModal && !suksesModal.classList.contains('hidden')) {
+            closeSuksesSimpanModal();
+            return;
+          }
           const modal = document.getElementById('modal-izin-sakit');
           if (modal && !modal.classList.contains('hidden')) {
             closeIzinModal();
