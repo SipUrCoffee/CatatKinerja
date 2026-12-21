@@ -144,7 +144,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            Halaman Utama 
+            Halaman Utama
           </div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Anggota Tim PIC Nana</h2>
           <p class="text-sm text-slate-500 mb-4">
@@ -383,16 +383,6 @@
         <div class="flex items-center gap-2">
           <button
             type="button"
-            onclick="exportRekapCSV()"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Unduh CSV
-          </button>
-          <button
-            type="button"
             onclick="kembaliKeHalamanPertama()"
             class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 shadow-xs transition cursor-pointer"
           >
@@ -401,26 +391,6 @@
             </svg>
             Kembali
           </button>
-        </div>
-      </div>
-
-      <!-- Panel Filter Pegawai -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <label for="filter-pegawai" class="block text-sm font-bold text-slate-800">Filter Pegawai</label>
-          <p class="text-xs text-slate-500 mt-0.5">Menampilkan total akumulasi keseluruhan; Daftar Rincian Aktivitas tampil per minggu (Senin–Jumat).</p>
-        </div>
-        <div class="w-full sm:w-60 shrink-0">
-          <select
-            id="filter-pegawai"
-            onchange="renderRekapData()"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
-          >
-            <option value="ALL">Semua Pegawai</option>
-            <option value="Nana">Nana</option>
-            <option value="Riyandi">Riyandi</option>
-            <option value="Ticha">Ticha</option>
-          </select>
         </div>
       </div>
 
@@ -773,7 +743,7 @@
     let rekapSelectedWeekMonday = '';
     let rekapSelectedDayFilter = '';
     let rekapJenisFilter = 'ALL';
-
+    let rekapPegawaiFilter = 'ALL';
     /**
      * Memvalidasi apakah string merupakan URL Web App Google Apps Script (/exec) yang sah
      */
@@ -2352,9 +2322,7 @@
      * HALAMAN PERTAMA -> HALAMAN REKAP KINERJA
      */
     async function openRekapView() {
-      const pegawaiFilter = document.getElementById('filter-pegawai');
-
-      if (pegawaiFilter) pegawaiFilter.value = 'ALL';
+      rekapPegawaiFilter = 'ALL';
 
       if (!rekapSelectedWeekMonday) {
         rekapSelectedWeekMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
@@ -2371,7 +2339,7 @@
      * Memfilter Data Kinerja Berdasarkan Nama Pegawai (Seluruh Data Tercatat)
      */
     function getFilteredRekapRecords() {
-      const pegawaiFilter = document.getElementById('filter-pegawai')?.value || 'ALL';
+      const pegawaiFilter = rekapPegawaiFilter || 'ALL';
 
       return allRecords
         .filter((rec) => {
@@ -2392,7 +2360,7 @@
      * Memfilter Data Ket. Izin / Sakit Berdasarkan Nama Pegawai (Seluruh Data Tercatat)
      */
     function getFilteredIzinRecords() {
-      const pegawaiFilter = document.getElementById('filter-pegawai')?.value || 'ALL';
+      const pegawaiFilter = rekapPegawaiFilter || 'ALL';
 
       return allIzinRecords
         .filter((rec) => {
@@ -2501,10 +2469,14 @@
     }
 
     function setRekapPegawaiQuickFilter(pegawaiVal) {
-      const selectEl = document.getElementById('filter-pegawai');
-      if (selectEl) {
-        selectEl.value = pegawaiVal || 'ALL';
-      }
+      rekapPegawaiFilter = pegawaiVal || 'ALL';
+      renderRekapData();
+    }
+
+    function resetRekapActivityFilters() {
+      rekapSelectedDayFilter = '';
+      rekapJenisFilter = 'ALL';
+      rekapPegawaiFilter = 'ALL';
       renderRekapData();
     }
 
@@ -2601,7 +2573,7 @@
       }
 
       const bounds = getWeekBoundsMondayToFriday(rekapSelectedWeekMonday);
-      const pegawaiFilter = document.getElementById('filter-pegawai')?.value || 'ALL';
+      const pegawaiFilter = rekapPegawaiFilter || 'ALL';
 
       const weeklyKinerja = allRecords.filter((rec) => {
         if (pegawaiFilter !== 'ALL' && rec.pegawai !== pegawaiFilter) return false;
@@ -2730,7 +2702,7 @@
       const container = document.getElementById('rekap-activity-filters');
       if (!container) return;
 
-      const activePegawai = document.getElementById('filter-pegawai')?.value || 'ALL';
+      const activePegawai = rekapPegawaiFilter || 'ALL';
       const baseDayRows = rekapSelectedDayFilter
         ? allWeekRows.filter((e) => e.effectiveDate === rekapSelectedDayFilter)
         : allWeekRows;
@@ -3101,7 +3073,7 @@
       const filteredIzin = getFilteredIzinRecords();
       const weekBundle = getWeeklyActivityBundle();
       const currentMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
-      const activePegawai = document.getElementById('filter-pegawai')?.value || 'ALL';
+      const activePegawai = rekapPegawaiFilter || 'ALL';
 
       let totalKegiatan = filtered.length;
       let totalUsulan = 0;
@@ -3337,78 +3309,6 @@
         'rekap-wfo-foot',
         'rekap-wfo-count'
       );
-    }
-
-    /**
-     * Mengunduh Data Rekap Kinerja & Ket. Izin/Sakit Mingguan (Senin–Jumat) beserta Status WFH/WFO ke CSV
-     */
-    function exportRekapCSV() {
-      const weekBundle = getWeeklyActivityBundle();
-      const combinedRows = [...weekBundle.wfhRows, ...weekBundle.wfoRows].sort((a, b) => {
-        if (a.effectiveDate !== b.effectiveDate) {
-          return b.effectiveDate.localeCompare(a.effectiveDate);
-        }
-        return (b.createdAt || '').localeCompare(a.createdAt || '');
-      });
-
-      if (!combinedRows.length) {
-        showToast('Tidak ada aktivitas Senin–Jumat untuk diunduh pada minggu ini.', 'warning');
-        return;
-      }
-
-      const lines = [];
-      const headers = ['No', 'Status (WFH/WFO)', 'Hari', 'Tanggal', 'Nama Pegawai', 'Jenis', 'Kegiatan / Keterangan', 'NIP / Usulan / Dokumen', 'Durasi (Jam)'];
-      lines.push(headers.join(','));
-
-      combinedRows.forEach((entry, idx) => {
-        const effectiveDate = entry.effectiveDate || '';
-        const hariNama = getNamaHariIndonesia(effectiveDate);
-
-        if (entry.rowType === 'izin') {
-          const rec = entry.data;
-          const totalHariRentang = entry.totalHariRentang || hitungJumlahHari(rec.tanggalMulai, rec.tanggalSelesai) || 1;
-          const ketStr = totalHariRentang > 1
-            ? `${formatTanggalPendekIndonesia(effectiveDate)} (Hari ${entry.dayIndex} dari ${totalHariRentang}: ${formatRentangTanggalIndonesia(rec.tanggalMulai, rec.tanggalSelesai)})`
-            : `${formatTanggalPendekIndonesia(effectiveDate)} (1 Hari)`;
-          lines.push([
-            idx + 1,
-            entry.workStatus,
-            hariNama,
-            `"${String(effectiveDate).replace(/"/g, '""')}"`,
-            rec.pegawai,
-            rec.keterangan,
-            `"${ketStr.replace(/"/g, '""')}"`,
-            '-',
-            '-',
-          ].join(','));
-        } else {
-          const rec = entry.data;
-          lines.push([
-            idx + 1,
-            entry.workStatus,
-            hariNama,
-            rec.tanggal,
-            rec.pegawai,
-            rec.jenis,
-            `"${String(rec.kegiatan || '-').replace(/"/g, '""')}"`,
-            `"${String(rec.nip || '-').replace(/"/g, '""')}"`,
-            parseNumericValue(rec.durasi),
-          ].join(','));
-        }
-      });
-
-      const csvContent = lines.join('\n');
-      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `Rekap_Kinerja_${weekBundle.monday}_sd_${weekBundle.friday}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      showToast('File CSV rekap kinerja berhasil diunduh.', 'success');
     }
 
     /**
