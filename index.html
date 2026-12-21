@@ -309,6 +309,8 @@
             />
           </div>
         </div>
+        <!-- Banner Penanda Otomatis Libur Nasional / Cuti Bersama pada Tanggal Terpilih -->
+        <div id="input-holiday-banner" class="hidden mt-4 rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-start gap-3 animate-fade-in"></div>
       </div>
 
       <!-- Banner Info Status Edit Hari yang Sama / Kunci Tanggal Lampau -->
@@ -407,6 +409,7 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="rekap-wfh-summary-pill" class="text-[11px] font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">WFH: 0</span>
             <span id="rekap-wfo-summary-pill" class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">WFO: 0</span>
+            <span id="rekap-holiday-summary-pill" class="hidden text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full"></span>
             <span id="rekap-izin-summary-pill" class="hidden text-[11px] font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full"></span>
             <span id="rekap-sakit-summary-pill" class="hidden text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full"></span>
             <span id="rekap-total-rows" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Data</span>
@@ -449,26 +452,41 @@
             </button>
           </div>
 
-          <!-- Pemilih Minggu Berbentuk Kalender Kompak -->
-          <div class="group relative inline-flex items-center">
-            <div class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white group-hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span id="rekap-week-label">Memuat minggu...</span>
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
+          <!-- Pemilih Minggu Berbentuk Kalender Kompak & Tombol Sinkron Hari Libur -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="group relative inline-flex items-center">
+              <div class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white group-hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition pointer-events-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span id="rekap-week-label">Memuat minggu...</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+              <input
+                type="date"
+                id="rekap-week-picker"
+                onclick="openDatePickerSafely(this)"
+                onchange="handleRekapWeekPick(this.value)"
+                title="Pilih tanggal untuk membuka minggu kerja (Senin–Jumat)"
+                aria-label="Pilih minggu kerja"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+              />
             </div>
-            <input
-              type="date"
-              id="rekap-week-picker"
-              onclick="openDatePickerSafely(this)"
-              onchange="handleRekapWeekPick(this.value)"
-              title="Pilih tanggal untuk membuka minggu kerja (Senin–Jumat)"
-              aria-label="Pilih minggu kerja"
-              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-            />
+
+            <button
+              type="button"
+              id="btn-sync-holidays"
+              onclick="syncHolidaysManual()"
+              title="Sinkronkan Libur Nasional & Cuti Bersama dari Google Calendar"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-100 px-2.5 py-1.5 text-xs font-semibold text-rose-800 shadow-xs transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <svg id="icon-sync-holidays" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span id="text-sync-holidays">Sinkron Libur</span>
+            </button>
           </div>
         </div>
 
@@ -747,9 +765,12 @@
     const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
     const SHEET_NAME = 'Kinerja';
     const IZIN_SHEET_NAME = 'IzinSakit';
+    const HOLIDAY_SHEET_NAME = 'HariLibur';
     const CONFIG_SHEET_NAME = '_Config';
     const STORAGE_KEY_RECORDS = 'kinerja_pegawai_records_v3';
     const STORAGE_KEY_IZIN = 'kinerja_pegawai_izin_v3';
+    const STORAGE_KEY_HOLIDAYS = 'kinerja_pegawai_holidays_v1';
+    const STORAGE_KEY_HOLIDAY_META = 'kinerja_pegawai_holiday_meta_v1';
     const STORAGE_KEY_PENDING_QUEUE = 'kinerja_pegawai_pending_queue_v3';
     const STORAGE_KEY_DISCOVERED_URL = 'kinerja_pegawai_discovered_webapp_url_v3';
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
@@ -770,10 +791,14 @@
     let kegiatanCounter = 0;
     let allRecords = [];
     let allIzinRecords = [];
+    let allHolidays = [];
+    let holidayMap = {};
+    let holidayMeta = { lastSynced: '', source: '' };
     let discoveredWebAppUrl = '';
     let isSavingInProgress = false;
     let isSavingIzinInProgress = false;
     let isSyncingInProgress = false;
+    let isSyncingHolidays = false;
     let rekapSelectedWeekMonday = '';
     let rekapSelectedDayFilter = '';
     let rekapJenisFilter = 'ALL';
@@ -1198,6 +1223,254 @@
     }
 
     /**
+     * ====================================================================
+     * HELPER & CACHE HARI LIBUR NASIONAL / CUTI BERSAMA (GOOGLE CALENDAR)
+     * ====================================================================
+     */
+    function rebuildHolidayMap(records) {
+      holidayMap = {};
+      if (!Array.isArray(records)) return;
+      records.forEach((item) => {
+        if (item && /^\d{4}-\d{2}-\d{2}$/.test(item.tanggal) && item.nama) {
+          holidayMap[item.tanggal] = {
+            tanggal: item.tanggal,
+            nama: String(item.nama).trim(),
+            kategori: String(item.kategori || 'Libur Nasional').trim(),
+            sumber: String(item.sumber || 'Google Calendar').trim(),
+          };
+        }
+      });
+    }
+
+    function loadLocalHolidays() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HOLIDAYS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        allHolidays = Array.isArray(parsed) ? parsed : [];
+        const rawMeta = localStorage.getItem(STORAGE_KEY_HOLIDAY_META);
+        holidayMeta = rawMeta ? JSON.parse(rawMeta) : { lastSynced: '', source: '' };
+      } catch (e) {
+        allHolidays = [];
+        holidayMeta = { lastSynced: '', source: '' };
+      }
+      rebuildHolidayMap(allHolidays);
+    }
+
+    function saveLocalHolidays(records, meta) {
+      if (Array.isArray(records)) {
+        allHolidays = records;
+        rebuildHolidayMap(allHolidays);
+        try {
+          localStorage.setItem(STORAGE_KEY_HOLIDAYS, JSON.stringify(allHolidays));
+        } catch (e) {
+          // Abaikan jika kuota penyimpanan lokal penuh
+        }
+      }
+      if (meta && typeof meta === 'object') {
+        holidayMeta = {
+          lastSynced: meta.lastSynced || holidayMeta.lastSynced || '',
+          source: meta.source || holidayMeta.source || '',
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY_HOLIDAY_META, JSON.stringify(holidayMeta));
+        } catch (e) {
+          // Abaikan
+        }
+      }
+    }
+
+    function getHolidayInfo(isoDateStr) {
+      if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return null;
+      return holidayMap[isoDateStr] || null;
+    }
+
+    function getHolidaysInRange(startIso, endIso) {
+      if (!startIso || !endIso || endIso < startIso) return [];
+      const dates = expandDateRange(startIso, endIso);
+      const found = [];
+      dates.forEach((tgl) => {
+        const info = getHolidayInfo(tgl);
+        if (info) found.push(info);
+      });
+      return found;
+    }
+
+    function getHolidayStyleTokens(kategori) {
+      if (kategori === 'Cuti Bersama') {
+        return {
+          shortLabel: 'Cuti Bersama',
+          stripIdle: 'bg-amber-50/90 text-amber-950 border-amber-300 hover:bg-amber-100/80',
+          stripSelected: 'bg-amber-600 text-white border-amber-600 shadow-sm ring-2 ring-amber-300/80',
+          stripBadge: 'bg-amber-100 text-amber-900 border border-amber-200',
+          stripBadgeSelected: 'bg-white/20 text-white',
+          headerBg: 'bg-amber-50/85',
+          headerText: 'text-amber-950',
+          pill: 'bg-amber-100 text-amber-900 border-amber-300',
+          dot: 'bg-amber-500',
+          banner: 'border-amber-300 bg-amber-50/90 text-amber-950',
+          bannerIcon: 'bg-amber-500 text-white',
+          bannerSub: 'text-amber-800',
+        };
+      }
+      if (kategori === 'Libur Kantor') {
+        return {
+          shortLabel: 'Libur Kantor',
+          stripIdle: 'bg-indigo-50/90 text-indigo-950 border-indigo-300 hover:bg-indigo-100/80',
+          stripSelected: 'bg-indigo-600 text-white border-indigo-600 shadow-sm ring-2 ring-indigo-300/80',
+          stripBadge: 'bg-indigo-100 text-indigo-900 border border-indigo-200',
+          stripBadgeSelected: 'bg-white/20 text-white',
+          headerBg: 'bg-indigo-50/85',
+          headerText: 'text-indigo-950',
+          pill: 'bg-indigo-100 text-indigo-900 border-indigo-300',
+          dot: 'bg-indigo-500',
+          banner: 'border-indigo-300 bg-indigo-50/90 text-indigo-950',
+          bannerIcon: 'bg-indigo-600 text-white',
+          bannerSub: 'text-indigo-800',
+        };
+      }
+      return {
+        shortLabel: 'Libur Nasional',
+        stripIdle: 'bg-rose-50/90 text-rose-950 border-rose-300 hover:bg-rose-100/80',
+        stripSelected: 'bg-rose-600 text-white border-rose-600 shadow-sm ring-2 ring-rose-300/80',
+        stripBadge: 'bg-rose-100 text-rose-800 border border-rose-200',
+        stripBadgeSelected: 'bg-white/20 text-white',
+        headerBg: 'bg-rose-50/85',
+        headerText: 'text-rose-950',
+        pill: 'bg-rose-100 text-rose-900 border-rose-300',
+        dot: 'bg-rose-500',
+        banner: 'border-rose-300 bg-rose-50/90 text-rose-950',
+        bannerIcon: 'bg-rose-600 text-white',
+        bannerSub: 'text-rose-800',
+      };
+    }
+
+    function updateInputHolidayBanner() {
+      const bannerEl = document.getElementById('input-holiday-banner');
+      const dateInput = document.getElementById('input-tanggal-kinerja');
+      if (!bannerEl || !dateInput) return;
+
+      const selectedDate = dateInput.value || getTodayISO();
+      const holiday = getHolidayInfo(selectedDate);
+      if (!holiday) {
+        bannerEl.className = 'hidden';
+        bannerEl.innerHTML = '';
+        return;
+      }
+
+      const token = getHolidayStyleTokens(holiday.kategori);
+      bannerEl.className = `mt-4 rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-start gap-3 animate-fade-in ${token.banner}`;
+      bannerEl.innerHTML = `
+        <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${token.bannerIcon}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </span>
+        <div>
+          <p class="font-bold">${escapeHtml(holiday.kategori)}: ${escapeHtml(holiday.nama)}</p>
+          <p class="text-xs mt-0.5 ${token.bannerSub}">
+            Tanggal ini ditandai sebagai hari libur berdasarkan sinkronisasi Google Calendar. Anda tetap dapat mencatat kinerja apabila terdapat piket atau lembur.
+          </p>
+        </div>
+      `;
+    }
+
+    function updateHolidaySyncButtonState() {
+      const btn = document.getElementById('btn-sync-holidays');
+      const icon = document.getElementById('icon-sync-holidays');
+      const label = document.getElementById('text-sync-holidays');
+      if (!btn || !icon || !label) return;
+
+      btn.disabled = isSyncingHolidays;
+      icon.classList.toggle('animate-spin', isSyncingHolidays);
+      label.textContent = isSyncingHolidays ? 'Menyinkron...' : 'Sinkron Libur';
+
+      if (holidayMeta && holidayMeta.lastSynced) {
+        btn.title = `Sinkronisasi Google Calendar terakhir: ${formatWaktuInput(holidayMeta.lastSynced)} (${allHolidays.length} tanggal libur tersimpan). Klik untuk memperbarui.`;
+      } else {
+        btn.title = 'Sinkronkan Libur Nasional & Cuti Bersama dari Google Calendar';
+      }
+    }
+
+    /**
+     * Memicu sinkronisasi ulang Libur Nasional & Cuti Bersama dari Google Calendar secara manual
+     */
+    async function syncHolidaysManual() {
+      if (isSyncingHolidays) return;
+      isSyncingHolidays = true;
+      updateHolidaySyncButtonState();
+
+      try {
+        if (getConnectionMode() === 'unlinked') {
+          await discoverWebAppUrlFromSheet();
+        }
+        const mode = getConnectionMode();
+        let result = null;
+
+        if (mode === 'apps_script_native') {
+          result = await new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler((res) => resolve(res || {}))
+              .withFailureHandler((err) => reject(err))
+              .syncHolidaysFromGoogleCalendar(true);
+          });
+        } else if (mode === 'apps_script_url') {
+          const activeUrl = getActiveWebAppUrl();
+          try {
+            const res = await fetch(activeUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'sync_holidays' }),
+            });
+            result = await res.json();
+          } catch (fetchErr) {
+            result = await sendJsonpRequest(`${activeUrl}?action=sync_holidays`, 20000);
+          }
+        } else {
+          const fallbackHolidays = await fetchHolidaysFromPublicSheetFallback();
+          saveLocalHolidays(fallbackHolidays, holidayMeta);
+          updateInputHolidayBanner();
+          if (!document.getElementById('view-rekap').classList.contains('hidden')) {
+            renderRekapData();
+          }
+          showToast(
+            `Berhasil membaca ${fallbackHolidays.length} tanggal libur dari tab HariLibur. Buka lewat Web App untuk menyinkronkan ulang Google Calendar.`,
+            'info'
+          );
+          return;
+        }
+
+        if (result && Array.isArray(result.holidayData)) {
+          saveLocalHolidays(result.holidayData, result.holidayMeta || null);
+        }
+
+        updateInputHolidayBanner();
+        if (!document.getElementById('view-rekap').classList.contains('hidden')) {
+          renderRekapData();
+        }
+
+        if (result && result.status === 'success') {
+          showToast(
+            `Sinkronisasi Google Calendar berhasil (${result.count || allHolidays.length} tanggal libur/cuti bersama).`,
+            'success'
+          );
+        } else {
+          showToast(
+            (result && result.message) || 'Sinkronisasi Google Calendar belum berhasil.',
+            'warning'
+          );
+        }
+      } catch (err) {
+        showToast(
+          'Gagal menyinkronkan Google Calendar (' + (err.message || 'Cek otorisasi Web App') + ').',
+          'error'
+        );
+      } finally {
+        isSyncingHolidays = false;
+        updateHolidaySyncButtonState();
+      }
+    }
+
+    /**
      * Navigasi Antar Halaman SPA
      */
     function switchView(viewId) {
@@ -1385,8 +1658,14 @@
 
       const jumlahHari = hitungJumlahHari(startDate, endDate);
       const rentangLabel = formatRentangTanggalIndonesia(startDate, endDate);
+      const overlappingHolidays = getHolidaysInRange(startDate, endDate);
+      const holidayNoteHtml = overlappingHolidays.length > 0
+        ? `<div class="mt-1.5 pt-1.5 border-t border-amber-200/80 text-[11px] text-rose-700 font-medium">
+            Mencakup <strong>${formatAngka(overlappingHolidays.length)} hari</strong> libur/cuti bersama: ${overlappingHolidays.map((h) => `${escapeHtml(formatTanggalRingkas(h.tanggal))} (${escapeHtml(h.nama)})`).join(', ')}
+          </div>`
+        : '';
       previewEl.className = 'mt-3 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900';
-      previewEl.innerHTML = `Total: <strong>${formatAngka(jumlahHari)} hari</strong> tidak masuk kerja (${escapeHtml(rentangLabel)})`;
+      previewEl.innerHTML = `Total: <strong>${formatAngka(jumlahHari)} hari</strong> tidak masuk kerja (${escapeHtml(rentangLabel)})${holidayNoteHtml}`;
     }
 
     /**
@@ -1553,6 +1832,7 @@
         dateInput.value = getTodayISO();
       }
       labelEl.textContent = formatTanggalIndonesia(dateInput.value);
+      updateInputHolidayBanner();
     }
 
     function handleTanggalChange() {
@@ -2290,6 +2570,33 @@
     }
 
     /**
+     * Membaca Data Hari Libur Langsung dari tab HariLibur via gviz Endpoint (Fallback)
+     */
+    async function fetchHolidaysFromPublicSheetFallback() {
+      const parsed = await queryGoogleSheetTable(HOLIDAY_SHEET_NAME);
+      const cols = (parsed && parsed.table && parsed.table.cols) || [];
+      const rows = (parsed && parsed.table && parsed.table.rows) || [];
+
+      // Hindari salah baca apabila tab HariLibur belum dibuat dan gviz mengembalikan tab Kinerja
+      if (cols.length >= 3 && cols[2] && cols[2].label && cols[2].label !== 'Kategori') {
+        return [];
+      }
+
+      return rows
+        .map((r) => {
+          const c = r.c || [];
+          const getVal = (idx) => (c[idx] && c[idx].v !== null && c[idx].v !== undefined ? String(c[idx].v).trim() : '');
+          return {
+            tanggal: normalizeGvizDate(c[0]),
+            nama: getVal(1),
+            kategori: getVal(2) || 'Libur Nasional',
+            sumber: getVal(3) || 'Google Calendar',
+          };
+        })
+        .filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.tanggal) && item.nama);
+    }
+
+    /**
      * Menggabungkan array remote dengan array lokal ketika masih ada item tertunda di antrean
      */
     function mergeRemoteAndLocalById(remoteArr, localArr) {
@@ -2328,6 +2635,8 @@
         const mode = getConnectionMode();
         let remoteRecords = null;
         let remoteIzinRecords = null;
+        let remoteHolidays = null;
+        let remoteHolidayMeta = null;
 
         if (mode === 'apps_script_native') {
           await flushPendingQueue();
@@ -2339,6 +2648,8 @@
           });
           remoteRecords = Array.isArray(bundle.data) ? bundle.data : [];
           remoteIzinRecords = Array.isArray(bundle.izinData) ? bundle.izinData : [];
+          if (Array.isArray(bundle.holidayData)) remoteHolidays = bundle.holidayData;
+          if (bundle.holidayMeta) remoteHolidayMeta = bundle.holidayMeta;
         } else if (mode === 'apps_script_url') {
           await flushPendingQueue();
           const activeUrl = getActiveWebAppUrl();
@@ -2348,12 +2659,16 @@
             if (json && json.status === 'success') {
               if (Array.isArray(json.data)) remoteRecords = json.data;
               if (Array.isArray(json.izinData)) remoteIzinRecords = json.izinData;
+              if (Array.isArray(json.holidayData)) remoteHolidays = json.holidayData;
+              if (json.holidayMeta) remoteHolidayMeta = json.holidayMeta;
             }
           } catch (fetchErr) {
             const jsonpRes = await sendJsonpRequest(`${activeUrl}?action=read`, 15000);
             if (jsonpRes && jsonpRes.status === 'success') {
               if (Array.isArray(jsonpRes.data)) remoteRecords = jsonpRes.data;
               if (Array.isArray(jsonpRes.izinData)) remoteIzinRecords = jsonpRes.izinData;
+              if (Array.isArray(jsonpRes.holidayData)) remoteHolidays = jsonpRes.holidayData;
+              if (jsonpRes.holidayMeta) remoteHolidayMeta = jsonpRes.holidayMeta;
             }
           }
         } else {
@@ -2363,6 +2678,11 @@
             remoteIzinRecords = await fetchIzinFromPublicSheetFallback();
           } catch (izinErr) {
             remoteIzinRecords = null;
+          }
+          try {
+            remoteHolidays = await fetchHolidaysFromPublicSheetFallback();
+          } catch (holidayErr) {
+            remoteHolidays = null;
           }
         }
 
@@ -2384,10 +2704,18 @@
           saveLocalIzinRecords(allIzinRecords);
         }
 
+        if (Array.isArray(remoteHolidays) || remoteHolidayMeta) {
+          saveLocalHolidays(remoteHolidays, remoteHolidayMeta);
+        }
+
         if (mode === 'unlinked') {
           setSyncBadgeState('default', 'Buka Lewat Web App');
         } else {
           setSyncBadgeState('synced', 'Tersinkronisasi');
+        }
+
+        if (!document.getElementById('view-input').classList.contains('hidden')) {
+          updateInputHolidayBanner();
         }
 
         if (shouldRenderRekap || !document.getElementById('view-rekap').classList.contains('hidden')) {
@@ -2725,11 +3053,15 @@
           const isWfh = d.status === 'WFH';
           const isSelected = rekapSelectedDayFilter === d.iso;
           const isToday = d.iso === todayIso;
+          const holiday = getHolidayInfo(d.iso);
+          const holidayToken = holiday ? getHolidayStyleTokens(holiday.kategori) : null;
           const tglNum = Number(d.iso.split('-')[2]);
           const spanClass = idx === 4 ? 'col-span-2 sm:col-span-1 ' : '';
 
           let cardClasses = `${spanClass}group rounded-xl border px-2.5 py-2 text-left transition cursor-pointer flex flex-col gap-1 min-w-0 `;
-          if (isSelected) {
+          if (holiday) {
+            cardClasses += isSelected ? holidayToken.stripSelected : holidayToken.stripIdle;
+          } else if (isSelected) {
             cardClasses += isWfh
               ? 'bg-blue-600 text-white border-blue-600 shadow-sm ring-2 ring-blue-300/70'
               : 'bg-emerald-600 text-white border-emerald-600 shadow-sm ring-2 ring-emerald-300/70';
@@ -2745,11 +3077,13 @@
 
           const badgeClasses = isSelected
             ? 'bg-white/20 text-white'
-            : isWfh
-              ? 'bg-blue-100 text-blue-800'
-              : 'bg-emerald-100 text-emerald-800';
+            : holiday
+              ? holidayToken.stripBadge
+              : isWfh
+                ? 'bg-blue-100 text-blue-800'
+                : 'bg-emerald-100 text-emerald-800';
 
-          const subTextClass = isSelected ? 'text-white/85' : 'text-slate-500';
+          const subTextClass = isSelected ? 'text-white/85' : (holiday ? 'text-slate-600' : 'text-slate-500');
           const dotsHtml = (izinCount > 0 || sakitCount > 0)
             ? `<span class="inline-flex items-center gap-0.5 ml-auto shrink-0">
                 ${izinCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-orange-200' : 'bg-orange-500'}" title="${izinCount} Izin"></span>` : ''}
@@ -2757,24 +3091,35 @@
               </span>`
             : '';
 
+          const titleTooltip = holiday
+            ? `${getNamaHariIndonesia(d.iso)}, ${formatTanggalPendekIndonesia(d.iso)} (${d.status}) • ${holiday.kategori}: ${holiday.nama}`
+            : `${getNamaHariIndonesia(d.iso)}, ${formatTanggalPendekIndonesia(d.iso)} (${d.status})`;
+
+          const holidayTagHtml = holiday
+            ? `<div class="text-[10px] font-bold leading-tight truncate ${isSelected ? 'text-white' : (holiday.kategori === 'Cuti Bersama' ? 'text-amber-800' : (holiday.kategori === 'Libur Kantor' ? 'text-indigo-800' : 'text-rose-700'))}" title="${escapeHtml(holiday.kategori + ': ' + holiday.nama)}">
+                ${escapeHtml(holiday.nama)}
+              </div>`
+            : '';
+
           return `
             <button
               type="button"
               onclick="setRekapDayFilter('${d.iso}')"
-              title="${escapeHtml(getNamaHariIndonesia(d.iso))}, ${escapeHtml(formatTanggalPendekIndonesia(d.iso))} (${d.status})"
+              title="${escapeHtml(titleTooltip)}"
               class="${cardClasses}"
             >
               <div class="flex flex-wrap items-center justify-between gap-1">
                 <span class="text-[11px] sm:text-xs font-bold leading-tight">
                   ${d.dayName} <span class="${isSelected ? 'text-white/90' : 'text-slate-500'} font-semibold tabular-nums">${tglNum}</span>
                 </span>
-                <span class="inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${badgeClasses}">${d.status}</span>
+                <span class="inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${badgeClasses}">${holiday ? escapeHtml(holiday.kategori === 'Cuti Bersama' ? 'Cuti' : 'Libur') : d.status}</span>
               </div>
+              ${holidayTagHtml}
               <div class="flex flex-wrap items-center gap-1 min-w-0">
                 <span class="text-[10px] sm:text-[11px] font-semibold leading-tight tabular-nums ${kinerjaCount === 0 && izinCount === 0 && sakitCount === 0 ? (isSelected ? 'text-white/60' : 'text-slate-400') : subTextClass}">
                   ${kinerjaCount} aktivitas
                 </span>
-                ${isToday ? `<span class="inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded leading-none ${isSelected ? 'bg-white/25 text-white' : (isWfh ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white')}">Hari Ini</span>` : ''}
+                ${isToday ? `<span class="inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded leading-none ${isSelected ? 'bg-white/25 text-white' : (holiday ? holidayToken.bannerIcon : (isWfh ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white'))}">Hari Ini</span>` : ''}
                 ${dotsHtml}
               </div>
             </button>
@@ -2953,6 +3298,10 @@
           const isToday = dayIso === todayIso;
           const hariNama = getNamaHariIndonesia(dayIso);
           const tglRingkas = formatTanggalRingkas(dayIso);
+          const holiday = getHolidayInfo(dayIso);
+          const holidayToken = holiday ? getHolidayStyleTokens(holiday.kategori) : null;
+          const activeDayHeaderBg = holiday ? holidayToken.headerBg : dayHeaderBg;
+          const activeDayTitleColor = holiday ? holidayToken.headerText : dayTitleColor;
 
           let dUsulan = 0;
           let dArsip = 0;
@@ -3008,7 +3357,11 @@
           });
 
           const rowsContentHtml = dayRows.length === 0
-            ? `<div class="px-3.5 py-2.5 text-[11px] text-slate-400 italic">Belum ada pencatatan pada hari ini.</div>`
+            ? (holiday
+                ? `<div class="px-3.5 py-2.5 text-[11px] font-medium ${holiday.kategori === 'Cuti Bersama' ? 'text-amber-800/90' : (holiday.kategori === 'Libur Kantor' ? 'text-indigo-800/90' : 'text-rose-700/90')} italic">
+                    Tidak ada aktivitas — ${escapeHtml(holiday.kategori)}: ${escapeHtml(holiday.nama)}.
+                  </div>`
+                : `<div class="px-3.5 py-2.5 text-[11px] text-slate-400 italic">Belum ada pencatatan pada hari ini.</div>`)
             : `<div class="divide-y divide-slate-100">${pegawaiGroups
                 .map((group) => {
                   const pStyle = getPegawaiStyle(group.pegawai);
@@ -3089,7 +3442,7 @@
                         <span class="w-6 h-6 rounded-lg border text-[10px] font-bold flex items-center justify-center shrink-0 ${pStyle.avatar}">${escapeHtml(initial)}</span>
                         <span class="text-xs font-bold text-slate-900">${escapeHtml(group.pegawai)}</span>
                       </div>
-                      <div class="mt-1.5 ml-3 pl-2.5 border-l-2 ${pStyle.line} space-y-1">
+                      <div class="mt-1.5 ml-3 pl-3 border-l-2 ${pStyle.line} space-y-1">
                         ${itemsHtml}
                       </div>
                     </div>
@@ -3097,12 +3450,20 @@
                 })
                 .join('')}</div>`;
 
+          const holidayPillHtml = holiday
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border leading-tight ${holidayToken.pill}">
+                <span class="w-1.5 h-1.5 rounded-full ${holidayToken.dot} shrink-0"></span>
+                <span>${escapeHtml(holiday.kategori)}: ${escapeHtml(holiday.nama)}</span>
+              </span>`
+            : '';
+
           return `
             <div>
-              <div class="px-3 py-1.5 ${dayHeaderBg} border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-[11px] font-bold ${dayTitleColor}">${escapeHtml(hariNama)}, ${escapeHtml(tglRingkas)}</span>
-                  ${isToday ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${todayBadgeCls} shrink-0">Hari Ini</span>` : ''}
+              <div class="px-3 py-1.5 ${activeDayHeaderBg} border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="text-[11px] font-bold ${activeDayTitleColor}">${escapeHtml(hariNama)}, ${escapeHtml(tglRingkas)}</span>
+                  ${isToday ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${holiday ? holidayToken.bannerIcon : todayBadgeCls} shrink-0">Hari Ini</span>` : ''}
+                  ${holidayPillHtml}
                 </div>
                 ${headerRight}
               </div>
@@ -3376,12 +3737,27 @@
 
       const wfhPill = document.getElementById('rekap-wfh-summary-pill');
       const wfoPill = document.getElementById('rekap-wfo-summary-pill');
+      const holidayPill = document.getElementById('rekap-holiday-summary-pill');
       const izinPill = document.getElementById('rekap-izin-summary-pill');
       const sakitPill = document.getElementById('rekap-sakit-summary-pill');
       const totalRowsBadge = document.getElementById('rekap-total-rows');
 
       if (wfhPill) wfhPill.textContent = `WFH: ${formatAngka(visibleWfhRows.length)}`;
       if (wfoPill) wfoPill.textContent = `WFO: ${formatAngka(visibleWfoRows.length)}`;
+
+      if (holidayPill) {
+        const weekDayIsos = rekapSelectedDayFilter
+          ? [rekapSelectedDayFilter]
+          : [weekBundle.monday, weekBundle.tuesday, weekBundle.wednesday, weekBundle.thursday, weekBundle.friday];
+        const weekHolidays = weekDayIsos.map((iso) => getHolidayInfo(iso)).filter(Boolean);
+        if (weekHolidays.length > 0) {
+          holidayPill.textContent = `Libur/Cuti: ${formatAngka(weekHolidays.length)} hari`;
+          holidayPill.title = weekHolidays.map((h) => `${formatTanggalRingkas(h.tanggal)}: ${h.nama} (${h.kategori})`).join(' • ');
+          holidayPill.classList.remove('hidden');
+        } else {
+          holidayPill.classList.add('hidden');
+        }
+      }
 
       if (izinPill) {
         if (weekIzinDays > 0) {
@@ -3424,6 +3800,7 @@
         'rekap-wfo-foot',
         'rekap-wfo-count'
       );
+      updateHolidaySyncButtonState();
     }
 
     /**
@@ -3432,6 +3809,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       allRecords = loadLocalRecords();
       allIzinRecords = loadLocalIzinRecords();
+      loadLocalHolidays();
+      updateHolidaySyncButtonState();
       syncFromDatabase(false, false);
 
       // Tutup popup modal dengan tombol Escape
