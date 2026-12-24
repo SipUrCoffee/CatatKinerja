@@ -108,25 +108,6 @@
       opacity: 0.55;
     }
 
-    /* =====================================================================
-       HEADER HALAMAN UTAMA (OPACITY LATAR 10%)
-       Menjadikan latar header sangat transparan di atas peta Indonesia
-       dengan tetap menjaga keterbacaan teks serta tombol kontrol.
-    ====================================================================== */
-    #app-header {
-      background-color: rgba(255, 255, 255, 0.10);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      border-color: rgba(148, 163, 184, 0.25);
-    }
-
-    html.dark #app-header {
-      background-color: rgba(15, 23, 42, 0.10);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      border-color: rgba(148, 163, 184, 0.20);
-    }
-
     /* Efek permukaan semi-transparan agar peta Indonesia tampak harmonis di belakang kartu */
     .surface-card {
       background-color: rgba(255, 255, 255, 0.88);
@@ -562,77 +543,64 @@
 
   <!-- =====================================================================
        TOAST NOTIFICATION CONTAINER (Pengganti alert() yang modern & non-blocking)
+       Diposisikan sedikit di bawah baris kontrol kanan atas agar tidak menutupi tombol
   ====================================================================== -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed top-16 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- =====================================================================
-       HEADER APLIKASI UTAMA (OPACITY LATAR 10%)
-       Otomatis disembunyikan saat pengguna masuk ke halaman Admin.
+       KONTROL POJOK KANAN ATAS HALAMAN UTAMA (TANPA HEADER)
+       Header telah dihapus; hanya menyisakan tombol Dark/Light Mode, tombol
+       Admin, dan informasi status sinkronisasi. Disembunyikan saat di Admin.
   ====================================================================== -->
-  <header id="app-header" class="border-b sticky top-0 z-30 transition-colors">
-    <div id="header-inner" class="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <!-- Identitas Aplikasi -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Sistem Pencatatan Kinerja</h1>
-        </div>
-      </div>
+  <div id="app-top-controls" class="relative z-30 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 pt-3.5 sm:pt-4 flex items-center justify-end">
+    <div id="header-controls-slot" class="flex flex-wrap items-center justify-end gap-2">
+      <!-- Tombol Toggle Dark / Light Mode (Default: Light Mode, dipindah otomatis ke Header Admin saat view-admin aktif) -->
+      <button
+        type="button"
+        id="btn-theme-toggle"
+        onclick="toggleThemeMode()"
+        aria-label="Ubah tema tampilan"
+        title="Beralih ke Dark Mode"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer shadow-sm"
+      >
+        <!-- Ikon Bulan (muncul saat Light Mode) -->
+        <svg id="icon-theme-moon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+        <!-- Ikon Matahari (muncul saat Dark Mode) -->
+        <svg id="icon-theme-sun" xmlns="http://www.w3.org/2000/svg" class="hidden w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <span id="text-theme-toggle" class="hidden sm:inline">Dark</span>
+      </button>
 
-      <!-- Kontrol Header: Toggle Dark/Light Mode, Akses Admin & Status Sinkronisasi -->
-      <div id="header-controls-slot" class="flex flex-wrap items-center justify-end gap-2">
-        <!-- Tombol Toggle Dark / Light Mode (Default: Light Mode, dipindah otomatis ke Header Admin saat view-admin aktif) -->
-        <button
-          type="button"
-          id="btn-theme-toggle"
-          onclick="toggleThemeMode()"
-          aria-label="Ubah tema tampilan"
-          title="Beralih ke Dark Mode"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer"
-        >
-          <!-- Ikon Bulan (muncul saat Light Mode) -->
-          <svg id="icon-theme-moon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
-          <!-- Ikon Matahari (muncul saat Dark Mode) -->
-          <svg id="icon-theme-sun" xmlns="http://www.w3.org/2000/svg" class="hidden w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <span id="text-theme-toggle" class="hidden sm:inline">Dark</span>
-        </button>
+      <button
+        type="button"
+        id="header-admin-btn"
+        onclick="handleHeaderAdminClick()"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer shadow-sm"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <span id="header-admin-btn-text">Admin</span>
+      </button>
 
-        <button
-          type="button"
-          id="header-admin-btn"
-          onclick="handleHeaderAdminClick()"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-          <span id="header-admin-btn-text">Admin</span>
-        </button>
-
-        <!-- Badge Status Sinkronisasi (dipindah otomatis ke Header Admin saat view-admin aktif) -->
-        <div
-          id="db-status-badge"
-          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200"
-        >
-          <span id="db-status-dot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
-          <span id="db-status-text">Menghubungkan...</span>
-        </div>
+      <!-- Badge Status Sinkronisasi (dipindah otomatis ke Header Admin saat view-admin aktif) -->
+      <div
+        id="db-status-badge"
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200 shadow-sm"
+      >
+        <span id="db-status-dot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+        <span id="db-status-text">Menghubungkan...</span>
       </div>
     </div>
-  </header>
+  </div>
 
   <!-- =====================================================================
        HEADER KHUSUS HALAMAN ADMIN + TAB MENU KOMPAK DI BAWAH HEADER
-       Menggantikan header utama saat di halaman Admin, sekaligus memuat
-       fitur Dark/Light Mode, Informasi Sinkronisasi, Tanggal & Jam, Beranda,
+       Tampil saat pengguna masuk ke halaman Admin, sekaligus memuat fitur
+       Dark/Light Mode, Informasi Sinkronisasi, Tanggal & Jam, Beranda,
        Logout Admin, serta bar tab menu horizontal berukuran ringkas.
   ====================================================================== -->
   <header id="admin-header" class="hidden surface-card border-b border-slate-200 relative md:sticky md:top-0 z-30 shadow-sm">
@@ -769,13 +737,14 @@
   <!-- =====================================================================
        KONTEN UTAMA (MULTI-HALAMAN SPA - STRETCH PENUH MENGIKUTI DISPLAY)
   ====================================================================== -->
-  <main id="main-container" class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-5 sm:py-7">
+  <main id="main-container" class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 pt-2 pb-6 sm:pt-3 sm:pb-7">
 
     <!-- ===================================================================
          HALAMAN PERTAMA: JUDUL, TANGGAL & JAM, SERTA 2 TOMBOL LINGKARAN HOVERING
+         Diposisikan sekitar 30% lebih tinggi dari posisi tengah semula.
     ==================================================================== -->
     <section id="view-home" class="animate-fade-in w-full">
-      <div class="w-full min-h-[calc(100vh-9.5rem)] flex flex-col items-center justify-center text-center py-6 sm:py-10">
+      <div class="w-full min-h-[calc(100vh-5.5rem)] flex flex-col items-center justify-start text-center pt-[8vh] sm:pt-[9vh] lg:pt-[11vh] pb-8 sm:pb-10">
         <!-- Judul Utama & Informasi Tanggal / Jam Tepat di Bawahnya -->
         <div class="max-w-2xl mx-auto px-2">
           <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900">
@@ -798,7 +767,7 @@
           </div>
         </div>
 
-        <!-- Dua Tombol Lingkaran Hovering di Tengah Halaman -->
+        <!-- Dua Tombol Lingkaran Hovering -->
         <div class="mt-10 sm:mt-14 flex flex-row items-center justify-center gap-5 sm:gap-12 lg:gap-16">
           <!-- Tombol Lingkaran Kiri (Hijau): Catat Kinerja -->
           <div class="hover-orb-left">
@@ -2397,10 +2366,10 @@
 
       if (headerBtn && headerText) {
         if (isAdminAuthenticated) {
-          headerBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition cursor-pointer';
+          headerBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition cursor-pointer shadow-sm';
           headerText.textContent = 'Panel Admin';
         } else {
-          headerBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer';
+          headerBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer shadow-sm';
           headerText.textContent = 'Admin';
         }
       }
@@ -2653,7 +2622,7 @@
     }
 
     /**
-     * Memperbarui Tampilan Badge Status Sinkronisasi pada Header
+     * Memperbarui Tampilan Badge Status Sinkronisasi
      */
     function setSyncBadgeState(state, text) {
       const badge = document.getElementById('db-status-badge');
@@ -2662,7 +2631,7 @@
       if (!badge || !dot || !label) return;
 
       label.textContent = text;
-      badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition';
+      badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border shadow-sm transition';
       dot.className = 'w-2 h-2 rounded-full';
 
       if (state === 'synced') {
@@ -3281,7 +3250,7 @@
     }
 
     /**
-     * Navigasi Antar Halaman SPA (Otomatis menukar header halaman saat mode Admin)
+     * Navigasi Antar Halaman SPA (Menukar kontrol kanan atas halaman utama dengan header Admin)
      */
     function switchView(viewId) {
       ['view-home', 'view-input', 'view-admin'].forEach((id) => {
@@ -3292,10 +3261,10 @@
       });
 
       const isAdminView = viewId === 'view-admin';
-      const appHeader = document.getElementById('app-header');
+      const appTopControls = document.getElementById('app-top-controls');
       const adminHeader = document.getElementById('admin-header');
 
-      if (appHeader) appHeader.classList.toggle('hidden', isAdminView);
+      if (appTopControls) appTopControls.classList.toggle('hidden', isAdminView);
       if (adminHeader) adminHeader.classList.toggle('hidden', !isAdminView);
 
       relocateSharedHeaderControls(isAdminView);
