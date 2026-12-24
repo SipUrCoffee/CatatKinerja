@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Pencatatan Kinerja Pegawai</title>
+  <!-- Skrip Inisialisasi Awal Tema: Default selalu Light Mode (mencegah kedipan tema) -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('kinerja_theme_mode_v1');
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {
+        // Jika penyimpanan lokal dibatasi, tetap gunakan default Light Mode
+      }
+    })();
+  </script>
   <!-- Tailwind CSS CDN (v3) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -12,6 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -22,10 +38,87 @@
     };
   </script>
   <style>
+    :root {
+      color-scheme: light;
+    }
+
+    html.dark {
+      color-scheme: dark;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
       background-color: #f8fafc;
       color: #1e293b;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    html.dark body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+
+    /* =====================================================================
+       LATAR BELAKANG PETA INDONESIA (OPACITY 50%)
+       Otomatis menyesuaikan warna dengan Light / Dark Mode
+    ====================================================================== */
+    #indonesia-map-bg {
+      opacity: 0.5;
+    }
+
+    #indonesia-map-svg .map-land {
+      fill: url(#id-map-gradient-light);
+      stroke: #047857;
+      stroke-width: 0.7;
+      stroke-opacity: 0.45;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      transition: fill 0.3s ease, stroke 0.3s ease;
+    }
+
+    #indonesia-map-svg .map-equator {
+      stroke: #0f766e;
+      stroke-opacity: 0.35;
+      stroke-width: 1;
+      stroke-dasharray: 6 6;
+    }
+
+    #indonesia-map-svg .map-equator-label {
+      fill: #0f766e;
+      opacity: 0.55;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    html.dark #indonesia-map-svg .map-land {
+      fill: url(#id-map-gradient-dark);
+      stroke: #5eead4;
+      stroke-width: 0.7;
+      stroke-opacity: 0.52;
+    }
+
+    html.dark #indonesia-map-svg .map-equator {
+      stroke: #5eead4;
+      stroke-opacity: 0.32;
+    }
+
+    html.dark #indonesia-map-svg .map-equator-label {
+      fill: #99f6e4;
+      opacity: 0.55;
+    }
+
+    /* Efek permukaan semi-transparan agar peta Indonesia tampak harmonis di belakang kartu */
+    .surface-card {
+      background-color: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+    }
+
+    html.dark .surface-card {
+      background-color: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
     }
 
     @keyframes fadeSlideIn {
@@ -80,7 +173,7 @@
       cursor: pointer;
     }
 
-    /* Sembunyikan scrollbar horizontal pada deretan filter chip & tab menu di layar sempit */
+    /* Sembunyikan scrollbar horizontal pada deretan filter chip di layar sempit */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -88,9 +181,322 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    /* =====================================================================
+       ADAPTASI DARK MODE MENYELURUH (Statis & Konten Dinamis JavaScript)
+       Menghindari selector yang bentrok dengan warna solid (seperti -500/-600)
+    ====================================================================== */
+    /* Permukaan dasar kartu, header, tabel & modal */
+    html.dark .bg-white,
+    html.dark .bg-white\/85,
+    html.dark .bg-white\/88,
+    html.dark .bg-white\/90,
+    html.dark .bg-white\/92,
+    html.dark .bg-white\/95 {
+      background-color: rgba(15, 23, 42, 0.88);
+    }
+
+    html.dark #modal-admin-login > div,
+    html.dark #modal-confirm-delete-kb > div,
+    html.dark #modal-confirm-delete-izin > div,
+    html.dark #modal-izin-sakit > div,
+    html.dark #modal-sukses-simpan > div {
+      background-color: #0f172a;
+      border-color: #334155;
+    }
+
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/90 {
+      background-color: rgba(30, 41, 59, 0.78);
+    }
+
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/80 {
+      background-color: rgba(30, 41, 59, 0.9);
+    }
+
+    /* Wadah pembungkus 2 panel WFH/WFO agar sedikit lebih dalam dari permukaan kartu */
+    html.dark .bg-slate-100\/70 {
+      background-color: rgba(2, 6, 23, 0.48);
+    }
+
+    html.dark .bg-slate-200,
+    html.dark .bg-slate-200\/70,
+    html.dark .bg-slate-200\/80 {
+      background-color: rgba(51, 65, 85, 0.85);
+    }
+
+    html.dark .bg-slate-300 {
+      background-color: #475569;
+    }
+
+    /* Kontrol input, select, dan textarea */
+    html.dark input:not([type="checkbox"]):not([type="radio"]),
+    html.dark select,
+    html.dark textarea {
+      background-color: #1e293b;
+      color: #f1f5f9;
+      border-color: #334155;
+    }
+
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #94a3b8;
+    }
+
+    html.dark input:disabled,
+    html.dark select:disabled,
+    html.dark textarea:disabled {
+      background-color: rgba(15, 23, 42, 0.75);
+      color: #94a3b8;
+    }
+
+    /* Tipografi slate */
+    html.dark .text-slate-900 { color: #f8fafc; }
+    html.dark .text-slate-800 { color: #e2e8f0; }
+    html.dark .text-slate-700 { color: #cbd5e1; }
+    html.dark .text-slate-600 { color: #94a3b8; }
+    html.dark .text-slate-500 { color: #94a3b8; }
+    html.dark .text-slate-400 { color: #64748b; }
+
+    /* Garis batas & pemisah slate */
+    html.dark .border-slate-100 { border-color: #1e293b; }
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/70,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/90 { border-color: #334155; }
+    html.dark .border-slate-300 { border-color: #475569; }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b; }
+    html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #334155; }
+
+    /* Palet Semantik: Emerald */
+    html.dark .bg-emerald-50,
+    html.dark [class*="bg-emerald-50/"] { background-color: rgba(6, 78, 59, 0.36); }
+    html.dark .bg-emerald-100,
+    html.dark [class*="bg-emerald-100/"] { background-color: rgba(6, 95, 70, 0.45); }
+    html.dark .text-emerald-950,
+    html.dark .text-emerald-900 { color: #d1fae5; }
+    html.dark .text-emerald-800 { color: #a7f3d0; }
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-600 { color: #34d399; }
+    html.dark .border-emerald-100,
+    html.dark .border-emerald-200,
+    html.dark [class*="border-emerald-200/"] { border-color: rgba(52, 211, 153, 0.32); }
+    html.dark .border-emerald-300,
+    html.dark .border-emerald-400 { border-color: rgba(52, 211, 153, 0.5); }
+
+    /* Palet Semantik: Blue */
+    html.dark .bg-blue-50,
+    html.dark [class*="bg-blue-50/"] { background-color: rgba(30, 58, 138, 0.34); }
+    html.dark .bg-blue-100,
+    html.dark [class*="bg-blue-100/"] { background-color: rgba(30, 64, 175, 0.44); }
+    html.dark .text-blue-950,
+    html.dark .text-blue-900 { color: #dbeafe; }
+    html.dark .text-blue-800 { color: #bfdbfe; }
+    html.dark .text-blue-700,
+    html.dark .text-blue-600 { color: #60a5fa; }
+    html.dark .border-blue-200,
+    html.dark [class*="border-blue-200/"],
+    html.dark .border-blue-300 { border-color: rgba(96, 165, 250, 0.35); }
+
+    /* Palet Semantik: Indigo */
+    html.dark .bg-indigo-50,
+    html.dark [class*="bg-indigo-50/"] { background-color: rgba(49, 46, 129, 0.36); }
+    html.dark .bg-indigo-100 { background-color: rgba(55, 48, 163, 0.45); }
+    html.dark .text-indigo-950,
+    html.dark .text-indigo-900 { color: #e0e7ff; }
+    html.dark .text-indigo-800 { color: #c7d2fe; }
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-600 { color: #818cf8; }
+    html.dark .border-indigo-100,
+    html.dark .border-indigo-200,
+    html.dark [class*="border-indigo-200/"],
+    html.dark .border-indigo-300 { border-color: rgba(129, 140, 248, 0.35); }
+
+    /* Palet Semantik: Sky */
+    html.dark .bg-sky-50,
+    html.dark [class*="bg-sky-50/"] { background-color: rgba(12, 74, 110, 0.36); }
+    html.dark .text-sky-900,
+    html.dark .text-sky-800 { color: #bae6fd; }
+    html.dark .text-sky-700,
+    html.dark .text-sky-600 { color: #38bdf8; }
+    html.dark .border-sky-100,
+    html.dark .border-sky-200,
+    html.dark [class*="border-sky-200/"] { border-color: rgba(56, 189, 248, 0.35); }
+
+    /* Palet Semantik: Amber */
+    html.dark .bg-amber-50,
+    html.dark [class*="bg-amber-50/"] { background-color: rgba(120, 53, 15, 0.32); }
+    html.dark .bg-amber-100,
+    html.dark [class*="bg-amber-100/"] { background-color: rgba(146, 64, 14, 0.44); }
+    html.dark .text-amber-950,
+    html.dark .text-amber-900 { color: #fef3c7; }
+    html.dark .text-amber-800,
+    html.dark [class*="text-amber-800/"] { color: #fde68a; }
+    html.dark .text-amber-700,
+    html.dark .text-amber-600 { color: #fbbf24; }
+    html.dark .border-amber-100,
+    html.dark .border-amber-200,
+    html.dark [class*="border-amber-200/"],
+    html.dark .border-amber-300 { border-color: rgba(251, 191, 36, 0.35); }
+
+    /* Palet Semantik: Orange */
+    html.dark .bg-orange-50,
+    html.dark [class*="bg-orange-50/"] { background-color: rgba(124, 45, 18, 0.34); }
+    html.dark .bg-orange-100 { background-color: rgba(154, 52, 18, 0.44); }
+    html.dark .text-orange-950,
+    html.dark .text-orange-900 { color: #ffedd5; }
+    html.dark .text-orange-800 { color: #fed7aa; }
+    html.dark .text-orange-700,
+    html.dark .text-orange-600 { color: #fb923c; }
+    html.dark .border-orange-200,
+    html.dark [class*="border-orange-200/"] { border-color: rgba(251, 146, 60, 0.35); }
+
+    /* Palet Semantik: Rose */
+    html.dark .bg-rose-50,
+    html.dark [class*="bg-rose-50/"] { background-color: rgba(136, 19, 55, 0.32); }
+    html.dark .bg-rose-100,
+    html.dark [class*="bg-rose-100/"] { background-color: rgba(159, 18, 57, 0.44); }
+    html.dark .text-rose-950,
+    html.dark .text-rose-900 { color: #ffe4e6; }
+    html.dark .text-rose-800 { color: #fecdd3; }
+    html.dark .text-rose-700,
+    html.dark [class*="text-rose-700/"],
+    html.dark .text-rose-600 { color: #fb7185; }
+    html.dark .border-rose-200,
+    html.dark [class*="border-rose-200/"],
+    html.dark .border-rose-300 { border-color: rgba(251, 113, 133, 0.35); }
+
+    /* Palet Semantik: Purple */
+    html.dark .bg-purple-50,
+    html.dark [class*="bg-purple-50/"] { background-color: rgba(88, 28, 135, 0.34); }
+    html.dark .bg-purple-100 { background-color: rgba(107, 33, 168, 0.44); }
+    html.dark .text-purple-950,
+    html.dark .text-purple-900 { color: #f3e8ff; }
+    html.dark .text-purple-800 { color: #e9d5ff; }
+    html.dark .text-purple-700,
+    html.dark .text-purple-600 { color: #c084fc; }
+    html.dark .border-purple-200,
+    html.dark [class*="border-purple-200/"] { border-color: rgba(192, 132, 252, 0.35); }
+
+    /* Palet Avatar Pegawai: Violet, Cyan, Teal */
+    html.dark .bg-violet-100 { background-color: rgba(91, 33, 182, 0.4); }
+    html.dark .text-violet-800 { color: #ddd6fe; }
+    html.dark .border-violet-200 { border-color: rgba(167, 139, 250, 0.38); }
+
+    html.dark .bg-cyan-100 { background-color: rgba(21, 94, 117, 0.4); }
+    html.dark .text-cyan-800 { color: #a5f3fc; }
+    html.dark .border-cyan-200 { border-color: rgba(34, 211, 238, 0.38); }
+
+    html.dark .bg-teal-100 { background-color: rgba(17, 94, 89, 0.4); }
+    html.dark .text-teal-800 { color: #99f6e4; }
+    html.dark .border-teal-200 { border-color: rgba(45, 212, 191, 0.38); }
+
+    /* Efek hover di Dark Mode */
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-50\/90:hover { background-color: rgba(51, 65, 85, 0.55); }
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover,
+    html.dark .hover\:bg-slate-200\/70:hover { background-color: rgba(51, 65, 85, 0.85); }
+    html.dark .hover\:bg-rose-50:hover,
+    html.dark .hover\:bg-rose-50\/75:hover,
+    html.dark .hover\:bg-rose-100:hover { background-color: rgba(159, 18, 57, 0.56); }
+    html.dark .hover\:bg-amber-50:hover,
+    html.dark .hover\:bg-amber-100\/80:hover { background-color: rgba(146, 64, 14, 0.56); }
+    html.dark .hover\:bg-orange-50\/75:hover { background-color: rgba(154, 52, 18, 0.55); }
+    html.dark .hover\:bg-purple-50\/35:hover,
+    html.dark .hover\:bg-purple-50\/75:hover { background-color: rgba(107, 33, 168, 0.46); }
+    html.dark .hover\:bg-emerald-50:hover,
+    html.dark .hover\:bg-emerald-100:hover,
+    html.dark .hover\:bg-emerald-100\/80:hover { background-color: rgba(6, 95, 70, 0.56); }
+    html.dark .hover\:bg-blue-50\/80:hover,
+    html.dark .hover\:bg-blue-100\/80:hover { background-color: rgba(30, 64, 175, 0.52); }
+    html.dark .hover\:bg-indigo-100\/80:hover { background-color: rgba(55, 48, 163, 0.52); }
+    html.dark .hover\:text-slate-900:hover { color: #ffffff; }
+    html.dark .hover\:text-slate-800:hover { color: #f8fafc; }
+    html.dark .hover\:text-amber-800:hover { color: #fde68a; }
+    html.dark .group:hover .group-hover\:bg-slate-50 { background-color: rgba(51, 65, 85, 0.8); }
+    html.dark .group:hover .group-hover\:bg-emerald-100\/80 { background-color: rgba(6, 95, 70, 0.56); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+
+  <!-- =====================================================================
+       LATAR BELAKANG PETA INDONESIA (OPACITY 50% UNTUK SELURUH SISTEM)
+       Menampilkan siluet vektor bawaan secara instan (offline-ready) lalu
+       diperbarui otomatis dengan batas provinsi akurat dari GeoJSON Indonesia.
+  ====================================================================== -->
+  <div
+    id="indonesia-map-bg"
+    aria-hidden="true"
+    class="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden flex items-center justify-center opacity-50 p-2 sm:p-4 lg:p-6"
+  >
+    <svg
+      id="indonesia-map-svg"
+      viewBox="0 0 1128 432"
+      preserveAspectRatio="xMidYMid meet"
+      class="w-full h-full"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="id-map-gradient-light" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#10b981" />
+          <stop offset="52%" stop-color="#0d9488" />
+          <stop offset="100%" stop-color="#0284c7" />
+        </linearGradient>
+        <linearGradient id="id-map-gradient-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0f766e" />
+          <stop offset="52%" stop-color="#0e7490" />
+          <stop offset="100%" stop-color="#1d4ed8" />
+        </linearGradient>
+      </defs>
+
+      <!-- Garis Khatulistiwa Halus (0° Lintang) -->
+      <line x1="0" y1="156" x2="1128" y2="156" class="map-equator" />
+      <text x="16" y="149" class="map-equator-label">0° KHATULISTIWA</text>
+
+      <!-- Layer Pulau Indonesia (Otomatis diperkaya dengan GeoJSON batas provinsi) -->
+      <g id="indonesia-map-paths">
+        <!-- Sumatera -->
+        <path class="map-land" d="M 19 23 L 40 31 L 68 48 L 101 70 L 130 92 L 166 115 L 194 128 L 214 144 L 223 180 L 238 197 L 264 216 L 269 258 L 274 298 L 254 296 L 240 298 L 214 275 L 185 247 L 160 218 L 139 179 L 122 146 L 103 114 L 74 87 L 38 56 Z" />
+        <!-- Bangka & Belitung -->
+        <path class="map-land" d="M 254 195 L 273 200 L 278 214 L 262 215 Z" />
+        <path class="map-land" d="M 294 215 L 310 216 L 312 228 L 296 229 Z" />
+        <!-- Kepulauan Riau / Batam / Bintan -->
+        <path class="map-land" d="M 218 130 L 236 128 L 239 138 L 220 140 Z" />
+        <!-- Nias & Siberut -->
+        <path class="map-land" d="M 73 128 L 83 129 L 81 144 L 71 141 Z" />
+        <path class="map-land" d="M 103 175 L 114 176 L 112 195 L 101 193 Z" />
+        <!-- Jawa -->
+        <path class="map-land" d="M 259 318 L 276 299 L 296 303 L 331 307 L 357 319 L 382 323 L 403 317 L 420 320 L 438 329 L 458 345 L 478 353 L 480 366 L 458 360 L 434 356 L 408 352 L 382 348 L 348 342 L 314 341 L 288 329 Z" />
+        <!-- Madura -->
+        <path class="map-land" d="M 439 321 L 470 324 L 469 332 L 438 329 Z" />
+        <!-- Bali & Nusa Tenggara -->
+        <path class="map-land" d="M 480 350 L 506 358 L 494 367 L 480 358 Z" />
+        <path class="map-land" d="M 516 355 L 533 355 L 530 370 L 516 367 Z" />
+        <path class="map-land" d="M 535 362 L 560 355 L 590 355 L 590 367 L 566 371 L 542 372 Z" />
+        <path class="map-land" d="M 610 362 L 642 356 L 684 355 L 679 362 L 644 369 L 610 367 Z" />
+        <path class="map-land" d="M 588 384 L 614 385 L 629 389 L 624 401 L 605 399 L 593 394 Z" />
+        <path class="map-land" d="M 698 401 L 716 385 L 732 374 L 734 384 L 718 399 L 703 403 Z" />
+        <!-- Kalimantan -->
+        <path class="map-land" d="M 348 108 L 368 119 L 408 132 L 446 124 L 487 113 L 516 79 L 554 55 L 564 78 L 564 103 L 588 132 L 568 148 L 552 168 L 535 187 L 525 215 L 518 245 L 498 246 L 482 242 L 456 239 L 413 238 L 374 226 L 358 193 L 355 156 L 348 130 Z" />
+        <!-- Sulawesi -->
+        <path class="map-land" d="M 734 116 L 722 132 L 686 144 L 650 144 L 614 156 L 614 175 L 648 175 L 694 175 L 690 190 L 655 198 L 655 211 L 672 240 L 682 266 L 664 268 L 650 254 L 644 225 L 622 226 L 619 258 L 622 288 L 598 290 L 588 260 L 586 221 L 595 194 L 607 166 L 618 141 L 631 132 L 658 131 L 682 134 L 708 123 Z" />
+        <!-- Maluku Utara (Halmahera & Morotai) -->
+        <path class="map-land" d="M 794 118 L 818 130 L 821 149 L 806 144 L 802 175 L 789 169 L 792 142 Z" />
+        <path class="map-land" d="M 806 98 L 817 100 L 815 113 L 805 111 Z" />
+        <!-- Maluku (Buru, Seram, Kai, Aru, Tanimbar) -->
+        <path class="map-land" d="M 756 233 L 782 235 L 780 247 L 758 245 Z" />
+        <path class="map-land" d="M 799 230 L 838 228 L 874 238 L 869 250 L 836 244 L 809 240 Z" />
+        <path class="map-land" d="M 944 294 L 958 292 L 961 312 L 948 314 Z" />
+        <path class="map-land" d="M 885 325 L 897 323 L 895 344 L 882 342 Z" />
+        <!-- Papua & Biak -->
+        <path class="map-land" d="M 878 178 L 916 172 L 948 175 L 958 204 L 970 235 L 992 224 L 1008 211 L 1038 204 L 1063 199 L 1094 211 L 1116 218 L 1116 374 L 1102 360 L 1076 355 L 1054 350 L 1056 326 L 1056 305 L 1032 287 L 1008 274 L 982 262 L 960 254 L 929 240 L 905 226 L 934 214 L 921 203 L 900 199 L 871 187 Z" />
+        <path class="map-land" d="M 985 174 L 1006 175 L 1003 185 L 983 184 Z" />
+      </g>
+    </svg>
+  </div>
 
   <!-- =====================================================================
        TOAST NOTIFICATION CONTAINER (Pengganti alert() yang modern & non-blocking)
@@ -98,24 +504,44 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- =====================================================================
-       HEADER APLIKASI UTAMA
+       HEADER APLIKASI UTAMA (STRETCH MENGIKUTI LEBAR PERANGKAT)
   ====================================================================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div id="header-inner" class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <header class="surface-card border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div id="header-inner" class="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Identitas Aplikasi -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Sistem Pencatatan Kinerja</h1>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Sistem Pencatatan Kinerja</h1>
         </div>
       </div>
 
-      <!-- Indikator Status Auto-Sync & Tombol Akses Admin (satu-satunya tombol Login Admin) -->
-      <div class="flex items-center gap-2">
+      <!-- Kontrol Header: Toggle Dark/Light Mode, Akses Admin & Status Sinkronisasi -->
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <!-- Tombol Toggle Dark / Light Mode (Default: Light Mode) -->
+        <button
+          type="button"
+          id="btn-theme-toggle"
+          onclick="toggleThemeMode()"
+          aria-label="Ubah tema tampilan"
+          title="Beralih ke Dark Mode"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer"
+        >
+          <!-- Ikon Bulan (muncul saat Light Mode) -->
+          <svg id="icon-theme-moon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <!-- Ikon Matahari (muncul saat Dark Mode) -->
+          <svg id="icon-theme-sun" xmlns="http://www.w3.org/2000/svg" class="hidden w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span id="text-theme-toggle" class="hidden sm:inline">Dark</span>
+        </button>
+
         <button
           type="button"
           id="header-admin-btn"
@@ -140,24 +566,27 @@
   </header>
 
   <!-- =====================================================================
-       KONTEN UTAMA (MULTI-HALAMAN SPA)
+       KONTEN UTAMA (MULTI-HALAMAN SPA - STRETCH PENUH MENGIKUTI DISPLAY)
   ====================================================================== -->
-  <main id="main-container" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+  <main id="main-container" class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 sm:py-8 lg:py-10">
 
     <!-- ===================================================================
-         HALAMAN PERTAMA: PEMILIHAN PETUGAS & KET. CUTI/SAKIT
+         HALAMAN PERTAMA: PEMILIHAN PETUGAS & KET. CUTI/SAKIT (FLUID GRID)
     ==================================================================== -->
-    <section id="view-home" class="animate-fade-in">
-      <div class="max-w-xl mx-auto">
+    <section id="view-home" class="animate-fade-in w-full">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
         <!-- Kartu Utama Pemilihan Petugas -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            Halaman Utama
+        <div class="lg:col-span-7 xl:col-span-8 surface-card rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              Halaman Utama
+            </div>
+            <h2 class="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 mb-2">Anggota Tim PIC Nana</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mb-6">Pilih nama anggota untuk memulai atau memperbarui pencatatan kinerja harian yang tersinkronisasi ke Google Spreadsheet.</p>
           </div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-5">Anggota Tim PIC Nana</h2>
 
           <!-- Dropdown Pilih Anggota -->
           <div class="space-y-4">
@@ -197,28 +626,34 @@
               </svg>
             </button>
           </div>
+        </div>
 
-          <!-- Pemisah -->
-          <div class="relative my-7">
-            <div class="absolute inset-0 flex items-center">
-              <div class="w-full border-t border-slate-200"></div>
+        <!-- Kartu Kehadiran / Ket. Cuti & Sakit -->
+        <div class="lg:col-span-5 xl:col-span-4 surface-card rounded-2xl border border-amber-200/90 shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-700 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </span>
+              Kehadiran
             </div>
-            <div class="relative flex justify-center text-xs uppercase">
-              <span class="bg-white px-3 text-slate-400 font-medium">Kehadiran</span>
-            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Keterangan Tidak Masuk Kerja</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
+              Catat keterangan <strong>Cuti</strong> atau <strong>Sakit</strong> beserta rentang tanggal tidak masuk kerja agar terhitung otomatis dalam rekapitulasi hari kerja efektif.
+            </p>
           </div>
 
-          <!-- Tombol Ket. Cuti/Sakit (Tombol Login Admin dipusatkan di header samping status sinkronisasi) -->
-          <div class="bg-amber-50/75 rounded-xl p-4 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h3 class="text-sm font-semibold text-amber-950">Keterangan Tidak Masuk Kerja</h3>
-              <p class="text-xs text-amber-800/80 mt-0.5">Catat keterangan Cuti atau Sakit beserta rentang tanggal tidak masuk kerja.</p>
+          <div class="mt-6">
+            <div class="rounded-xl bg-amber-50/75 border border-amber-200/80 p-3.5 mb-4 text-xs text-amber-900">
+              Mendukung pencatatan satu hari maupun rentang beberapa hari sekaligus di luar hari libur nasional &amp; akhir pekan.
             </div>
             <button
               type="button"
               id="btn-ket-izin-sakit"
               onclick="openIzinModal()"
-              class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 active:scale-[0.99] transition cursor-pointer"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 active:scale-[0.99] transition cursor-pointer"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -233,9 +668,9 @@
     <!-- ===================================================================
          HALAMAN KEDUA: FORM PENGISIAN & PERUBAHAN KINERJA HARI YANG SAMA
     ==================================================================== -->
-    <section id="view-input" class="hidden animate-fade-in">
+    <section id="view-input" class="hidden animate-fade-in w-full">
       <!-- Banner Petugas Terkunci & Tombol Kembali -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0" id="locked-avatar">
             N
@@ -264,7 +699,7 @@
       </div>
 
       <!-- Card Pemilihan Tanggal Kinerja Berbentuk Kalender -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
+      <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <label for="input-tanggal-kinerja" class="block text-sm font-bold text-slate-800">
@@ -335,9 +770,9 @@
       </div>
 
       <!-- Bagian Bawah Halaman Kedua: Keterangan Edit & Tombol Simpan -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <p class="text-xs text-slate-500 max-w-md">
+          <p class="text-xs text-slate-500 max-w-2xl">
             Perubahan kegiatan pribadi hanya dapat dilakukan pada hari yang sama. Kegiatan <strong>Kinerja Bareng</strong> dikelola oleh Admin.
           </p>
         </div>
@@ -359,27 +794,43 @@
     </section>
 
     <!-- ===================================================================
-         HALAMAN KHUSUS ADMIN (4 TAB MENU)
+         HALAMAN KHUSUS ADMIN (SIDEBAR KIRI YANG DAPAT DI-HIDE + 4 TAB MENU)
          1. Rekapitulasi Capaian Kinerja
          2. Rekapitulasi Cuti/Sakit
          3. Tambah Kinerja Bareng
          4. Durasi Kinerja Rutin
     ==================================================================== -->
-    <section id="view-admin" class="hidden animate-fade-in">
-      <!-- Header Panel Admin dengan Informasi Tanggal & Jam Real-Time -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center shrink-0 shadow-sm">
+    <section id="view-admin" class="hidden animate-fade-in w-full">
+      <!-- Header Panel Admin dengan Tombol Hide/Show Menu Kiri & Jam Real-Time -->
+      <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Tombol Sembunyikan / Tampilkan Sidebar Menu Kiri -->
+          <button
+            type="button"
+            id="btn-toggle-admin-sidebar"
+            onclick="toggleAdminSidebar()"
+            aria-expanded="true"
+            aria-controls="admin-sidebar"
+            title="Sembunyikan menu samping"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 shadow-sm transition cursor-pointer shrink-0"
+          >
+            <svg id="icon-sidebar-toggle" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16" />
+            </svg>
+            <span id="text-sidebar-toggle" class="hidden sm:inline">Sembunyikan Menu</span>
+          </button>
+
+          <div class="w-11 h-11 rounded-xl bg-slate-900 dark:bg-emerald-600 text-emerald-400 dark:text-white flex items-center justify-center shrink-0 shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full mb-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               Sesi Administrator &bull; Admin
             </div>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Panel Khusus Admin</h2>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight truncate">Panel Khusus Admin</h2>
           </div>
         </div>
 
@@ -426,556 +877,589 @@
         </div>
       </div>
 
-      <!-- Tab Menu Admin (4 Tab) -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-1.5 mb-6 overflow-x-auto no-scrollbar">
-        <div class="flex items-center gap-1.5 min-w-max sm:grid sm:grid-cols-4" role="tablist" aria-label="Menu Admin">
-          <button
-            type="button"
-            role="tab"
-            data-admin-tab="rekap-kinerja"
-            onclick="switchAdminTab('rekap-kinerja')"
-            class="admin-tab-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-            <span>Rekapitulasi Capaian Kinerja</span>
-          </button>
+      <!-- Layout 2 Kolom Fleksibel: Sidebar Kiri (dapat di-hide) + Area Konten Utama -->
+      <div class="flex flex-col lg:flex-row gap-5 items-start w-full">
 
-          <button
-            type="button"
-            role="tab"
-            data-admin-tab="rekap-cuti-sakit"
-            onclick="switchAdminTab('rekap-cuti-sakit')"
-            class="admin-tab-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span>Rekapitulasi Cuti/Sakit</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            data-admin-tab="kinerja-bareng"
-            onclick="switchAdminTab('kinerja-bareng')"
-            class="admin-tab-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-            <span>Tambah Kinerja Bareng</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            data-admin-tab="durasi-rutin"
-            onclick="switchAdminTab('durasi-rutin')"
-            class="admin-tab-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Durasi Kinerja Rutin</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- =================================================================
-           TAB 1: REKAPITULASI CAPAIAN KINERJA
-      ================================================================== -->
-      <div id="admin-tab-rekap-kinerja" class="admin-tab-panel animate-fade-in">
-        <div class="mb-5">
-          <h3 class="text-lg sm:text-xl font-bold text-slate-900">Rekapitulasi Capaian Kinerja</h3>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan cuti/sakit dengan pemisahan status WFH (Senin &amp; Jumat) serta WFO (Selasa–Kamis).</p>
-        </div>
-
-        <!-- Ringkasan Total Akumulasi Keseluruhan (6 Kartu) -->
-        <div id="rekap-overall-accumulation" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-6"></div>
-
-        <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) + Ringkasan Cuti/Sakit -->
-        <div id="rekap-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
-
-        <!-- Daftar Rincian Aktivitas Per Minggu (Senin–Jumat) Terpisah: WFH (Kiri) & WFO (Kanan) -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <!-- Header & Pill Ringkasan Mingguan -->
-          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
-            <div>
-              <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Daftar Rincian Aktivitas</h4>
-              <p class="text-[11px] text-slate-500 mt-0.5">Minggu kerja Senin–Jumat &bull; <span class="text-blue-700 font-medium">WFH</span> di kiri, <span class="text-emerald-700 font-medium">WFO</span> di kanan.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span id="rekap-wfh-summary-pill" class="text-[11px] font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">WFH: 0</span>
-              <span id="rekap-wfo-summary-pill" class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">WFO: 0</span>
-              <span id="rekap-holiday-summary-pill" class="hidden text-[11px] font-semibold text-rose-900 bg-rose-100/80 border border-rose-300 px-2.5 py-0.5 rounded-full"></span>
-              <span id="rekap-cuti-summary-pill" class="hidden text-[11px] font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full"></span>
-              <span id="rekap-sakit-summary-pill" class="hidden text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full"></span>
-              <span id="rekap-total-rows" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Data</span>
-            </div>
+        <!-- SIDEBAR TAB MENU SEBELAH KIRI (DAPAT DISEMBUNYIKAN) -->
+        <aside
+          id="admin-sidebar"
+          aria-label="Navigasi Panel Admin"
+          class="w-full lg:w-64 xl:w-72 shrink-0 lg:sticky lg:top-24 surface-card rounded-2xl border border-slate-200 shadow-sm p-3.5 transition-all"
+        >
+          <div class="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-slate-200/80">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Menu Admin</span>
+            <button
+              type="button"
+              onclick="toggleAdminSidebar()"
+              title="Sembunyikan menu"
+              aria-label="Sembunyikan menu samping"
+              class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+              </svg>
+            </button>
           </div>
 
-          <!-- Toolbar Navigasi Minggu (Senin sampai Jumat) -->
-          <div class="px-4 sm:px-5 py-2.5 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
-            <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white shadow-sm overflow-hidden">
-              <button
-                type="button"
-                onclick="shiftRekapWeek(-1)"
-                title="Minggu Sebelumnya"
-                class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 border-r border-slate-200 transition cursor-pointer"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-                <span class="hidden sm:inline">Minggu Lalu</span>
-              </button>
-              <button
-                type="button"
-                id="rekap-btn-current-week"
-                onclick="resetRekapWeekToCurrent()"
-                class="px-3 py-1.5 text-xs font-semibold border-r border-slate-200 transition cursor-pointer"
-              >
-                Minggu Ini
-              </button>
-              <button
-                type="button"
-                onclick="shiftRekapWeek(1)"
-                title="Minggu Berikutnya"
-                class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-              >
-                <span class="hidden sm:inline">Minggu Berikutnya</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
+          <nav class="flex flex-col gap-1.5" role="tablist" aria-orientation="vertical" aria-label="Menu Admin">
+            <button
+              type="button"
+              role="tab"
+              data-admin-tab="rekap-kinerja"
+              onclick="switchAdminTab('rekap-kinerja')"
+              class="admin-tab-btn w-full inline-flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <span>Rekapitulasi Capaian Kinerja</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              data-admin-tab="rekap-cuti-sakit"
+              onclick="switchAdminTab('rekap-cuti-sakit')"
+              class="admin-tab-btn w-full inline-flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Rekapitulasi Cuti/Sakit</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              data-admin-tab="kinerja-bareng"
+              onclick="switchAdminTab('kinerja-bareng')"
+              class="admin-tab-btn w-full inline-flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span>Tambah Kinerja Bareng</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              data-admin-tab="durasi-rutin"
+              onclick="switchAdminTab('durasi-rutin')"
+              class="admin-tab-btn w-full inline-flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Durasi Kinerja Rutin</span>
+            </button>
+          </nav>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-200/70 px-2">
+            <p class="text-[11px] text-slate-400 leading-snug">
+              Gunakan tombol <strong>Sembunyikan Menu</strong> untuk memperluas tampilan data ke seluruh layar.
+            </p>
+          </div>
+        </aside>
+
+        <!-- AREA KONTEN TAB ADMIN (OTOMATIS MELEBAR SAAT SIDEBAR DI-HIDE) -->
+        <div id="admin-content-area" class="flex-1 min-w-0 w-full">
+
+          <!-- =================================================================
+               TAB 1: REKAPITULASI CAPAIAN KINERJA
+          ================================================================== -->
+          <div id="admin-tab-rekap-kinerja" class="admin-tab-panel animate-fade-in">
+            <div class="mb-5">
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900">Rekapitulasi Capaian Kinerja</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan capaian kinerja dan keterangan cuti/sakit dengan pemisahan status WFH (Senin &amp; Jumat) serta WFO (Selasa–Kamis).</p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="group relative inline-flex items-center">
-                <div class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white group-hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm transition pointer-events-none">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  <span id="rekap-week-label">Memuat minggu...</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
+            <!-- Ringkasan Total Akumulasi Keseluruhan (6 Kartu) -->
+            <div id="rekap-overall-accumulation" class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-3 sm:gap-4 mb-6"></div>
+
+            <!-- Kartu Ringkasan Per Pegawai (Nana, Riyandi, Ticha) + Ringkasan Cuti/Sakit -->
+            <div id="rekap-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+
+            <!-- Daftar Rincian Aktivitas Per Minggu (Senin–Jumat) Terpisah: WFH (Kiri) & WFO (Kanan) -->
+            <div class="surface-card rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <!-- Header & Pill Ringkasan Mingguan -->
+              <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+                <div>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Daftar Rincian Aktivitas</h4>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Minggu kerja Senin–Jumat &bull; <span class="text-blue-700 font-medium">WFH</span> di kiri, <span class="text-emerald-700 font-medium">WFO</span> di kanan.</p>
                 </div>
-                <input
-                  type="date"
-                  id="rekap-week-picker"
-                  onclick="openDatePickerSafely(this)"
-                  onchange="handleRekapWeekPick(this.value)"
-                  title="Pilih tanggal untuk membuka minggu kerja (Senin–Jumat)"
-                  aria-label="Pilih minggu kerja"
-                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                />
-              </div>
-
-              <button
-                type="button"
-                id="btn-sync-holidays"
-                onclick="syncHolidaysManual()"
-                title="Sinkronkan Libur Nasional & Cuti Bersama"
-                class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-100 px-2.5 py-1.5 text-xs font-semibold text-rose-800 shadow-sm transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                <svg id="icon-sync-holidays" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <span id="text-sync-holidays">Sinkron Libur</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Strip 5 Hari Kerja Interaktif (Senin–Jumat) -->
-          <div class="px-4 sm:px-5 py-2.5 bg-white border-b border-slate-200">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[11px] font-semibold text-slate-500">Klik hari untuk memfokuskan tampilan (Senin–Jumat):</span>
-              <button
-                type="button"
-                id="rekap-active-filter-indicator"
-                onclick="resetRekapActivityFilters()"
-                class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer"
-              >
-                Reset Filter
-              </button>
-            </div>
-            <div id="rekap-week-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2"></div>
-          </div>
-
-          <!-- Bar Filter Cepat: Pegawai & Jenis Kegiatan -->
-          <div id="rekap-activity-filters" class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
-
-          <!-- Kontainer 2 Kolom Terpisah: WFH (Kiri) dan WFO (Kanan) -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 p-3.5 sm:p-4 bg-slate-100/70">
-            <!-- Panel Kiri: Kinerja WFH (Senin & Jumat) -->
-            <div class="bg-white rounded-2xl border border-blue-200/90 border-t-4 border-t-blue-500 shadow-sm overflow-hidden flex flex-col">
-              <div class="px-3.5 py-2.5 bg-blue-50/75 border-b border-blue-200/80 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                    </svg>
-                  </span>
-                  <div class="min-w-0">
-                    <h5 class="text-xs sm:text-sm font-bold text-blue-950 leading-tight">Kinerja WFH</h5>
-                    <p id="rekap-wfh-dates" class="text-[10px] sm:text-[11px] font-medium text-blue-700 leading-snug">Senin &amp; Jumat</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span id="rekap-wfh-count" class="text-[11px] font-bold text-blue-800 bg-white border border-blue-200 px-2.5 py-0.5 rounded-full tabular-nums">0 Data</span>
-                </div>
-              </div>
-              <div id="rekap-wfh-body" class="flex-1 divide-y divide-slate-100"></div>
-              <div id="rekap-wfh-foot" class="hidden bg-blue-50/55 border-t border-blue-200/80 px-3.5 py-2.5"></div>
-            </div>
-
-            <!-- Panel Kanan: Kinerja WFO (Selasa – Kamis) -->
-            <div class="bg-white rounded-2xl border border-emerald-200/90 border-t-4 border-t-emerald-500 shadow-sm overflow-hidden flex flex-col">
-              <div class="px-3.5 py-2.5 bg-emerald-50/75 border-b border-emerald-200/80 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                  </span>
-                  <div class="min-w-0">
-                    <h5 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Kinerja WFO</h5>
-                    <p id="rekap-wfo-dates" class="text-[10px] sm:text-[11px] font-medium text-emerald-700 leading-snug">Selasa – Kamis</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span id="rekap-wfo-count" class="text-[11px] font-bold text-emerald-800 bg-white border border-emerald-200 px-2.5 py-0.5 rounded-full tabular-nums">0 Data</span>
-                </div>
-              </div>
-              <div id="rekap-wfo-body" class="flex-1 divide-y divide-slate-100"></div>
-              <div id="rekap-wfo-foot" class="hidden bg-emerald-50/55 border-t border-emerald-200/80 px-3.5 py-2.5"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- =================================================================
-           TAB 2: REKAPITULASI CUTI / SAKIT (Dengan Aksi Hapus Admin)
-      ================================================================== -->
-      <div id="admin-tab-rekap-cuti-sakit" class="admin-tab-panel hidden animate-fade-in">
-        <div class="mb-5">
-          <h3 class="text-lg sm:text-xl font-bold text-slate-900">Rekapitulasi Cuti / Sakit</h3>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Akumulasi serta rincian riwayat ketidakhadiran pegawai lengkap dengan perhitungan hari kerja efektif (di luar akhir pekan &amp; hari libur SKB 3 Menteri).</p>
-        </div>
-
-        <!-- Panel Filter Cuti/Sakit -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
-            <div>
-              <label for="cs-filter-pegawai" class="block text-xs font-semibold text-slate-600 mb-1.5">Pegawai</label>
-              <select
-                id="cs-filter-pegawai"
-                onchange="renderCutiSakitRekap()"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-              >
-                <option value="ALL">Semua Pegawai</option>
-                <option value="Nana">Nana</option>
-                <option value="Riyandi">Riyandi</option>
-                <option value="Ticha">Ticha</option>
-              </select>
-            </div>
-            <div>
-              <label for="cs-filter-jenis" class="block text-xs font-semibold text-slate-600 mb-1.5">Keterangan</label>
-              <select
-                id="cs-filter-jenis"
-                onchange="renderCutiSakitRekap()"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-              >
-                <option value="ALL">Cuti &amp; Sakit</option>
-                <option value="Cuti">Cuti Saja</option>
-                <option value="Sakit">Sakit Saja</option>
-              </select>
-            </div>
-            <div>
-              <label for="cs-filter-start" class="block text-xs font-semibold text-slate-600 mb-1.5">Dari Tanggal</label>
-              <input
-                type="date"
-                id="cs-filter-start"
-                onclick="openDatePickerSafely(this)"
-                onchange="renderCutiSakitRekap()"
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer"
-              />
-            </div>
-            <div>
-              <label for="cs-filter-end" class="block text-xs font-semibold text-slate-600 mb-1.5">Sampai Tanggal</label>
-              <input
-                type="date"
-                id="cs-filter-end"
-                onclick="openDatePickerSafely(this)"
-                onchange="renderCutiSakitRekap()"
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer"
-              />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 mt-3.5 pt-3 border-t border-slate-100">
-            <span class="text-xs font-medium text-slate-500 mr-1">Periode Cepat:</span>
-            <button type="button" onclick="setCutiSakitPreset('month')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700 transition cursor-pointer">Bulan Ini</button>
-            <button type="button" onclick="setCutiSakitPreset('30days')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700 transition cursor-pointer">30 Hari Terakhir</button>
-            <button type="button" onclick="setCutiSakitPreset('year')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700 transition cursor-pointer">Tahun Ini</button>
-            <button type="button" onclick="setCutiSakitPreset('all')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700 transition cursor-pointer">Semua Waktu</button>
-          </div>
-        </div>
-
-        <!-- Ringkasan KPI Cuti/Sakit -->
-        <div id="cs-kpi-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6"></div>
-
-        <!-- Ringkasan Per Pegawai -->
-        <div id="cs-pegawai-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
-
-        <!-- Tabel Riwayat Cuti/Sakit -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm sm:text-base font-bold text-slate-900">Riwayat Pengajuan Cuti &amp; Sakit</h4>
-              <p class="text-[11px] text-slate-500">Menampilkan seluruh rentang tanggal tidak masuk kerja sesuai filter di atas. Admin dapat menghapus riwayat yang salah input.</p>
-            </div>
-            <span id="cs-total-rows-badge" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Data</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider font-semibold text-slate-500">
-                  <th class="py-3 px-4">No</th>
-                  <th class="py-3 px-4">Nama Pegawai</th>
-                  <th class="py-3 px-4">Keterangan</th>
-                  <th class="py-3 px-4">Rentang Tanggal</th>
-                  <th class="py-3 px-4">Durasi Hari</th>
-                  <th class="py-3 px-4">Waktu Input</th>
-                  <th class="py-3 px-4 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="cs-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- =================================================================
-           TAB 3: TAMBAH KINERJA BARENG (Tambah & Hapus ke Semua Pegawai)
-      ================================================================== -->
-      <div id="admin-tab-kinerja-bareng" class="admin-tab-panel hidden animate-fade-in">
-        <div class="mb-5">
-          <h3 class="text-lg sm:text-xl font-bold text-slate-900">Tambah Kinerja Bareng</h3>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tambahkan atau hapus kegiatan bersama yang otomatis tercatat ke seluruh nama pegawai (<strong>Nana</strong>, <strong>Riyandi</strong>, dan <strong>Ticha</strong>) sekaligus.</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- Form Tambah Kinerja Bareng -->
-          <div class="lg:col-span-5 bg-white rounded-2xl border border-purple-200/90 border-t-4 border-t-purple-500 shadow-sm p-5 sm:p-6">
-            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
-              <div class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                </svg>
-              </div>
-              <div>
-                <h4 class="text-sm sm:text-base font-bold text-slate-900">Catat Kegiatan Bersama</h4>
-                <p class="text-[11px] text-slate-500">Otomatis masuk dengan jenis <strong>Kinerja Bareng</strong>.</p>
-              </div>
-            </div>
-
-            <form onsubmit="event.preventDefault(); simpanKinerjaBareng();" class="space-y-4">
-              <!-- Tanggal Kegiatan -->
-              <div>
-                <label for="kb-tanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Kegiatan</label>
-                <input
-                  type="date"
-                  id="kb-tanggal"
-                  onclick="openDatePickerSafely(this)"
-                  onchange="updateKbTanggalHint()"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 cursor-pointer"
-                />
-                <p id="kb-tanggal-hint" class="mt-1.5 text-[11px] text-slate-500"></p>
-              </div>
-
-              <!-- Nama Kegiatan -->
-              <div>
-                <label for="kb-kegiatan" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama / Uraian Kegiatan</label>
-                <input
-                  type="text"
-                  id="kb-kegiatan"
-                  oninput="clearKbError()"
-                  placeholder="Contoh: Rapat evaluasi mingguan tim"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-                />
-              </div>
-
-              <!-- Durasi (Jam) -->
-              <div>
-                <label for="kb-durasi" class="block text-xs font-semibold text-slate-700 mb-1.5">Durasi per Pegawai (Jam)</label>
-                <input
-                  type="text"
-                  id="kb-durasi"
-                  inputmode="decimal"
-                  oninput="clearKbError()"
-                  placeholder="Contoh: 1.5 atau 2"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-                />
-              </div>
-
-              <!-- Daftar Pegawai Penerima Otomatis -->
-              <div class="rounded-xl bg-purple-50/75 border border-purple-200/80 p-3.5">
-                <p class="text-[11px] font-semibold text-purple-900 mb-2">Akan dicatat otomatis ke seluruh pegawai:</p>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-violet-800 border border-violet-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span>Nana
-                  </span>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-cyan-800 border border-cyan-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>Riyandi
-                  </span>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-teal-800 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Ticha
-                  </span>
+                  <span id="rekap-wfh-summary-pill" class="text-[11px] font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">WFH: 0</span>
+                  <span id="rekap-wfo-summary-pill" class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">WFO: 0</span>
+                  <span id="rekap-holiday-summary-pill" class="hidden text-[11px] font-semibold text-rose-900 bg-rose-100/80 border border-rose-300 px-2.5 py-0.5 rounded-full"></span>
+                  <span id="rekap-cuti-summary-pill" class="hidden text-[11px] font-semibold text-orange-800 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full"></span>
+                  <span id="rekap-sakit-summary-pill" class="hidden text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full"></span>
+                  <span id="rekap-total-rows" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Data</span>
                 </div>
               </div>
 
-              <!-- Error Validasi Inline -->
-              <p id="kb-error-msg" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"></p>
+              <!-- Toolbar Navigasi Minggu (Senin sampai Jumat) -->
+              <div class="px-4 sm:px-5 py-2.5 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white shadow-sm overflow-hidden">
+                  <button
+                    type="button"
+                    onclick="shiftRekapWeek(-1)"
+                    title="Minggu Sebelumnya"
+                    class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 border-r border-slate-200 transition cursor-pointer"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span class="hidden sm:inline">Minggu Lalu</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="rekap-btn-current-week"
+                    onclick="resetRekapWeekToCurrent()"
+                    class="px-3 py-1.5 text-xs font-semibold border-r border-slate-200 transition cursor-pointer"
+                  >
+                    Minggu Ini
+                  </button>
+                  <button
+                    type="button"
+                    onclick="shiftRekapWeek(1)"
+                    title="Minggu Berikutnya"
+                    class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                  >
+                    <span class="hidden sm:inline">Minggu Berikutnya</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
 
-              <!-- Tombol Submit -->
-              <button
-                type="submit"
-                id="btn-save-kb"
-                class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 hover:bg-purple-700 px-5 py-3 text-sm font-semibold text-white shadow-sm active:scale-[0.99] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-                <span id="text-save-kb">Tambahkan ke Semua Pegawai</span>
-              </button>
-            </form>
-          </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="group relative inline-flex items-center">
+                    <div class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white group-hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm transition pointer-events-none">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <span id="rekap-week-label">Memuat minggu...</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                    <input
+                      type="date"
+                      id="rekap-week-picker"
+                      onclick="openDatePickerSafely(this)"
+                      onchange="handleRekapWeekPick(this.value)"
+                      title="Pilih tanggal untuk membuka minggu kerja (Senin–Jumat)"
+                      aria-label="Pilih minggu kerja"
+                      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                    />
+                  </div>
 
-          <!-- Daftar Kegiatan Bareng Tercatat -->
-          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h4 class="text-sm sm:text-base font-bold text-slate-900">Daftar Kinerja Bareng Tercatat</h4>
-                <p class="text-[11px] text-slate-500">Menghapus satu item akan menghapus catatan kegiatan tersebut dari seluruh pegawai terkait.</p>
+                  <button
+                    type="button"
+                    id="btn-sync-holidays"
+                    onclick="syncHolidaysManual()"
+                    title="Sinkronkan Libur Nasional & Cuti Bersama"
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-100 px-2.5 py-1.5 text-xs font-semibold text-rose-800 shadow-sm transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    <svg id="icon-sync-holidays" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span id="text-sync-holidays">Sinkron Libur</span>
+                  </button>
+                </div>
               </div>
-              <span id="kb-count-badge" class="text-[11px] font-semibold text-purple-800 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">0 Kegiatan</span>
-            </div>
 
-            <!-- Kolom Pencarian -->
-            <div class="px-5 py-3 bg-slate-50/70 border-b border-slate-200">
-              <input
-                type="text"
-                id="kb-search-input"
-                oninput="renderKinerjaBarengList()"
-                placeholder="Cari nama kegiatan atau tanggal (mis. 2026-12)..."
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-              />
-            </div>
+              <!-- Strip 5 Hari Kerja Interaktif (Senin–Jumat) -->
+              <div class="px-4 sm:px-5 py-2.5 bg-white border-b border-slate-200">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[11px] font-semibold text-slate-500">Klik hari untuk memfokuskan tampilan (Senin–Jumat):</span>
+                  <button
+                    type="button"
+                    id="rekap-active-filter-indicator"
+                    onclick="resetRekapActivityFilters()"
+                    class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer"
+                  >
+                    Reset Filter
+                  </button>
+                </div>
+                <div id="rekap-week-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2"></div>
+              </div>
 
-            <!-- Container Item Kinerja Bareng -->
-            <div id="kb-list-container" class="divide-y divide-slate-100 max-h-[580px] overflow-y-auto"></div>
-          </div>
-        </div>
-      </div>
+              <!-- Bar Filter Cepat: Pegawai & Jenis Kegiatan -->
+              <div id="rekap-activity-filters" class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
 
-      <!-- =================================================================
-           TAB 4: DURASI KINERJA RUTIN (Rata-rata Durasi / Minggu)
-      ================================================================== -->
-      <div id="admin-tab-durasi-rutin" class="admin-tab-panel hidden animate-fade-in">
-        <div class="mb-5">
-          <h3 class="text-lg sm:text-xl font-bold text-slate-900">Durasi Kinerja Rutin</h3>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Analisis rata-rata durasi per minggu (Senin–Jumat) untuk setiap jenis kegiatan rutin: <strong>Jelita</strong>, <strong>Verifikasi</strong>, <strong>Arsip Kacau</strong>, dan <strong>Kinerja Bareng</strong>.</p>
-        </div>
+              <!-- Kontainer 2 Kolom Terpisah: WFH (Kiri) dan WFO (Kanan) -->
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5 sm:gap-4 p-3.5 sm:p-4 bg-slate-100/70">
+                <!-- Panel Kiri: Kinerja WFH (Senin & Jumat) -->
+                <div class="bg-white rounded-2xl border border-blue-200/90 border-t-4 border-t-blue-500 shadow-sm overflow-hidden flex flex-col">
+                  <div class="px-3.5 py-2.5 bg-blue-50/75 border-b border-blue-200/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                      </span>
+                      <div class="min-w-0">
+                        <h5 class="text-xs sm:text-sm font-bold text-blue-950 leading-tight">Kinerja WFH</h5>
+                        <p id="rekap-wfh-dates" class="text-[10px] sm:text-[11px] font-medium text-blue-700 leading-snug">Senin &amp; Jumat</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span id="rekap-wfh-count" class="text-[11px] font-bold text-blue-800 bg-white border border-blue-200 px-2.5 py-0.5 rounded-full tabular-nums">0 Data</span>
+                    </div>
+                  </div>
+                  <div id="rekap-wfh-body" class="flex-1 divide-y divide-slate-100"></div>
+                  <div id="rekap-wfh-foot" class="hidden bg-blue-50/55 border-t border-blue-200/80 px-3.5 py-2.5"></div>
+                </div>
 
-        <!-- Panel Filter Analisis Durasi -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 flex-1 min-w-[260px]">
-            <div>
-              <label for="dr-filter-pegawai" class="block text-xs font-semibold text-slate-600 mb-1.5">Cakupan Pegawai</label>
-              <select
-                id="dr-filter-pegawai"
-                onchange="renderDurasiRutin()"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-              >
-                <option value="ALL">Semua Pegawai (Tim)</option>
-                <option value="Nana">Nana</option>
-                <option value="Riyandi">Riyandi</option>
-                <option value="Ticha">Ticha</option>
-              </select>
-            </div>
-            <div>
-              <label for="dr-filter-period" class="block text-xs font-semibold text-slate-600 mb-1.5">Periode Minggu</label>
-              <select
-                id="dr-filter-period"
-                onchange="renderDurasiRutin()"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-              >
-                <option value="all" selected>Semua Waktu Tercatat</option>
-                <option value="year">Tahun Berjalan</option>
-                <option value="12weeks">12 Minggu Terakhir</option>
-                <option value="4weeks">4 Minggu Terakhir</option>
-              </select>
-            </div>
-            <div>
-              <label for="dr-calc-mode" class="block text-xs font-semibold text-slate-600 mb-1.5">Dasar Pembagi Rata-rata</label>
-              <select
-                id="dr-calc-mode"
-                onchange="renderDurasiRutin()"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-              >
-                <option value="active" selected>Minggu Aktif per Jenis</option>
-                <option value="all_weeks">Semua Minggu pada Periode</option>
-              </select>
+                <!-- Panel Kanan: Kinerja WFO (Selasa – Kamis) -->
+                <div class="bg-white rounded-2xl border border-emerald-200/90 border-t-4 border-t-emerald-500 shadow-sm overflow-hidden flex flex-col">
+                  <div class="px-3.5 py-2.5 bg-emerald-50/75 border-b border-emerald-200/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                      </span>
+                      <div class="min-w-0">
+                        <h5 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">Kinerja WFO</h5>
+                        <p id="rekap-wfo-dates" class="text-[10px] sm:text-[11px] font-medium text-emerald-700 leading-snug">Selasa – Kamis</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span id="rekap-wfo-count" class="text-[11px] font-bold text-emerald-800 bg-white border border-emerald-200 px-2.5 py-0.5 rounded-full tabular-nums">0 Data</span>
+                    </div>
+                  </div>
+                  <div id="rekap-wfo-body" class="flex-1 divide-y divide-slate-100"></div>
+                  <div id="rekap-wfo-foot" class="hidden bg-emerald-50/55 border-t border-emerald-200/80 px-3.5 py-2.5"></div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div id="dr-scope-info" class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-            Memuat cakupan data...
-          </div>
-        </div>
-
-        <!-- 4 Kartu Rata-rata Durasi per Minggu (Jelita, Verifikasi, Arsip Kacau, Kinerja Bareng) -->
-        <div id="dr-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6"></div>
-
-        <!-- Grafik Perbandingan Visual (Bar Chart Horizontal Berbasis Tailwind) -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h4 class="text-sm sm:text-base font-bold text-slate-900">Perbandingan Rata-rata Durasi per Minggu</h4>
-              <p class="text-[11px] text-slate-500">Satuan dalam jam per minggu kerja (berdasarkan filter &amp; dasar pembagi yang dipilih).</p>
+          <!-- =================================================================
+               TAB 2: REKAPITULASI CUTI / SAKIT (Dengan Aksi Hapus Admin)
+          ================================================================== -->
+          <div id="admin-tab-rekap-cuti-sakit" class="admin-tab-panel hidden animate-fade-in">
+            <div class="mb-5">
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900">Rekapitulasi Cuti / Sakit</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Akumulasi serta rincian riwayat ketidakhadiran pegawai lengkap dengan perhitungan hari kerja efektif (di luar akhir pekan &amp; hari libur SKB 3 Menteri).</p>
             </div>
-            <span id="dr-chart-total-avg" class="text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full tabular-nums"></span>
-          </div>
-          <div id="dr-comparison-chart" class="space-y-3.5"></div>
-        </div>
 
-        <!-- Tabel Rincian Durasi per Minggu -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm sm:text-base font-bold text-slate-900">Rincian Durasi per Minggu (Jam)</h4>
-              <p class="text-[11px] text-slate-500">Setiap baris merangkum total jam kerja Senin–Jumat untuk tiap jenis kegiatan rutin.</p>
+            <!-- Panel Filter Cuti/Sakit -->
+            <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
+                <div>
+                  <label for="cs-filter-pegawai" class="block text-xs font-semibold text-slate-600 mb-1.5">Pegawai</label>
+                  <select
+                    id="cs-filter-pegawai"
+                    onchange="renderCutiSakitRekap()"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                  >
+                    <option value="ALL">Semua Pegawai</option>
+                    <option value="Nana">Nana</option>
+                    <option value="Riyandi">Riyandi</option>
+                    <option value="Ticha">Ticha</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cs-filter-jenis" class="block text-xs font-semibold text-slate-600 mb-1.5">Keterangan</label>
+                  <select
+                    id="cs-filter-jenis"
+                    onchange="renderCutiSakitRekap()"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                  >
+                    <option value="ALL">Cuti &amp; Sakit</option>
+                    <option value="Cuti">Cuti Saja</option>
+                    <option value="Sakit">Sakit Saja</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cs-filter-start" class="block text-xs font-semibold text-slate-600 mb-1.5">Dari Tanggal</label>
+                  <input
+                    type="date"
+                    id="cs-filter-start"
+                    onclick="openDatePickerSafely(this)"
+                    onchange="renderCutiSakitRekap()"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer"
+                  />
+                </div>
+                <div>
+                  <label for="cs-filter-end" class="block text-xs font-semibold text-slate-600 mb-1.5">Sampai Tanggal</label>
+                  <input
+                    type="date"
+                    id="cs-filter-end"
+                    onclick="openDatePickerSafely(this)"
+                    onchange="renderCutiSakitRekap()"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 mt-3.5 pt-3 border-t border-slate-100">
+                <span class="text-xs font-medium text-slate-500 mr-1">Periode Cepat:</span>
+                <button type="button" onclick="setCutiSakitPreset('month')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700 transition cursor-pointer">Bulan Ini</button>
+                <button type="button" onclick="setCutiSakitPreset('30days')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700 transition cursor-pointer">30 Hari Terakhir</button>
+                <button type="button" onclick="setCutiSakitPreset('year')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700 transition cursor-pointer">Tahun Ini</button>
+                <button type="button" onclick="setCutiSakitPreset('all')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700 transition cursor-pointer">Semua Waktu</button>
+              </div>
             </div>
-            <span id="dr-week-count-badge" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Minggu</span>
+
+            <!-- Ringkasan KPI Cuti/Sakit -->
+            <div id="cs-kpi-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6"></div>
+
+            <!-- Ringkasan Per Pegawai -->
+            <div id="cs-pegawai-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+
+            <!-- Tabel Riwayat Cuti/Sakit -->
+            <div class="surface-card rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-900">Riwayat Pengajuan Cuti &amp; Sakit</h4>
+                  <p class="text-[11px] text-slate-500">Menampilkan seluruh rentang tanggal tidak masuk kerja sesuai filter di atas. Admin dapat menghapus riwayat yang salah input.</p>
+                </div>
+                <span id="cs-total-rows-badge" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Data</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider font-semibold text-slate-500">
+                      <th class="py-3 px-4">No</th>
+                      <th class="py-3 px-4">Nama Pegawai</th>
+                      <th class="py-3 px-4">Keterangan</th>
+                      <th class="py-3 px-4">Rentang Tanggal</th>
+                      <th class="py-3 px-4">Durasi Hari</th>
+                      <th class="py-3 px-4">Waktu Input</th>
+                      <th class="py-3 px-4 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cs-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider font-semibold text-slate-500">
-                  <th class="py-3 px-4">Minggu Kerja</th>
-                  <th class="py-3 px-4 text-right text-emerald-700">Jelita (Jam)</th>
-                  <th class="py-3 px-4 text-right text-indigo-700">Verifikasi (Jam)</th>
-                  <th class="py-3 px-4 text-right text-amber-700">Arsip Kacau (Jam)</th>
-                  <th class="py-3 px-4 text-right text-purple-700">Kinerja Bareng (Jam)</th>
-                  <th class="py-3 px-4 text-right">Total Minggu</th>
-                </tr>
-              </thead>
-              <tbody id="dr-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm tabular-nums"></tbody>
-              <tfoot id="dr-table-foot" class="bg-slate-50 border-t-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-900 tabular-nums"></tfoot>
-            </table>
+
+          <!-- =================================================================
+               TAB 3: TAMBAH KINERJA BARENG (Tambah & Hapus ke Semua Pegawai)
+          ================================================================== -->
+          <div id="admin-tab-kinerja-bareng" class="admin-tab-panel hidden animate-fade-in">
+            <div class="mb-5">
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900">Tambah Kinerja Bareng</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tambahkan atau hapus kegiatan bersama yang otomatis tercatat ke seluruh nama pegawai (<strong>Nana</strong>, <strong>Riyandi</strong>, dan <strong>Ticha</strong>) sekaligus.</p>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+              <!-- Form Tambah Kinerja Bareng -->
+              <div class="xl:col-span-5 surface-card rounded-2xl border border-purple-200/90 border-t-4 border-t-purple-500 shadow-sm p-5 sm:p-6">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                  <div class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900">Catat Kegiatan Bersama</h4>
+                    <p class="text-[11px] text-slate-500">Otomatis masuk dengan jenis <strong>Kinerja Bareng</strong>.</p>
+                  </div>
+                </div>
+
+                <form onsubmit="event.preventDefault(); simpanKinerjaBareng();" class="space-y-4">
+                  <!-- Tanggal Kegiatan -->
+                  <div>
+                    <label for="kb-tanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Kegiatan</label>
+                    <input
+                      type="date"
+                      id="kb-tanggal"
+                      onclick="openDatePickerSafely(this)"
+                      onchange="updateKbTanggalHint()"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 cursor-pointer"
+                    />
+                    <p id="kb-tanggal-hint" class="mt-1.5 text-[11px] text-slate-500"></p>
+                  </div>
+
+                  <!-- Nama Kegiatan -->
+                  <div>
+                    <label for="kb-kegiatan" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama / Uraian Kegiatan</label>
+                    <input
+                      type="text"
+                      id="kb-kegiatan"
+                      oninput="clearKbError()"
+                      placeholder="Contoh: Rapat evaluasi mingguan tim"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                    />
+                  </div>
+
+                  <!-- Durasi (Jam) -->
+                  <div>
+                    <label for="kb-durasi" class="block text-xs font-semibold text-slate-700 mb-1.5">Durasi per Pegawai (Jam)</label>
+                    <input
+                      type="text"
+                      id="kb-durasi"
+                      inputmode="decimal"
+                      oninput="clearKbError()"
+                      placeholder="Contoh: 1.5 atau 2"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                    />
+                  </div>
+
+                  <!-- Daftar Pegawai Penerima Otomatis -->
+                  <div class="rounded-xl bg-purple-50/75 border border-purple-200/80 p-3.5">
+                    <p class="text-[11px] font-semibold text-purple-900 mb-2">Akan dicatat otomatis ke seluruh pegawai:</p>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-violet-800 border border-violet-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span>Nana
+                      </span>
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-cyan-800 border border-cyan-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>Riyandi
+                      </span>
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-teal-800 border border-teal-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Ticha
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Error Validasi Inline -->
+                  <p id="kb-error-msg" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"></p>
+
+                  <!-- Tombol Submit -->
+                  <button
+                    type="submit"
+                    id="btn-save-kb"
+                    class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 hover:bg-purple-700 px-5 py-3 text-sm font-semibold text-white shadow-sm active:scale-[0.99] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span id="text-save-kb">Tambahkan ke Semua Pegawai</span>
+                  </button>
+                </form>
+              </div>
+
+              <!-- Daftar Kegiatan Bareng Tercatat -->
+              <div class="xl:col-span-7 surface-card rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900">Daftar Kinerja Bareng Tercatat</h4>
+                    <p class="text-[11px] text-slate-500">Menghapus satu item akan menghapus catatan kegiatan tersebut dari seluruh pegawai terkait.</p>
+                  </div>
+                  <span id="kb-count-badge" class="text-[11px] font-semibold text-purple-800 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">0 Kegiatan</span>
+                </div>
+
+                <!-- Kolom Pencarian -->
+                <div class="px-5 py-3 bg-slate-50/70 border-b border-slate-200">
+                  <input
+                    type="text"
+                    id="kb-search-input"
+                    oninput="renderKinerjaBarengList()"
+                    placeholder="Cari nama kegiatan atau tanggal (mis. 2026-12)..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                  />
+                </div>
+
+                <!-- Container Item Kinerja Bareng -->
+                <div id="kb-list-container" class="divide-y divide-slate-100 max-h-[580px] overflow-y-auto"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =================================================================
+               TAB 4: DURASI KINERJA RUTIN (Rata-rata Durasi / Minggu)
+          ================================================================== -->
+          <div id="admin-tab-durasi-rutin" class="admin-tab-panel hidden animate-fade-in">
+            <div class="mb-5">
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900">Durasi Kinerja Rutin</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Analisis rata-rata durasi per minggu (Senin–Jumat) untuk setiap jenis kegiatan rutin: <strong>Jelita</strong>, <strong>Verifikasi</strong>, <strong>Arsip Kacau</strong>, dan <strong>Kinerja Bareng</strong>.</p>
+            </div>
+
+            <!-- Panel Filter Analisis Durasi -->
+            <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 flex-1 min-w-[260px]">
+                <div>
+                  <label for="dr-filter-pegawai" class="block text-xs font-semibold text-slate-600 mb-1.5">Cakupan Pegawai</label>
+                  <select
+                    id="dr-filter-pegawai"
+                    onchange="renderDurasiRutin()"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  >
+                    <option value="ALL">Semua Pegawai (Tim)</option>
+                    <option value="Nana">Nana</option>
+                    <option value="Riyandi">Riyandi</option>
+                    <option value="Ticha">Ticha</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="dr-filter-period" class="block text-xs font-semibold text-slate-600 mb-1.5">Periode Minggu</label>
+                  <select
+                    id="dr-filter-period"
+                    onchange="renderDurasiRutin()"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  >
+                    <option value="all" selected>Semua Waktu Tercatat</option>
+                    <option value="year">Tahun Berjalan</option>
+                    <option value="12weeks">12 Minggu Terakhir</option>
+                    <option value="4weeks">4 Minggu Terakhir</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="dr-calc-mode" class="block text-xs font-semibold text-slate-600 mb-1.5">Dasar Pembagi Rata-rata</label>
+                  <select
+                    id="dr-calc-mode"
+                    onchange="renderDurasiRutin()"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  >
+                    <option value="active" selected>Minggu Aktif per Jenis</option>
+                    <option value="all_weeks">Semua Minggu pada Periode</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="dr-scope-info" class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                Memuat cakupan data...
+              </div>
+            </div>
+
+            <!-- 4 Kartu Rata-rata Durasi per Minggu (Jelita, Verifikasi, Arsip Kacau, Kinerja Bareng) -->
+            <div id="dr-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6"></div>
+
+            <!-- Grafik Perbandingan Visual (Bar Chart Horizontal Berbasis Tailwind) -->
+            <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-5 mb-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-900">Perbandingan Rata-rata Durasi per Minggu</h4>
+                  <p class="text-[11px] text-slate-500">Satuan dalam jam per minggu kerja (berdasarkan filter &amp; dasar pembagi yang dipilih).</p>
+                </div>
+                <span id="dr-chart-total-avg" class="text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full tabular-nums"></span>
+              </div>
+              <div id="dr-comparison-chart" class="space-y-3.5"></div>
+            </div>
+
+            <!-- Tabel Rincian Durasi per Minggu -->
+            <div class="surface-card rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-900">Rincian Durasi per Minggu (Jam)</h4>
+                  <p class="text-[11px] text-slate-500">Setiap baris merangkum total jam kerja Senin–Jumat untuk tiap jenis kegiatan rutin.</p>
+                </div>
+                <span id="dr-week-count-badge" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">0 Minggu</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider font-semibold text-slate-500">
+                      <th class="py-3 px-4">Minggu Kerja</th>
+                      <th class="py-3 px-4 text-right text-emerald-700">Jelita (Jam)</th>
+                      <th class="py-3 px-4 text-right text-indigo-700">Verifikasi (Jam)</th>
+                      <th class="py-3 px-4 text-right text-amber-700">Arsip Kacau (Jam)</th>
+                      <th class="py-3 px-4 text-right text-purple-700">Kinerja Bareng (Jam)</th>
+                      <th class="py-3 px-4 text-right">Total Minggu</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dr-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm tabular-nums"></tbody>
+                  <tfoot id="dr-table-foot" class="bg-slate-50 border-t-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-900 tabular-nums"></tfoot>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -996,7 +1480,7 @@
   >
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-modal-in">
       <!-- Header Modal -->
-      <div class="px-6 py-4 border-b border-slate-200 bg-slate-900 text-white flex items-center justify-between">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-emerald-600/90 text-white flex items-center justify-center shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -1063,7 +1547,7 @@
           <button
             type="submit"
             id="btn-submit-admin-login"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition cursor-pointer disabled:opacity-60"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 shadow-sm transition cursor-pointer disabled:opacity-60"
           >
             <span>Masuk Admin</span>
           </button>
@@ -1369,6 +1853,8 @@
     const STORAGE_KEY_HOLIDAY_META = 'kinerja_pegawai_holiday_meta_v1';
     const STORAGE_KEY_PENDING_QUEUE = 'kinerja_pegawai_pending_queue_v3';
     const STORAGE_KEY_DISCOVERED_URL = 'kinerja_pegawai_discovered_webapp_url_v3';
+    const STORAGE_KEY_THEME = 'kinerja_theme_mode_v1';
+    const STORAGE_KEY_ADMIN_SIDEBAR = 'kinerja_admin_sidebar_hidden_v1';
     const SESSION_KEY_ADMIN = 'kinerja_admin_session_v1';
 
     const DAFTAR_PEGAWAI = ['Nana', 'Riyandi', 'Ticha'];
@@ -1380,6 +1866,12 @@
     // Kredensial Admin sesuai ketentuan sistem
     const ADMIN_USERNAME = 'admin';
     const ADMIN_PASSWORD = 'kopituku';
+
+    // Sumber GeoJSON batas provinsi Indonesia untuk memperhalus peta latar belakang
+    const INDONESIA_GEOJSON_URLS = [
+      'https://cdn.jsdelivr.net/gh/superpikar/indonesia-geojson@master/indonesia-province-simple.json',
+      'https://raw.githubusercontent.com/superpikar/indonesia-geojson/master/indonesia-province-simple.json',
+    ];
 
     /**
      * Opsional: URL Web App (/exec) jika ingin ditanamkan secara permanen di file HTML statis.
@@ -1404,6 +1896,10 @@
     let isSyncingInProgress = false;
     let isSyncingHolidays = false;
 
+    // State Tema & Sidebar Admin
+    let currentThemeMode = 'light';
+    let isAdminSidebarHidden = false;
+
     // State Admin, Jam Real-Time & Tab
     let isAdminAuthenticated = false;
     let adminSessionAuth = null;
@@ -1418,6 +1914,259 @@
     let rekapSelectedDayFilter = '';
     let rekapJenisFilter = 'ALL';
     let rekapPegawaiFilter = 'ALL';
+
+    /**
+     * ====================================================================
+     * MANAJEMEN TEMA DARK / LIGHT MODE (DEFAULT: LIGHT MODE)
+     * ====================================================================
+     */
+    function applyThemeMode(mode) {
+      const normalized = mode === 'dark' ? 'dark' : 'light';
+      currentThemeMode = normalized;
+      document.documentElement.classList.toggle('dark', normalized === 'dark');
+
+      const btn = document.getElementById('btn-theme-toggle');
+      const moonIcon = document.getElementById('icon-theme-moon');
+      const sunIcon = document.getElementById('icon-theme-sun');
+      const label = document.getElementById('text-theme-toggle');
+
+      if (moonIcon && sunIcon) {
+        moonIcon.classList.toggle('hidden', normalized === 'dark');
+        sunIcon.classList.toggle('hidden', normalized !== 'dark');
+      }
+      if (label) {
+        label.textContent = normalized === 'dark' ? 'Light' : 'Dark';
+      }
+      if (btn) {
+        btn.title = normalized === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode';
+        btn.setAttribute('aria-pressed', normalized === 'dark' ? 'true' : 'false');
+      }
+    }
+
+    function initThemeMode() {
+      let saved = 'light';
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_THEME);
+        if (raw === 'dark' || raw === 'light') {
+          saved = raw;
+        }
+      } catch (e) {
+        saved = 'light';
+      }
+      applyThemeMode(saved);
+    }
+
+    function toggleThemeMode() {
+      const next = currentThemeMode === 'dark' ? 'light' : 'dark';
+      applyThemeMode(next);
+      try {
+        localStorage.setItem(STORAGE_KEY_THEME, next);
+      } catch (e) {
+        // Abaikan jika penyimpanan lokal dibatasi
+      }
+    }
+
+    /**
+     * ====================================================================
+     * MANAJEMEN SIDEBAR KIRI ADMIN (HIDE / SHOW)
+     * ====================================================================
+     */
+    function applyAdminSidebarState(hidden) {
+      isAdminSidebarHidden = Boolean(hidden);
+      const sidebar = document.getElementById('admin-sidebar');
+      const toggleBtn = document.getElementById('btn-toggle-admin-sidebar');
+      const toggleText = document.getElementById('text-sidebar-toggle');
+      const toggleIcon = document.getElementById('icon-sidebar-toggle');
+
+      if (sidebar) {
+        sidebar.classList.toggle('hidden', isAdminSidebarHidden);
+      }
+
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', isAdminSidebarHidden ? 'false' : 'true');
+        toggleBtn.title = isAdminSidebarHidden ? 'Tampilkan menu samping' : 'Sembunyikan menu samping';
+        if (isAdminSidebarHidden) {
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 shadow-sm transition cursor-pointer shrink-0';
+        } else {
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 shadow-sm transition cursor-pointer shrink-0';
+        }
+      }
+
+      if (toggleText) {
+        toggleText.textContent = isAdminSidebarHidden ? 'Tampilkan Menu' : 'Sembunyikan Menu';
+      }
+
+      if (toggleIcon) {
+        toggleIcon.innerHTML = isAdminSidebarHidden
+          ? '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />'
+          : '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16" />';
+      }
+    }
+
+    function initAdminSidebarState() {
+      let savedHidden = false;
+      try {
+        savedHidden = localStorage.getItem(STORAGE_KEY_ADMIN_SIDEBAR) === '1';
+      } catch (e) {
+        savedHidden = false;
+      }
+      applyAdminSidebarState(savedHidden);
+    }
+
+    function toggleAdminSidebar() {
+      const next = !isAdminSidebarHidden;
+      applyAdminSidebarState(next);
+      try {
+        localStorage.setItem(STORAGE_KEY_ADMIN_SIDEBAR, next ? '1' : '0');
+      } catch (e) {
+        // Abaikan jika penyimpanan lokal dibatasi
+      }
+    }
+
+    /**
+     * ====================================================================
+     * PEMUATAN PETA INDONESIA AKURAT (GEOJSON -> INLINE SVG)
+     * Jika offline/diblokir, siluet vektor bawaan tetap tampil mulus.
+     * ====================================================================
+     */
+    function buildSvgPathsFromGeoJson(geojson) {
+      if (!geojson || !Array.isArray(geojson.features) || geojson.features.length === 0) {
+        return null;
+      }
+
+      let minLon = Infinity;
+      let maxLon = -Infinity;
+      let minLat = Infinity;
+      let maxLat = -Infinity;
+
+      const scanCoords = (coords) => {
+        if (!Array.isArray(coords) || coords.length === 0) return;
+        if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+          const lon = coords[0];
+          const lat = coords[1];
+          if (lon >= 90 && lon <= 145 && lat >= -15 && lat <= 10) {
+            if (lon < minLon) minLon = lon;
+            if (lon > maxLon) maxLon = lon;
+            if (lat < minLat) minLat = lat;
+            if (lat > maxLat) maxLat = lat;
+          }
+          return;
+        }
+        for (let i = 0; i < coords.length; i++) {
+          scanCoords(coords[i]);
+        }
+      };
+
+      geojson.features.forEach((f) => {
+        if (f && f.geometry && f.geometry.coordinates) {
+          scanCoords(f.geometry.coordinates);
+        }
+      });
+
+      if (!Number.isFinite(minLon) || !Number.isFinite(maxLon) || maxLon <= minLon || maxLat <= minLat) {
+        return null;
+      }
+
+      const vbWidth = 1128;
+      const vbHeight = 432;
+      const pad = 14;
+      const availW = vbWidth - pad * 2;
+      const availH = vbHeight - pad * 2;
+      const lonSpan = maxLon - minLon;
+      const latSpan = maxLat - minLat;
+      const scale = Math.min(availW / lonSpan, availH / latSpan);
+      const offsetX = (vbWidth - lonSpan * scale) / 2;
+      const offsetY = (vbHeight - latSpan * scale) / 2;
+
+      const project = (lon, lat) => {
+        const x = offsetX + (lon - minLon) * scale;
+        const y = offsetY + (maxLat - lat) * scale;
+        return [x.toFixed(1), y.toFixed(1)];
+      };
+
+      const ringToPath = (ring) => {
+        if (!Array.isArray(ring) || ring.length < 3) return '';
+        let d = '';
+        for (let i = 0; i < ring.length; i++) {
+          const pt = ring[i];
+          if (!Array.isArray(pt) || pt.length < 2) continue;
+          const [px, py] = project(pt[0], pt[1]);
+          d += (i === 0 ? `M${px} ${py}` : `L${px} ${py}`);
+        }
+        return d ? `${d}Z` : '';
+      };
+
+      const pathStrings = [];
+      geojson.features.forEach((feature) => {
+        const geom = feature && feature.geometry;
+        if (!geom || !geom.coordinates) return;
+        let featurePath = '';
+        if (geom.type === 'Polygon') {
+          geom.coordinates.forEach((ring) => {
+            featurePath += ringToPath(ring);
+          });
+        } else if (geom.type === 'MultiPolygon') {
+          geom.coordinates.forEach((poly) => {
+            if (Array.isArray(poly)) {
+              poly.forEach((ring) => {
+                featurePath += ringToPath(ring);
+              });
+            }
+          });
+        }
+        if (featurePath) {
+          pathStrings.push(featurePath);
+        }
+      });
+
+      if (pathStrings.length === 0) return null;
+
+      const equatorY = offsetY + (maxLat - 0) * scale;
+      return {
+        paths: pathStrings,
+        equatorY: equatorY >= 0 && equatorY <= vbHeight ? equatorY.toFixed(1) : '156',
+      };
+    }
+
+    async function loadAccurateIndonesiaMap() {
+      const pathsGroup = document.getElementById('indonesia-map-paths');
+      const svgEl = document.getElementById('indonesia-map-svg');
+      if (!pathsGroup || !svgEl) return;
+
+      for (let i = 0; i < INDONESIA_GEOJSON_URLS.length; i++) {
+        try {
+          const response = await fetch(INDONESIA_GEOJSON_URLS[i], { cache: 'force-cache' });
+          if (!response.ok) continue;
+          const geojson = await response.json();
+          const built = buildSvgPathsFromGeoJson(geojson);
+          if (!built) continue;
+
+          const fragment = document.createDocumentFragment();
+          built.paths.forEach((d) => {
+            const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            pathEl.setAttribute('class', 'map-land');
+            pathEl.setAttribute('d', d);
+            fragment.appendChild(pathEl);
+          });
+
+          pathsGroup.innerHTML = '';
+          pathsGroup.appendChild(fragment);
+
+          const eqLine = svgEl.querySelector('.map-equator');
+          const eqLabel = svgEl.querySelector('.map-equator-label');
+          if (eqLine) {
+            eqLine.setAttribute('y1', built.equatorY);
+            eqLine.setAttribute('y2', built.equatorY);
+          }
+          if (eqLabel) {
+            eqLabel.setAttribute('y', String(Math.max(14, Number(built.equatorY) - 7)));
+          }
+          break;
+        } catch (err) {
+          // Lanjut ke URL cadangan atau pertahankan siluet SVG bawaan
+        }
+      }
+    }
 
     /**
      * Mengatur penguncian scroll body berdasarkan apakah masih ada modal yang terbuka
@@ -1631,7 +2380,6 @@
 
       persistAdminSession(ADMIN_USERNAME, ADMIN_PASSWORD);
       closeAdminLoginModal();
-      // Tanpa notifikasi toast saat sukses login sesuai ketentuan
       openAdminView('rekap-kinerja');
     }
 
@@ -1639,7 +2387,6 @@
       clearAdminSession();
       lockedPegawai = '';
       switchView('view-home');
-      // Tanpa notifikasi toast saat logout sesuai ketentuan
     }
 
     /**
@@ -1660,6 +2407,7 @@
         kbTanggalEl.value = getTodayISO();
       }
       updateKbTanggalHint();
+      applyAdminSidebarState(isAdminSidebarHidden);
 
       switchView('view-admin');
       switchAdminTab(tabKey);
@@ -1667,7 +2415,7 @@
     }
 
     /**
-     * Berpindah antar 4 tab menu pada halaman khusus Admin
+     * Berpindah antar 4 tab menu vertikal pada sidebar kiri halaman Admin
      */
     function switchAdminTab(tabKey) {
       if (!isAdminAuthenticated) {
@@ -1683,9 +2431,9 @@
         const isActive = btn.dataset.adminTab === target;
         btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         if (isActive) {
-          btn.className = 'admin-tab-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-slate-900 text-white shadow-sm';
+          btn.className = 'admin-tab-btn w-full inline-flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-900 text-white shadow-sm dark:bg-emerald-600 dark:text-white';
         } else {
-          btn.className = 'admin-tab-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+          btn.className = 'admin-tab-btn w-full inline-flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900';
         }
       });
 
@@ -2432,7 +3180,7 @@
     }
 
     /**
-     * Navigasi Antar Halaman SPA
+     * Navigasi Antar Halaman SPA (Seluruh halaman stretch penuh mengikuti display)
      */
     function switchView(viewId) {
       ['view-home', 'view-input', 'view-admin'].forEach((id) => {
@@ -2440,14 +3188,6 @@
         if (el) {
           el.classList.toggle('hidden', id !== viewId);
         }
-      });
-
-      const isWide = viewId === 'view-admin';
-      ['header-inner', 'main-container'].forEach((id) => {
-        const container = document.getElementById(id);
-        if (!container) return;
-        container.classList.toggle('max-w-7xl', isWide);
-        container.classList.toggle('max-w-5xl', !isWide);
       });
 
       if (viewId === 'view-admin') {
@@ -2824,7 +3564,7 @@
       wrapper.className = `kegiatan-item rounded-2xl border ${
         isBareng
           ? 'border-purple-200 bg-purple-50/55'
-          : (readOnly ? 'border-slate-200 bg-slate-50/90 opacity-85' : 'border-slate-200 bg-white shadow-sm')
+          : (readOnly ? 'border-slate-200 bg-slate-50/90 opacity-85' : 'surface-card border-slate-200 shadow-sm')
       } p-5 transition animate-fade-in`;
       wrapper.dataset.recordId = data.id || generateRecordId();
       wrapper.dataset.createdAt = data.createdAt || new Date().toISOString();
@@ -4424,7 +5164,7 @@
 
       if (overallEl) {
         overallEl.innerHTML = `
-          <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div class="surface-card rounded-2xl border border-indigo-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-indigo-600 uppercase tracking-wider">Total Usulan</p>
               <p class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums">${formatAngka(grandTotalUsulan)}</p>
@@ -4437,7 +5177,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div class="surface-card rounded-2xl border border-amber-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">Arsip Kacau</p>
               <p class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums">${formatAngka(grandTotalArsipKacau)}</p>
@@ -4450,7 +5190,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div class="surface-card rounded-2xl border border-emerald-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider">Jelita</p>
               <p class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums">${formatAngka(grandTotalJelita)}</p>
@@ -4463,7 +5203,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-sky-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div class="surface-card rounded-2xl border border-sky-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-sky-700 uppercase tracking-wider">Bulk</p>
               <p class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums">${formatAngka(grandTotalBulk)}</p>
@@ -4476,7 +5216,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-purple-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div class="surface-card rounded-2xl border border-purple-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-purple-700 uppercase tracking-wider">Kinerja Bareng</p>
               <p class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums">${formatAngka(grandTotalBarengJam)} <span class="text-xs font-semibold text-slate-500">jam</span></p>
@@ -4489,7 +5229,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-orange-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div class="surface-card rounded-2xl border border-orange-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
               <p class="text-[11px] font-semibold text-orange-700 uppercase tracking-wider">Cuti / Sakit</p>
               <div class="flex items-baseline gap-1.5 mt-1 tabular-nums">
@@ -4540,7 +5280,7 @@
           const pStyle = getPegawaiStyle(nama);
 
           return `
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-5">
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
                   <div class="w-10 h-10 rounded-xl border flex items-center justify-center font-bold text-base ${pStyle.avatar}">
@@ -4763,22 +5503,22 @@
 
       if (kpiEl) {
         kpiEl.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
             <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Pengajuan</p>
             <p class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">${formatAngka(enriched.length)}</p>
             <p class="text-[11px] text-slate-500 mt-0.5">Riwayat tercatat</p>
           </div>
-          <div class="bg-white rounded-2xl border border-orange-200/90 shadow-sm p-4 sm:p-5">
+          <div class="surface-card rounded-2xl border border-orange-200/90 shadow-sm p-4 sm:p-5">
             <p class="text-[11px] font-semibold text-orange-700 uppercase tracking-wider">Total Cuti</p>
             <p class="text-2xl font-bold text-orange-700 mt-1 tabular-nums">${formatAngka(totalCutiEff)} <span class="text-xs font-semibold text-slate-500">hr kerja</span></p>
             <p class="text-[11px] text-slate-500 mt-0.5">${formatAngka(totalCutiKal)} hari kalender</p>
           </div>
-          <div class="bg-white rounded-2xl border border-rose-200/90 shadow-sm p-4 sm:p-5">
+          <div class="surface-card rounded-2xl border border-rose-200/90 shadow-sm p-4 sm:p-5">
             <p class="text-[11px] font-semibold text-rose-700 uppercase tracking-wider">Total Sakit</p>
             <p class="text-2xl font-bold text-rose-700 mt-1 tabular-nums">${formatAngka(totalSakitEff)} <span class="text-xs font-semibold text-slate-500">hr kerja</span></p>
             <p class="text-[11px] text-slate-500 mt-0.5">${formatAngka(totalSakitKal)} hari kalender</p>
           </div>
-          <div class="bg-white rounded-2xl border border-amber-200/90 shadow-sm p-4 sm:p-5">
+          <div class="surface-card rounded-2xl border border-amber-200/90 shadow-sm p-4 sm:p-5">
             <p class="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">Gabungan Absen</p>
             <p class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">${formatAngka(grandEff)} <span class="text-xs font-semibold text-slate-500">hr kerja</span></p>
             <p class="text-[11px] text-slate-500 mt-0.5">Di luar weekend &amp; libur</p>
@@ -4794,7 +5534,7 @@
           const pStyle = getPegawaiStyle(nama);
 
           return `
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-5">
               <div class="flex items-center gap-3 mb-4">
                 <div class="w-10 h-10 rounded-xl border flex items-center justify-center font-bold text-base ${pStyle.avatar}">
                   ${nama.charAt(0)}
@@ -4827,7 +5567,6 @@
         badgeEl.textContent = `${enriched.length} Data`;
       }
 
-      // Simpan referensi baris yang sedang dirender untuk aksi Hapus yang aman dari karakter kutip
       lastRenderedIzinList = enriched;
 
       if (tbody) {
@@ -5556,7 +6295,7 @@
           .map((item) => {
             const meta = getDurasiRutinMeta(item.jenis);
             return `
-              <div class="bg-white rounded-2xl border shadow-sm p-5 ${meta.border}">
+              <div class="surface-card rounded-2xl border shadow-sm p-5 ${meta.border}">
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="text-xs font-bold uppercase tracking-wider ${meta.label}">${escapeHtml(item.jenis)}</span>
                   <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${meta.badge} tabular-nums">${item.activeWeeks} mgg aktif</span>
@@ -5669,6 +6408,10 @@
      * Inisialisasi Otomatis Saat Halaman Dimuat
      */
     window.addEventListener('DOMContentLoaded', async () => {
+      initThemeMode();
+      initAdminSidebarState();
+      loadAccurateIndonesiaMap();
+
       allRecords = loadLocalRecords();
       allIzinRecords = loadLocalIzinRecords();
       loadLocalHolidays();
