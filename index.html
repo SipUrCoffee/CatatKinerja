@@ -243,7 +243,8 @@
     html.dark #modal-confirm-delete-kb > div,
     html.dark #modal-confirm-delete-izin > div,
     html.dark #modal-izin-sakit > div,
-    html.dark #modal-sukses-simpan > div {
+    html.dark #modal-sukses-simpan > div,
+    html.dark #modal-holiday-lock > div {
       background-color: #0f172a;
       border-color: #334155;
     }
@@ -543,18 +544,17 @@
 
   <!-- =====================================================================
        TOAST NOTIFICATION CONTAINER (Pengganti alert() yang modern & non-blocking)
-       Diposisikan sedikit di bawah baris kontrol kanan atas agar tidak menutupi tombol
   ====================================================================== -->
-  <div id="toast-container" class="fixed top-16 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed top-16 sm:top-20 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- =====================================================================
-       KONTROL POJOK KANAN ATAS HALAMAN UTAMA (TANPA HEADER)
-       Header telah dihapus; hanya menyisakan tombol Dark/Light Mode, tombol
-       Admin, dan informasi status sinkronisasi. Disembunyikan saat di Admin.
+       KONTROL POJOK KANAN ATAS HALAMAN UTAMA (KHUSUS VIEW-HOME)
+       Disembunyikan saat berada di halaman penginputan kinerja (view-input)
+       maupun halaman Admin (view-admin).
   ====================================================================== -->
   <div id="app-top-controls" class="relative z-30 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 pt-3.5 sm:pt-4 flex items-center justify-end">
     <div id="header-controls-slot" class="flex flex-wrap items-center justify-end gap-2">
-      <!-- Tombol Toggle Dark / Light Mode (Default: Light Mode, dipindah otomatis ke Header Admin saat view-admin aktif) -->
+      <!-- Tombol Toggle Dark / Light Mode (Dipindah otomatis ke Header Input atau Header Admin sesuai halaman aktif) -->
       <button
         type="button"
         id="btn-theme-toggle"
@@ -574,6 +574,7 @@
         <span id="text-theme-toggle" class="hidden sm:inline">Dark</span>
       </button>
 
+      <!-- Tombol Admin (Hanya tampil di halaman utama, tidak ada di halaman penginputan kinerja) -->
       <button
         type="button"
         id="header-admin-btn"
@@ -586,7 +587,7 @@
         <span id="header-admin-btn-text">Admin</span>
       </button>
 
-      <!-- Badge Status Sinkronisasi (dipindah otomatis ke Header Admin saat view-admin aktif) -->
+      <!-- Badge Status Sinkronisasi (Dipindah otomatis ke Header Input atau Header Admin sesuai halaman aktif) -->
       <div
         id="db-status-badge"
         class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200 shadow-sm"
@@ -598,10 +599,51 @@
   </div>
 
   <!-- =====================================================================
+       HEADER KHUSUS HALAMAN PENGINPUTAN KINERJA (VIEW-INPUT)
+       Menjadikan informasi nama pegawai sebagai header, menampung tombol
+       Dark/Light Mode dan informasi sinkronisasi, serta TANPA tombol Admin.
+  ====================================================================== -->
+  <header id="input-header" class="hidden surface-card border-b border-slate-200 relative md:sticky md:top-0 z-30 shadow-sm">
+    <div class="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <!-- Kiri: Identitas Nama Pegawai Terkunci sebagai Header -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div
+          id="locked-avatar"
+          class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center font-bold text-base shrink-0 shadow-sm"
+        >
+          N
+        </div>
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full mb-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Petugas Terkunci
+          </div>
+          <h1 id="locked-pegawai-name" class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">-</h1>
+        </div>
+      </div>
+
+      <!-- Kanan: Slot Dinamis Dark/Light Mode + Informasi Sinkronisasi & Tombol Ganti Petugas (Tanpa Tombol Admin) -->
+      <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2">
+        <div id="input-header-utility-slot" class="flex flex-wrap items-center gap-2"></div>
+
+        <button
+          type="button"
+          onclick="kembaliKeHalamanPertama()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer shadow-sm"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+          </svg>
+          <span>Ganti Petugas</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
        HEADER KHUSUS HALAMAN ADMIN + TAB MENU KOMPAK DI BAWAH HEADER
-       Tampil saat pengguna masuk ke halaman Admin, sekaligus memuat fitur
-       Dark/Light Mode, Informasi Sinkronisasi, Tanggal & Jam, Beranda,
-       Logout Admin, serta bar tab menu horizontal berukuran ringkas.
   ====================================================================== -->
   <header id="admin-header" class="hidden surface-card border-b border-slate-200 relative md:sticky md:top-0 z-30 shadow-sm">
     <!-- Baris Atas: Identitas Panel Admin & Kontrol -->
@@ -737,14 +779,19 @@
   <!-- =====================================================================
        KONTEN UTAMA (MULTI-HALAMAN SPA - STRETCH PENUH MENGIKUTI DISPLAY)
   ====================================================================== -->
-  <main id="main-container" class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 pt-2 pb-6 sm:pt-3 sm:pb-7">
+  <main id="main-container" class="relative z-10 flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 pt-3 pb-6 sm:pt-4 sm:pb-7">
 
     <!-- ===================================================================
          HALAMAN PERTAMA: JUDUL, TANGGAL & JAM, SERTA 2 TOMBOL LINGKARAN HOVERING
-         Diposisikan sekitar 30% lebih tinggi dari posisi tengah semula.
     ==================================================================== -->
     <section id="view-home" class="animate-fade-in w-full">
       <div class="w-full min-h-[calc(100vh-5.5rem)] flex flex-col items-center justify-start text-center pt-[8vh] sm:pt-[9vh] lg:pt-[11vh] pb-8 sm:pb-10">
+        <!-- Penanda Khusus Admin Saat Mengakses Sistem di Hari Libur / Cuti Bersama -->
+        <div
+          id="home-admin-holiday-notice"
+          class="hidden max-w-xl mx-auto mb-5 px-4 py-2.5 rounded-2xl border border-amber-300 bg-amber-50/90 text-amber-950 text-xs sm:text-sm font-medium shadow-sm flex items-center justify-center gap-2.5"
+        ></div>
+
         <!-- Judul Utama & Informasi Tanggal / Jam Tepat di Bawahnya -->
         <div class="max-w-2xl mx-auto px-2">
           <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900">
@@ -826,37 +873,10 @@
 
     <!-- ===================================================================
          HALAMAN KEDUA: FORM PENGISIAN & PERUBAHAN KINERJA HARI YANG SAMA
+         (Header nama pegawai + tombol tema + status sinkronisasi berada di
+          <header id="input-header"> tanpa tombol Admin)
     ==================================================================== -->
     <section id="view-input" class="hidden animate-fade-in w-full">
-      <!-- Banner Petugas Terkunci & Tombol Kembali -->
-      <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0" id="locked-avatar">
-            N
-          </div>
-          <div>
-            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-              Petugas Terkunci
-            </div>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900" id="locked-pegawai-name">-</h2>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onclick="kembaliKeHalamanPertama()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
-          </svg>
-          Ganti Petugas
-        </button>
-      </div>
-
       <!-- Card Pemilihan Tanggal Kinerja Berbentuk Kalender -->
       <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -953,12 +973,7 @@
     </section>
 
     <!-- ===================================================================
-         HALAMAN KHUSUS ADMIN (KONTEN FULL WIDTH DI BAWAH HEADER + TAB MENU)
-         Header dan Tab Menu Kompak berada pada elemen <header id="admin-header">.
-         1. Rekapitulasi Capaian Kinerja
-         2. Rekapitulasi Cuti/Sakit
-         3. Tambah Kinerja Bareng
-         4. Durasi Kinerja Rutin
+         HALAMAN KHUSUS ADMIN
     ==================================================================== -->
     <section id="view-admin" class="hidden animate-fade-in w-full">
       <div id="admin-content-area" class="w-full min-w-0">
@@ -1465,6 +1480,116 @@
   </main>
 
   <!-- =====================================================================
+       POPUP MODAL: KUNCI AKSES HARI CUTI BERSAMA / LIBUR NASIONAL
+       Tidak dapat ditutup oleh pengguna biasa. Hanya Admin yang dapat
+       masuk untuk mengakses sistem tanpa batasan tanggal.
+  ====================================================================== -->
+  <div
+    id="modal-holiday-lock"
+    class="hidden fixed inset-0 z-[55] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="holiday-lock-greeting-title"
+  >
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto animate-modal-in">
+      <!-- Header Dekoratif Dinamis Sesuai Hari Libur / Cuti Bersama -->
+      <div id="holiday-lock-header" class="relative px-6 pt-7 pb-6 text-center text-white bg-gradient-to-br from-rose-600 via-rose-500 to-amber-500 overflow-hidden">
+        <!-- Ornamen cahaya lembut di latar header -->
+        <div class="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-white/15 blur-xl"></div>
+        <div class="pointer-events-none absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-white/10 blur-xl"></div>
+
+        <!-- Tombol Toggle Tema di pojok kanan atas popup kunci -->
+        <button
+          type="button"
+          onclick="toggleThemeMode()"
+          aria-label="Ubah tema tampilan"
+          title="Ubah Dark / Light Mode"
+          class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white border border-white/25 flex items-center justify-center transition cursor-pointer"
+        >
+          <svg id="icon-theme-moon-lock" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg id="icon-theme-sun-lock" xmlns="http://www.w3.org/2000/svg" class="hidden w-4 h-4 text-amber-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+
+        <!-- Ikon Utama Perayaan -->
+        <div
+          id="holiday-lock-icon-wrap"
+          class="relative z-10 w-16 h-16 rounded-2xl bg-white/20 border border-white/30 shadow-lg flex items-center justify-center mx-auto mb-4"
+        ></div>
+
+        <!-- Badge Kategori & Sumber -->
+        <div class="relative z-10 flex flex-wrap items-center justify-center gap-2 mb-2.5">
+          <span
+            id="holiday-lock-category-badge"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/20 border border-white/30 text-white"
+          >
+            Hari Libur Nasional
+          </span>
+        </div>
+
+        <h3 id="holiday-lock-greeting-title" class="relative z-10 text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug">
+          Selamat Merayakan Hari Libur
+        </h3>
+        <p id="holiday-lock-date-label" class="relative z-10 mt-1.5 text-xs sm:text-sm font-medium text-white/90">
+          -
+        </p>
+      </div>
+
+      <!-- Konten Ucapan & Informasi Penguncian Sistem -->
+      <div class="p-6 space-y-4">
+        <!-- Kartu Detail Keterangan Libur / Cuti Bersama -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 text-center space-y-1.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Keterangan Resmi</p>
+          <p id="holiday-lock-name" class="text-sm sm:text-base font-bold text-slate-900">-</p>
+          <p id="holiday-lock-source" class="text-[11px] font-medium text-slate-500">SKB 3 Menteri</p>
+        </div>
+
+        <!-- Ucapan Perayaan Hangat -->
+        <p id="holiday-lock-message" class="text-sm text-slate-700 leading-relaxed text-center">
+          Selamat merayakan hari istimewa ini. Semoga waktu istirahat Anda penuh kebahagiaan dan keberkahan.
+        </p>
+
+        <!-- Kotak Informasi Penguncian Sistem -->
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/85 px-4 py-3 text-xs text-amber-950 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </span>
+          <div class="leading-relaxed">
+            <p class="font-bold">Pengaksesan Sistem Dikunci Sementara</p>
+            <p class="mt-0.5 text-amber-800">
+              Pencatatan kinerja dan pengajuan cuti/sakit ditutup selama tanggal cuti bersama atau hari libur nasional. Sistem akan terbuka otomatis pada hari kerja berikutnya. <strong>Hanya Admin</strong> yang dapat mengakses sistem tanpa batasan tanggal.
+            </p>
+          </div>
+        </div>
+
+        <!-- Jam Real-Time & Tombol Login Khusus Admin -->
+        <div class="pt-1 flex flex-col items-center gap-3">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="holiday-lock-live-time">--:--:--</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="openAdminLoginModal()"
+            class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 shadow-sm active:scale-[0.99] transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Masuk Sebagai Admin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        POPUP MODAL: PILIH NAMA PEGAWAI (DIBUKA DARI TOMBOL LINGKARAN HIJAU)
   ====================================================================== -->
   <div
@@ -1531,7 +1656,7 @@
           </div>
 
           <p class="text-xs text-slate-500 leading-relaxed">
-            Setelah masuk ke halaman penginputan, nama pegawai akan terkunci otomatis dan data tersinkronisasi ke Google Spreadsheet.
+            Setelah masuk ke halaman penginputan, nama pegawai akan terkunci otomatis di bagian header dan data tersinkronisasi ke Google Spreadsheet.
           </p>
         </div>
 
@@ -1560,11 +1685,11 @@
   </div>
 
   <!-- =====================================================================
-       POPUP MODAL: LOGIN ADMIN (Tanpa tombol intip password)
+       POPUP MODAL: LOGIN ADMIN (z-[60] agar selalu tampil di atas popup kunci)
   ====================================================================== -->
   <div
     id="modal-admin-login"
-    class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+    class="hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4"
     onclick="handleAdminLoginBackdropClick(event)"
     role="dialog"
     aria-modal="true"
@@ -1581,7 +1706,7 @@
           </div>
           <div>
             <h3 id="modal-admin-login-title" class="text-base font-bold">Login Administrator</h3>
-            <p class="text-xs text-slate-300">Masuk untuk membuka menu Rekap &amp; Pengelolaan Admin.</p>
+            <p class="text-xs text-slate-300">Masuk untuk membuka akses penuh tanpa batasan tanggal.</p>
           </div>
         </div>
         <button
@@ -1958,6 +2083,77 @@
     const ADMIN_USERNAME = 'admin';
     const ADMIN_PASSWORD = 'kopituku';
 
+    // Kategori hari yang mengunci pengaksesan sistem bagi pengguna non-admin
+    const LOCKING_HOLIDAY_CATEGORIES = ['Libur Nasional', 'Cuti Bersama'];
+
+    // Fallback daftar Hari Libur Nasional & Cuti Bersama Indonesia (SKB 3 Menteri 2025–2027)
+    // Menjamin pendeteksian penguncian langsung aktif sejak halaman dibuka bahkan sebelum sinkronisasi selesai.
+    const BUILT_IN_HOLIDAYS_FALLBACK = [
+      // ---- 2025 ----
+      { tanggal: '2025-01-01', nama: 'Tahun Baru 2025 Masehi', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-01-27', nama: 'Isra Mikraj Nabi Muhammad SAW', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-01-28', nama: 'Cuti Bersama Tahun Baru Imlek 2576 Kongzili', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-01-29', nama: 'Tahun Baru Imlek 2576 Kongzili', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-03-28', nama: 'Cuti Bersama Hari Suci Nyepi Tahun Baru Saka 1947', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-03-29', nama: 'Hari Suci Nyepi Tahun Baru Saka 1947', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-03-31', nama: 'Hari Raya Idul Fitri 1446 Hijriah', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-04-01', nama: 'Hari Raya Idul Fitri 1446 Hijriah', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-04-02', nama: 'Cuti Bersama Hari Raya Idul Fitri 1446 Hijriah', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-04-03', nama: 'Cuti Bersama Hari Raya Idul Fitri 1446 Hijriah', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-04-04', nama: 'Cuti Bersama Hari Raya Idul Fitri 1446 Hijriah', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-04-07', nama: 'Cuti Bersama Hari Raya Idul Fitri 1446 Hijriah', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-04-18', nama: 'Wafat Yesus Kristus', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-04-20', nama: 'Kebangkitan Yesus Kristus (Paskah)', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-05-01', nama: 'Hari Buruh Internasional', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-05-12', nama: 'Hari Raya Waisak 2569 BE', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-05-13', nama: 'Cuti Bersama Hari Raya Waisak 2569 BE', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-05-29', nama: 'Kenaikan Yesus Kristus', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-05-30', nama: 'Cuti Bersama Kenaikan Yesus Kristus', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-06-01', nama: 'Hari Lahir Pancasila', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-06-06', nama: 'Hari Raya Idul Adha 1446 Hijriah', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-06-09', nama: 'Cuti Bersama Hari Raya Idul Adha 1446 Hijriah', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-06-27', nama: '1 Muharam Tahun Baru Islam 1447 Hijriah', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-08-17', nama: 'Proklamasi Kemerdekaan RI', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-08-18', nama: 'Cuti Bersama Proklamasi Kemerdekaan RI', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-09-05', nama: 'Maulid Nabi Muhammad SAW', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-12-25', nama: 'Kelahiran Yesus Kristus (Natal)', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2025' },
+      { tanggal: '2025-12-26', nama: 'Cuti Bersama Kelahiran Yesus Kristus (Natal)', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2025' },
+
+      // ---- 2026 ----
+      { tanggal: '2026-01-01', nama: 'Tahun Baru 2026 Masehi', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-01-16', nama: 'Isra Mikraj Nabi Muhammad SAW', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-02-16', nama: 'Cuti Bersama Tahun Baru Imlek 2577 Kongzili', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-02-17', nama: 'Tahun Baru Imlek 2577 Kongzili', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-03-18', nama: 'Cuti Bersama Hari Suci Nyepi Tahun Baru Saka 1948', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-03-19', nama: 'Hari Suci Nyepi Tahun Baru Saka 1948', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-03-20', nama: 'Cuti Bersama Hari Raya Idul Fitri 1447 Hijriah', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-03-21', nama: 'Hari Raya Idul Fitri 1447 Hijriah', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-03-22', nama: 'Hari Raya Idul Fitri 1447 Hijriah', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-03-23', nama: 'Cuti Bersama Hari Raya Idul Fitri 1447 Hijriah', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-03-24', nama: 'Cuti Bersama Hari Raya Idul Fitri 1447 Hijriah', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-04-03', nama: 'Wafat Yesus Kristus', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-04-05', nama: 'Kebangkitan Yesus Kristus (Paskah)', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-05-01', nama: 'Hari Buruh Internasional', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-05-14', nama: 'Kenaikan Yesus Kristus', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-05-15', nama: 'Cuti Bersama Kenaikan Yesus Kristus', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-05-27', nama: 'Hari Raya Idul Adha 1447 Hijriah', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-05-28', nama: 'Cuti Bersama Hari Raya Idul Adha 1447 Hijriah', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-05-31', nama: 'Hari Raya Waisak 2570 BE', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-06-01', nama: 'Hari Lahir Pancasila', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-06-16', nama: '1 Muharam Tahun Baru Islam 1448 Hijriah', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-08-17', nama: 'Proklamasi Kemerdekaan RI', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-08-25', nama: 'Maulid Nabi Muhammad SAW', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-12-24', nama: 'Cuti Bersama Kelahiran Yesus Kristus (Natal)', kategori: 'Cuti Bersama', sumber: 'SKB 3 Menteri 2026' },
+      { tanggal: '2026-12-25', nama: 'Kelahiran Yesus Kristus (Natal)', kategori: 'Libur Nasional', sumber: 'SKB 3 Menteri 2026' },
+
+      // ---- 2027 ----
+      { tanggal: '2027-01-01', nama: 'Tahun Baru 2027 Masehi', kategori: 'Libur Nasional', sumber: 'Kalender Nasional 2027' },
+      { tanggal: '2027-05-01', nama: 'Hari Buruh Internasional', kategori: 'Libur Nasional', sumber: 'Kalender Nasional 2027' },
+      { tanggal: '2027-06-01', nama: 'Hari Lahir Pancasila', kategori: 'Libur Nasional', sumber: 'Kalender Nasional 2027' },
+      { tanggal: '2027-08-17', nama: 'Proklamasi Kemerdekaan RI', kategori: 'Libur Nasional', sumber: 'Kalender Nasional 2027' },
+      { tanggal: '2027-12-25', nama: 'Kelahiran Yesus Kristus (Natal)', kategori: 'Libur Nasional', sumber: 'Kalender Nasional 2027' },
+    ];
+
     // Sumber GeoJSON batas provinsi Indonesia untuk memperhalus peta latar belakang
     const INDONESIA_GEOJSON_URLS = [
       'https://cdn.jsdelivr.net/gh/superpikar/indonesia-geojson@master/indonesia-province-simple.json',
@@ -1986,6 +2182,7 @@
     let isDeletingIzinInProgress = false;
     let isSyncingInProgress = false;
     let isSyncingHolidays = false;
+    let lastCheckedLockDate = '';
 
     // State Tema
     let currentThemeMode = 'light';
@@ -2018,11 +2215,17 @@
       const btn = document.getElementById('btn-theme-toggle');
       const moonIcon = document.getElementById('icon-theme-moon');
       const sunIcon = document.getElementById('icon-theme-sun');
+      const moonLockIcon = document.getElementById('icon-theme-moon-lock');
+      const sunLockIcon = document.getElementById('icon-theme-sun-lock');
       const label = document.getElementById('text-theme-toggle');
 
       if (moonIcon && sunIcon) {
         moonIcon.classList.toggle('hidden', normalized === 'dark');
         sunIcon.classList.toggle('hidden', normalized !== 'dark');
+      }
+      if (moonLockIcon && sunLockIcon) {
+        moonLockIcon.classList.toggle('hidden', normalized === 'dark');
+        sunLockIcon.classList.toggle('hidden', normalized !== 'dark');
       }
       if (label) {
         label.textContent = normalized === 'dark' ? 'Light' : 'Dark';
@@ -2059,22 +2262,28 @@
     /**
      * ====================================================================
      * PEMINDAHAN DINAMIS KONTROL DARK/LIGHT & SINKRONISASI ANTAR HEADER
-     * Menempatkan tombol Dark/Light Mode & status sinkronisasi ke dalam
-     * header Panel Khusus Admin saat halaman Admin aktif.
+     * Menempatkan tombol Dark/Light Mode & status sinkronisasi ke:
+     * - #input-header-utility-slot saat di halaman Penginputan Kinerja
+     * - #admin-header-utility-slot saat di halaman Admin
+     * - #header-controls-slot saat di Halaman Utama
      * ====================================================================
      */
-    function relocateSharedHeaderControls(isAdminView) {
+    function relocateSharedHeaderControls(viewId) {
       const themeBtn = document.getElementById('btn-theme-toggle');
       const adminBtn = document.getElementById('header-admin-btn');
       const syncBadge = document.getElementById('db-status-badge');
       const appSlot = document.getElementById('header-controls-slot');
+      const inputSlot = document.getElementById('input-header-utility-slot');
       const adminSlot = document.getElementById('admin-header-utility-slot');
 
-      if (!themeBtn || !syncBadge || !appSlot || !adminSlot) return;
+      if (!themeBtn || !syncBadge || !appSlot) return;
 
-      if (isAdminView) {
+      if (viewId === 'view-admin' && adminSlot) {
         adminSlot.appendChild(themeBtn);
         adminSlot.appendChild(syncBadge);
+      } else if (viewId === 'view-input' && inputSlot) {
+        inputSlot.appendChild(themeBtn);
+        inputSlot.appendChild(syncBadge);
       } else {
         if (adminBtn && adminBtn.parentNode === appSlot) {
           appSlot.insertBefore(themeBtn, adminBtn);
@@ -2235,6 +2444,7 @@
      */
     function syncBodyScrollLock() {
       const modalIds = [
+        'modal-holiday-lock',
         'modal-pilih-pegawai',
         'modal-izin-sakit',
         'modal-sukses-simpan',
@@ -2251,7 +2461,7 @@
 
     /**
      * ====================================================================
-     * JAM & TANGGAL REAL-TIME (HALAMAN UTAMA & HALAMAN ADMIN)
+     * JAM & TANGGAL REAL-TIME + DETEKSI PERGANTIAN HARI (MIDNIGHT ROLLOVER)
      * ====================================================================
      */
     function getLocalTimezoneLabel(dateObj) {
@@ -2296,6 +2506,19 @@
       const adminTimeEl = document.getElementById('admin-live-time');
       if (adminDateEl) adminDateEl.textContent = dateStr;
       if (adminTimeEl) adminTimeEl.textContent = timeStr;
+
+      // Perbarui jam di Popup Penguncian Hari Libur / Cuti Bersama
+      const lockTimeEl = document.getElementById('holiday-lock-live-time');
+      if (lockTimeEl) lockTimeEl.textContent = `${dateStr} • ${timeStr}`;
+
+      // Periksa pergantian tanggal (misal lewat pukul 00:00) untuk memperbarui status kunci otomatis
+      const currentIso = getTodayISO();
+      if (lastCheckedLockDate && lastCheckedLockDate !== currentIso) {
+        lastCheckedLockDate = currentIso;
+        enforceHolidayLock();
+      } else if (!lastCheckedLockDate) {
+        lastCheckedLockDate = currentIso;
+      }
     }
 
     function startLiveClock() {
@@ -2309,6 +2532,276 @@
         clearInterval(liveClockInterval);
         liveClockInterval = null;
       }
+    }
+
+    /**
+     * ====================================================================
+     * PENGUNCIAN SISTEM DI TANGGAL CUTI BERSAMA / LIBUR NASIONAL
+     * Hanya Admin yang dapat mengakses sistem tanpa batasan tanggal.
+     * ====================================================================
+     */
+    function getTodayLockingHoliday() {
+      const todayIso = getTodayISO();
+      const info = getHolidayInfo(todayIso);
+      if (info && LOCKING_HOLIDAY_CATEGORIES.includes(info.kategori)) {
+        return info;
+      }
+      return null;
+    }
+
+    function isSystemLockedForNonAdmin() {
+      if (isAdminAuthenticated) return false;
+      return Boolean(getTodayLockingHoliday());
+    }
+
+    /**
+     * Menyiapkan ucapan perayaan, ikon SVG, serta gradasi warna yang sesuai
+     * dengan jenis hari libur nasional atau cuti bersama.
+     */
+    function getHolidayGreetingMeta(holiday) {
+      const nama = String((holiday && holiday.nama) || '').trim();
+      const kategori = String((holiday && holiday.kategori) || 'Libur Nasional').trim();
+      const isCuti = kategori === 'Cuti Bersama';
+      const lower = nama.toLowerCase();
+
+      // Ikon bintang / kilau perayaan default
+      const sparkleSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.912 5.813L20 10.5l-5.088 2.687L13 19l-1.912-5.813L6 10.5l5.088-2.687L12 3z" /></svg>`;
+      // Ikon bulan sabit untuk hari raya Islam
+      const crescentSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>`;
+      // Ikon bendera untuk Kemerdekaan / Pancasila
+      const flagSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1v12zm0 0v6" /></svg>`;
+      // Ikon hati/lilin tenang untuk peringatan Wafat Yesus Kristus
+      const candleSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-5-11h10" /></svg>`;
+
+      if (lower.includes('natal') || lower.includes('kelahiran yesus')) {
+        return {
+          headline: isCuti ? 'Selamat Menikmati Cuti Bersama Natal!' : 'Selamat Hari Raya Natal!',
+          message: isCuti
+            ? 'Selamat merayakan cuti bersama Hari Raya Natal. Semoga damai, kehangatan, dan sukacita senantiasa menyertai Anda beserta keluarga tercinta.'
+            : 'Selamat merayakan Kelahiran Yesus Kristus (Natal). Semoga damai kasih, sukacita, dan harapan baru selalu melimpah untuk Anda dan keluarga.',
+          gradient: 'from-rose-700 via-red-600 to-emerald-700',
+          iconSvg: sparkleSvg,
+        };
+      }
+
+      if (lower.includes('idul fitri')) {
+        return {
+          headline: isCuti ? 'Selamat Cuti Bersama Idul Fitri!' : 'Selamat Hari Raya Idul Fitri!',
+          message: isCuti
+            ? 'Selamat menikmati cuti bersama Hari Raya Idul Fitri. Mohon maaf lahir dan batin—semoga momen silaturahmi bersama keluarga membawa berkah dan kebahagiaan.'
+            : 'Taqabbalallahu minna wa minkum. Selamat Hari Raya Idul Fitri, mohon maaf lahir dan batin. Semoga kita kembali fitri dalam keberkahan.',
+          gradient: 'from-emerald-700 via-teal-600 to-amber-500',
+          iconSvg: crescentSvg,
+        };
+      }
+
+      if (lower.includes('idul adha')) {
+        return {
+          headline: isCuti ? 'Selamat Cuti Bersama Idul Adha!' : 'Selamat Hari Raya Idul Adha!',
+          message: isCuti
+            ? 'Selamat menikmati cuti bersama Hari Raya Idul Adha. Semoga semangat keikhlasan dan kebersamaan selalu membawa keberkahan bagi kita semua.'
+            : 'Selamat merayakan Hari Raya Idul Adha. Semoga nilai keikhlasan, kepedulian, dan ketulusan senantiasa mengiringi setiap langkah kita.',
+          gradient: 'from-emerald-700 via-emerald-600 to-teal-700',
+          iconSvg: crescentSvg,
+        };
+      }
+
+      if (lower.includes('imlek')) {
+        return {
+          headline: isCuti ? 'Selamat Cuti Bersama Imlek!' : 'Selamat Tahun Baru Imlek!',
+          message: 'Gong Xi Fa Cai! Semoga tahun baru ini membawa kesehatan, keberuntungan, kedamaian, serta kesuksesan bagi Anda dan keluarga.',
+          gradient: 'from-red-700 via-rose-600 to-amber-500',
+          iconSvg: sparkleSvg,
+        };
+      }
+
+      if (lower.includes('nyepi')) {
+        return {
+          headline: isCuti ? 'Selamat Cuti Bersama Hari Suci Nyepi!' : 'Selamat Hari Suci Nyepi!',
+          message: 'Selamat merayakan Hari Suci Nyepi. Semoga dalam keheningan Catur Brata Penyepian senantiasa hadir kedamaian, kebijaksanaan, dan harmoni.',
+          gradient: 'from-indigo-700 via-violet-600 to-slate-700',
+          iconSvg: sparkleSvg,
+        };
+      }
+
+      if (lower.includes('waisak')) {
+        return {
+          headline: isCuti ? 'Selamat Cuti Bersama Waisak!' : 'Selamat Hari Raya Waisak!',
+          message: 'Sabbe Satta Bhavantu Sukhitatta. Selamat merayakan Hari Raya Waisak, semoga damai dan kebahagiaan senantiasa menyertai seluruh makhluk.',
+          gradient: 'from-amber-600 via-orange-500 to-rose-600',
+          iconSvg: sparkleSvg,
+        };
+      }
+
+      if (lower.includes('wafat yesus')) {
+        return {
+          headline: 'Memperingati Wafat Yesus Kristus',
+          message: 'Kiranya makna pengorbanan, kasih, dan pengampunan di hari ini membawa kedamaian serta kekuatan bagi Anda dan keluarga.',
+          gradient: 'from-slate-800 via-indigo-800 to-slate-700',
+          iconSvg: candleSvg,
+        };
+      }
+
+      if (lower.includes('paskah') || lower.includes('kebangkitan yesus')) {
+        return {
+          headline: 'Selamat Hari Raya Paskah!',
+          message: 'Selamat merayakan Kebangkitan Yesus Kristus (Paskah). Semoga harapan, sukacita, dan pembaruan senantiasa hadir dalam kehidupan kita.',
+          gradient: 'from-sky-600 via-indigo-600 to-emerald-600',
+          iconSvg: sparkleSvg,
+        };
+      }
+
+      if (lower.includes('kenaikan yesus')) {
+        return {
+          headline: isCuti ? 'Selamat Cuti Bersama Kenaikan!' : 'Selamat Kenaikan Yesus Kristus!',
+          message: 'Selamat memperingati Kenaikan Yesus Kristus. Semoga damai sejahtera, iman, dan pengharapan selalu menguatkan langkah Anda.',
+          gradient: 'from-sky-700 via-blue-600 to-indigo-600',
+          iconSvg: candleSvg,
+        };
+      }
+
+      if (lower.includes('isra mikraj') || lower.includes('maulid') || lower.includes('muharam') || lower.includes('tahun baru islam')) {
+        return {
+          headline: `Selamat Memperingati ${nama}`,
+          message: `Semoga peringatan ${nama} membawa keberkahan, kedamaian hati, dan semangat kebaikan dalam kehidupan sehari-hari.`,
+          gradient: 'from-teal-700 via-emerald-600 to-cyan-700',
+          iconSvg: crescentSvg,
+        };
+      }
+
+      if (lower.includes('kemerdekaan')) {
+        return {
+          headline: isCuti ? 'Selamat Cuti Bersama Kemerdekaan RI!' : 'Dirgahayu Republik Indonesia!',
+          message: 'Selamat merayakan Hari Proklamasi Kemerdekaan Republik Indonesia. Terus semangat menjaga persatuan dan berkarya untuk negeri!',
+          gradient: 'from-red-700 via-rose-600 to-red-500',
+          iconSvg: flagSvg,
+        };
+      }
+
+      if (lower.includes('pancasila')) {
+        return {
+          headline: 'Selamat Hari Lahir Pancasila!',
+          message: 'Mari kita rawat persatuan, gotong royong, dan semangat kebinekaan dalam menjalankan pengabdian terbaik bagi bangsa.',
+          gradient: 'from-rose-700 via-amber-600 to-red-600',
+          iconSvg: flagSvg,
+        };
+      }
+
+      if (lower.includes('tahun baru') && lower.includes('masehi')) {
+        return {
+          headline: 'Selamat Tahun Baru!',
+          message: `Selamat merayakan ${nama}. Semoga tahun ini dipenuhi kesehatan, kebahagiaan, kelancaran rezeki, dan pencapaian terbaik.`,
+          gradient: 'from-indigo-700 via-blue-600 to-teal-600',
+          iconSvg: sparkleSvg,
+        };
+      }
+
+      if (lower.includes('buruh')) {
+        return {
+          headline: 'Selamat Hari Buruh Internasional!',
+          message: 'Terima kasih atas kerja keras, dedikasi, dan semangat pengabdian Anda. Selamat beristirahat dan merayakan hari libur nasional.',
+          gradient: 'from-sky-700 via-blue-600 to-emerald-600',
+          iconSvg: flagSvg,
+        };
+      }
+
+      if (isCuti) {
+        return {
+          headline: 'Selamat Menikmati Cuti Bersama!',
+          message: `Selamat merayakan ${nama}. Manfaatkan waktu istimewa ini untuk beristirahat dan berkumpul bersama keluarga tercinta.`,
+          gradient: 'from-amber-600 via-orange-500 to-rose-600',
+          iconSvg: sparkleSvg,
+        };
+      }
+
+      return {
+        headline: 'Selamat Merayakan Hari Libur Nasional!',
+        message: `Selamat merayakan ${nama}. Semoga hari Anda penuh ketenangan, sukacita, dan kebahagiaan bersama orang-orang terdekat.`,
+        gradient: 'from-rose-600 via-rose-500 to-amber-500',
+        iconSvg: sparkleSvg,
+      };
+    }
+
+    /**
+     * Memperbarui banner info Admin di halaman utama apabila sedang login di hari libur
+     */
+    function updateAdminHolidayNoticeOnHome() {
+      const noticeEl = document.getElementById('home-admin-holiday-notice');
+      if (!noticeEl) return;
+
+      const holiday = getTodayLockingHoliday();
+      if (isAdminAuthenticated && holiday) {
+        noticeEl.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>Hari ini <strong>${escapeHtml(holiday.kategori)}: ${escapeHtml(holiday.nama)}</strong> &bull; Mode Akses Admin Aktif (tanpa batasan tanggal).</span>
+        `;
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.classList.add('hidden');
+        noticeEl.innerHTML = '';
+      }
+    }
+
+    /**
+     * Menegakkan aturan penguncian sistem pada tanggal cuti bersama / libur nasional.
+     * - Non-admin: selalu tampilkan popup kunci dan kembali ke view-home.
+     * - Admin: tutup popup kunci dan izinkan akses penuh tanpa batasan tanggal.
+     */
+    function enforceHolidayLock() {
+      const modal = document.getElementById('modal-holiday-lock');
+      if (!modal) return;
+
+      updateAdminHolidayNoticeOnHome();
+
+      const holiday = getTodayLockingHoliday();
+      if (!holiday || isAdminAuthenticated) {
+        modal.classList.add('hidden');
+        syncBodyScrollLock();
+        return;
+      }
+
+      // Tutup seluruh popup non-admin lainnya agar tidak bertumpuk di atas kunci
+      ['modal-pilih-pegawai', 'modal-izin-sakit', 'modal-sukses-simpan'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      // Kembalikan ke view-home jika sebelumnya pengguna non-admin berada di view-input/admin
+      const viewInput = document.getElementById('view-input');
+      const viewAdmin = document.getElementById('view-admin');
+      if (
+        (viewInput && !viewInput.classList.contains('hidden')) ||
+        (viewAdmin && !viewAdmin.classList.contains('hidden'))
+      ) {
+        lockedPegawai = '';
+        switchView('view-home');
+      }
+
+      const greeting = getHolidayGreetingMeta(holiday);
+      const headerEl = document.getElementById('holiday-lock-header');
+      const iconWrap = document.getElementById('holiday-lock-icon-wrap');
+      const categoryBadge = document.getElementById('holiday-lock-category-badge');
+      const titleEl = document.getElementById('holiday-lock-greeting-title');
+      const dateLabelEl = document.getElementById('holiday-lock-date-label');
+      const nameEl = document.getElementById('holiday-lock-name');
+      const sourceEl = document.getElementById('holiday-lock-source');
+      const messageEl = document.getElementById('holiday-lock-message');
+
+      if (headerEl) {
+        headerEl.className = `relative px-6 pt-7 pb-6 text-center text-white bg-gradient-to-br ${greeting.gradient} overflow-hidden`;
+      }
+      if (iconWrap) iconWrap.innerHTML = greeting.iconSvg;
+      if (categoryBadge) categoryBadge.textContent = holiday.kategori;
+      if (titleEl) titleEl.textContent = greeting.headline;
+      if (dateLabelEl) dateLabelEl.textContent = formatTanggalIndonesia(holiday.tanggal);
+      if (nameEl) nameEl.textContent = holiday.nama;
+      if (sourceEl) sourceEl.textContent = holiday.sumber || 'SKB 3 Menteri';
+      if (messageEl) messageEl.textContent = greeting.message;
+
+      modal.classList.remove('hidden');
+      syncBodyScrollLock();
     }
 
     /**
@@ -2451,6 +2944,7 @@
 
       persistAdminSession(ADMIN_USERNAME, ADMIN_PASSWORD);
       closeAdminLoginModal();
+      enforceHolidayLock();
       openAdminView('rekap-kinerja');
     }
 
@@ -2458,6 +2952,7 @@
       clearAdminSession();
       lockedPegawai = '';
       switchView('view-home');
+      enforceHolidayLock();
     }
 
     /**
@@ -2899,7 +3394,6 @@
 
     /**
      * Mengekstrak groupId dari sebuah catatan Kinerja Bareng.
-     * Format ID bawaan server: KB-{timestamp}-{rand}-{indexPegawai}.
      */
     function parseKinerjaBarengGroupId(record) {
       if (!record) return '';
@@ -2971,8 +3465,32 @@
     /**
      * ====================================================================
      * HELPER & CACHE HARI LIBUR NASIONAL / CUTI BERSAMA (SKB 3 MENTERI / ICS)
+     * Selalu digabung dengan BUILT_IN_HOLIDAYS_FALLBACK agar penguncian
+     * bekerja instan bahkan saat offline / pertama kali diakses.
      * ====================================================================
      */
+    function mergeHolidayRecordsWithFallback(incomingList) {
+      const merged = {};
+      BUILT_IN_HOLIDAYS_FALLBACK.forEach((item) => {
+        merged[item.tanggal] = { ...item };
+      });
+      if (Array.isArray(incomingList)) {
+        incomingList.forEach((item) => {
+          if (item && /^\d{4}-\d{2}-\d{2}$/.test(item.tanggal) && item.nama) {
+            merged[item.tanggal] = {
+              tanggal: item.tanggal,
+              nama: String(item.nama).trim(),
+              kategori: String(item.kategori || 'Libur Nasional').trim(),
+              sumber: String(item.sumber || 'SKB 3 Menteri').trim(),
+            };
+          }
+        });
+      }
+      return Object.keys(merged)
+        .sort()
+        .map((tgl) => merged[tgl]);
+    }
+
     function rebuildHolidayMap(records) {
       holidayMap = {};
       if (!Array.isArray(records)) return;
@@ -2989,22 +3507,24 @@
     }
 
     function loadLocalHolidays() {
+      let cachedHolidays = [];
       try {
         const raw = localStorage.getItem(STORAGE_KEY_HOLIDAYS);
         const parsed = raw ? JSON.parse(raw) : [];
-        allHolidays = Array.isArray(parsed) ? parsed : [];
+        cachedHolidays = Array.isArray(parsed) ? parsed : [];
         const rawMeta = localStorage.getItem(STORAGE_KEY_HOLIDAY_META);
         holidayMeta = rawMeta ? JSON.parse(rawMeta) : { lastSynced: '', source: '' };
       } catch (e) {
-        allHolidays = [];
+        cachedHolidays = [];
         holidayMeta = { lastSynced: '', source: '' };
       }
+      allHolidays = mergeHolidayRecordsWithFallback(cachedHolidays);
       rebuildHolidayMap(allHolidays);
     }
 
     function saveLocalHolidays(records, meta) {
       if (Array.isArray(records)) {
-        allHolidays = records;
+        allHolidays = mergeHolidayRecordsWithFallback(records);
         rebuildHolidayMap(allHolidays);
         try {
           localStorage.setItem(STORAGE_KEY_HOLIDAYS, JSON.stringify(allHolidays));
@@ -3205,6 +3725,7 @@
           const fallbackHolidays = await fetchHolidaysFromPublicSheetFallback();
           saveLocalHolidays(fallbackHolidays, holidayMeta);
           updateInputHolidayBanner();
+          enforceHolidayLock();
           if (isAdminAuthenticated && !document.getElementById('view-admin').classList.contains('hidden')) {
             renderActiveAdminTab();
           }
@@ -3220,6 +3741,7 @@
         }
 
         updateInputHolidayBanner();
+        enforceHolidayLock();
         if (isAdminAuthenticated && !document.getElementById('view-admin').classList.contains('hidden')) {
           renderActiveAdminTab();
         }
@@ -3250,7 +3772,10 @@
     }
 
     /**
-     * Navigasi Antar Halaman SPA (Menukar kontrol kanan atas halaman utama dengan header Admin)
+     * Navigasi Antar Halaman SPA:
+     * - view-home  : tampilkan #app-top-controls (Dark/Light, Admin, Sinkronisasi).
+     * - view-input : tampilkan #input-header (Nama Pegawai, Dark/Light, Sinkronisasi, Ganti Petugas — TANPA tombol Admin).
+     * - view-admin : tampilkan #admin-header (Identitas Admin, Jam, Dark/Light, Sinkronisasi, Tab Menu).
      */
     function switchView(viewId) {
       ['view-home', 'view-input', 'view-admin'].forEach((id) => {
@@ -3260,15 +3785,21 @@
         }
       });
 
+      const isHomeView = viewId === 'view-home';
+      const isInputView = viewId === 'view-input';
       const isAdminView = viewId === 'view-admin';
+
       const appTopControls = document.getElementById('app-top-controls');
+      const inputHeader = document.getElementById('input-header');
       const adminHeader = document.getElementById('admin-header');
 
-      if (appTopControls) appTopControls.classList.toggle('hidden', isAdminView);
+      if (appTopControls) appTopControls.classList.toggle('hidden', !isHomeView);
+      if (inputHeader) inputHeader.classList.toggle('hidden', !isInputView);
       if (adminHeader) adminHeader.classList.toggle('hidden', !isAdminView);
 
-      relocateSharedHeaderControls(isAdminView);
+      relocateSharedHeaderControls(viewId);
       updateLiveClocks();
+      updateAdminHolidayNoticeOnHome();
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3279,6 +3810,11 @@
      * ====================================================================
      */
     function openCatatKinerjaModal() {
+      if (isSystemLockedForNonAdmin()) {
+        enforceHolidayLock();
+        return;
+      }
+
       const modal = document.getElementById('modal-pilih-pegawai');
       const selectEl = document.getElementById('select-pegawai');
       const errorMsg = document.getElementById('home-error-msg');
@@ -3315,6 +3851,11 @@
      * ====================================================================
      */
     function openIzinModal() {
+      if (isSystemLockedForNonAdmin()) {
+        enforceHolidayLock();
+        return;
+      }
+
       const modal = document.getElementById('modal-izin-sakit');
       const pegawaiSelect = document.getElementById('izin-pegawai');
       const ketSelect = document.getElementById('izin-keterangan');
@@ -3474,6 +4015,10 @@
      */
     async function simpanKetIzinSakit() {
       if (isSavingIzinInProgress) return;
+      if (isSystemLockedForNonAdmin()) {
+        enforceHolidayLock();
+        return;
+      }
 
       const pegawai = document.getElementById('izin-pegawai')?.value || '';
       const keterangan = document.getElementById('izin-keterangan')?.value || '';
@@ -3511,6 +4056,7 @@
       const payload = {
         action: 'save_izin',
         records: [newRecord],
+        ...(isAdminAuthenticated ? { adminAuth: getAdminAuthPayload() } : {}),
       };
 
       isSavingIzinInProgress = true;
@@ -3577,9 +4123,14 @@
     }
 
     /**
-     * POPUP PILIH PEGAWAI -> HALAMAN KEDUA: Mengunci Nama Pegawai & Membuka Form Kinerja
+     * POPUP PILIH PEGAWAI -> HALAMAN KEDUA: Mengunci Nama Pegawai di Header & Membuka Form Kinerja
      */
     async function handlePilihPetugas() {
+      if (isSystemLockedForNonAdmin()) {
+        enforceHolidayLock();
+        return;
+      }
+
       const selectEl = document.getElementById('select-pegawai');
       const errorMsg = document.getElementById('home-error-msg');
       const chosen = selectEl ? selectEl.value : '';
@@ -3617,6 +4168,7 @@
     function kembaliKeHalamanPertama() {
       lockedPegawai = '';
       switchView('view-home');
+      enforceHolidayLock();
     }
 
     function updateTanggalLabel() {
@@ -4073,7 +4625,7 @@
 
     async function flushPendingQueue() {
       const mode = getConnectionMode();
-      if (mode === 'unlinked') return;
+      if (mode === 'unlinked' || isSystemLockedForNonAdmin()) return;
 
       const queue = getPendingQueue();
       if (!queue.length) return;
@@ -4081,7 +4633,10 @@
       const remaining = [];
       for (const item of queue) {
         try {
-          await sendPayloadToBackend(item);
+          const payloadToSend = isAdminAuthenticated
+            ? { ...item, adminAuth: getAdminAuthPayload() }
+            : item;
+          await sendPayloadToBackend(payloadToSend);
         } catch (e) {
           remaining.push(item);
         }
@@ -4094,6 +4649,10 @@
      */
     async function simpanSemuaKinerja() {
       if (isSavingInProgress) return;
+      if (isSystemLockedForNonAdmin()) {
+        enforceHolidayLock();
+        return;
+      }
 
       if (!lockedPegawai || !DAFTAR_PEGAWAI.includes(lockedPegawai)) {
         showToast('Sesi petugas tidak valid. Silakan pilih petugas kembali.', 'error');
@@ -4171,6 +4730,7 @@
         pegawai: lockedPegawai,
         tanggal: selectedDate,
         records: collectedRecords,
+        ...(isAdminAuthenticated ? { adminAuth: getAdminAuthPayload() } : {}),
       };
 
       try {
@@ -4507,6 +5067,9 @@
         if (!document.getElementById('view-input').classList.contains('hidden')) {
           updateInputHolidayBanner();
         }
+
+        // Evaluasi ulang kunci hari libur setiap kali daftar HariLibur diperbarui dari server
+        enforceHolidayLock();
 
         const isAdminVisible = isAdminAuthenticated && !document.getElementById('view-admin').classList.contains('hidden');
         if (shouldRenderAdmin || isAdminVisible) {
@@ -6541,6 +7104,9 @@
 
       rekapSelectedWeekMonday = getWeekBoundsMondayToFriday(getTodayISO()).monday;
 
+      // Terapkan penguncian hari libur / cuti bersama seketika sejak halaman dimuat
+      enforceHolidayLock();
+
       const selectPegawai = document.getElementById('select-pegawai');
       if (selectPegawai) {
         selectPegawai.addEventListener('change', () => {
@@ -6548,9 +7114,18 @@
         });
       }
 
-      // Tutup popup modal dengan tombol Escape
+      // Tutup popup modal dengan tombol Escape (KECUALI popup kunci hari libur/cuti bersama)
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
+        const adminModal = document.getElementById('modal-admin-login');
+        if (adminModal && !adminModal.classList.contains('hidden')) {
+          closeAdminLoginModal();
+          return;
+        }
+        // Jangan izinkan Escape menutup modal lainnya saat kunci hari libur aktif
+        if (isSystemLockedForNonAdmin()) {
+          return;
+        }
         const suksesModal = document.getElementById('modal-sukses-simpan');
         if (suksesModal && !suksesModal.classList.contains('hidden')) {
           closeSuksesSimpanModal();
@@ -6564,11 +7139,6 @@
         const delKbModal = document.getElementById('modal-confirm-delete-kb');
         if (delKbModal && !delKbModal.classList.contains('hidden')) {
           closeDeleteKbModal();
-          return;
-        }
-        const adminModal = document.getElementById('modal-admin-login');
-        if (adminModal && !adminModal.classList.contains('hidden')) {
-          closeAdminLoginModal();
           return;
         }
         const izinModal = document.getElementById('modal-izin-sakit');
