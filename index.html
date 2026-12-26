@@ -267,6 +267,31 @@
       }
     }
 
+    /* =====================================================================
+       PENYESUAIAN TATA LETAK HALAMAN UTAMA KHUSUS BROWSER MOBILE (< 640px)
+       Desktop/tablet (>= 640px) tetap 100% menggunakan gaya asli tanpa perubahan.
+    ====================================================================== */
+    @media (max-width: 639px) {
+      /* Gunakan svh agar pemusatan vertikal akurat saat bilah alamat browser mobile aktif */
+      .home-mobile-layout {
+        min-height: calc(100vh - 5.25rem);
+        min-height: calc(100svh - 5.25rem);
+      }
+    }
+
+    @media (max-width: 359px) {
+      /* Menjaga judul dan dua tombol lingkaran bebas overflow pada layar sangat sempit (< 360px) */
+      #view-home h2 {
+        font-size: 1.5rem;
+      }
+
+      #btn-open-catat-kinerja,
+      #btn-ket-izin-sakit {
+        width: 8rem;
+        height: 8rem;
+      }
+    }
+
     @keyframes fadeSlideIn {
       from {
         opacity: 0;
@@ -815,45 +840,44 @@
 
     <!-- ===================================================================
          HALAMAN PERTAMA: JUDUL, TANGGAL & JAM, 2 TOMBOL LINGKARAN,
-         DAN 1 RIWAYAT HADITS SHAHIH HARIAN DI BAGIAN BAWAH HALAMAN.
-         Revisi posisi:
-         - Judul utama + tanggal & jam dinaikkan ~20% dari posisi semula
-           (pt-[22vh/22.5vh/23vh] -> pt-[2vh/2.5vh/3vh]).
-         - Dua tombol lingkaran dinaikkan ~15% dari posisi semula
-           (jarak margin-top ditambah +5vh agar net naik -20vh + 5vh = -15vh).
+         DAN 1 RIWAYAT HADITS SHAHIH HARIAN.
+         - Tampilan Mobile (< 640px): ketiga blok dipusatkan vertikal secara
+           proporsional dengan jarak rapat & rapi (tidak terpisah jauh).
+         - Tampilan Desktop/Tablet (>= 640px): 100% mempertahankan tata letak
+           asli tanpa perubahan sedikit pun.
     ==================================================================== -->
     <section id="view-home" class="animate-fade-in w-full">
-      <div class="w-full min-h-[calc(100vh-5.5rem)] flex flex-col items-center justify-start text-center pt-[2vh] sm:pt-[2.5vh] lg:pt-[3vh] pb-4 sm:pb-6">
+      <div class="home-mobile-layout w-full min-h-[calc(100vh-5rem)] sm:min-h-[calc(100vh-5.5rem)] flex flex-col items-center justify-center sm:justify-start text-center pt-4 pb-8 sm:pt-[2.5vh] lg:pt-[3vh] sm:pb-6">
         <!-- Penanda Khusus Admin Saat Mengakses Sistem di Hari Libur / Cuti Bersama -->
         <div
           id="home-admin-holiday-notice"
-          class="hidden max-w-xl mx-auto mb-3.5 px-4 py-2 rounded-2xl border border-amber-300 bg-amber-50/90 text-amber-950 text-xs sm:text-sm font-medium shadow-sm flex items-center justify-center gap-2.5"
+          class="hidden max-w-xl mx-auto mb-4 sm:mb-3.5 px-4 py-2 rounded-2xl border border-amber-300 bg-amber-50/90 text-amber-950 text-xs sm:text-sm font-medium shadow-sm flex items-center justify-center gap-2.5"
         ></div>
 
         <!-- Judul Utama & Informasi Tanggal / Jam Tepat di Bawahnya -->
         <div class="max-w-2xl mx-auto px-2">
-          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900">
+          <h2 class="text-[1.75rem] leading-tight sm:text-4xl sm:leading-[2.5rem] lg:text-5xl lg:leading-none font-bold tracking-tight text-slate-900">
             Kinerja Tim PIC Nana
           </h2>
 
           <div
             id="home-datetime-widget"
-            class="mt-2.5 inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 py-1.5 rounded-full bg-white/75 border border-slate-200/85 shadow-sm backdrop-blur-[3px] text-slate-800"
+            class="mt-3 sm:mt-2.5 max-w-[94%] sm:max-w-none inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 sm:gap-3 px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-2xl sm:rounded-full bg-white/75 border border-slate-200/85 shadow-sm backdrop-blur-[3px] text-slate-800"
             aria-label="Informasi tanggal dan jam saat ini"
           >
-            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </span>
             <p id="home-live-date" class="text-xs sm:text-sm font-semibold text-slate-700">-</p>
             <span class="hidden sm:inline w-1 h-1 rounded-full bg-slate-300"></span>
-            <p id="home-live-time" class="text-xs sm:text-sm font-bold text-emerald-700 tabular-nums">--:--:--</p>
+            <p id="home-live-time" class="basis-full sm:basis-auto text-xs sm:text-sm font-bold text-emerald-700 tabular-nums">--:--:--</p>
           </div>
         </div>
 
-        <!-- Dua Tombol Lingkaran Hovering (naik ~15% dari posisi semula: -20vh + 5vh) -->
-        <div class="mt-[calc(1.5rem_+_5vh)] sm:mt-[calc(2rem_+_5vh)] lg:mt-[calc(2.25rem_+_5vh)] flex flex-row items-center justify-center gap-5 sm:gap-12 lg:gap-16">
+        <!-- Dua Tombol Lingkaran Hovering (jarak proporsional khusus mobile, desktop tetap asli) -->
+        <div class="mt-9 sm:mt-[calc(2rem_+_5vh)] lg:mt-[calc(2.25rem_+_5vh)] flex flex-row items-center justify-center gap-4 sm:gap-12 lg:gap-16">
           <!-- Tombol Lingkaran Kiri (Hijau): Catat Kinerja -->
           <div class="hover-orb-left">
             <button
@@ -861,7 +885,7 @@
               id="btn-open-catat-kinerja"
               onclick="openCatatKinerjaModal()"
               aria-label="Catat Kinerja"
-              class="group relative w-36 h-36 sm:w-48 sm:h-48 lg:w-56 lg:h-56 rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-700 text-white shadow-[0_20px_45px_-12px_rgba(5,150,105,0.58)] hover:shadow-[0_28px_60px_-10px_rgba(5,150,105,0.75)] ring-4 ring-white/60 dark:ring-emerald-300/25 flex flex-col items-center justify-center p-4 transition-all duration-300 hover:scale-105 hover:-translate-y-1.5 active:scale-95 cursor-pointer select-none focus:outline-none focus:ring-4 focus:ring-emerald-300"
+              class="group relative w-36 h-36 sm:w-48 sm:h-48 lg:w-56 lg:h-56 rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-700 text-white shadow-[0_20px_45px_-12px_rgba(5,150,105,0.58)] hover:shadow-[0_28px_60px_-10px_rgba(5,150,105,0.75)] ring-[3px] sm:ring-4 ring-white/60 dark:ring-emerald-300/25 flex flex-col items-center justify-center p-3 sm:p-4 transition-all duration-300 hover:scale-105 hover:-translate-y-1.5 active:scale-95 cursor-pointer select-none focus:outline-none focus:ring-4 focus:ring-emerald-300"
             >
               <span class="pointer-events-none absolute inset-2 rounded-full bg-gradient-to-b from-white/25 via-transparent to-transparent"></span>
 
@@ -886,7 +910,7 @@
               id="btn-ket-izin-sakit"
               onclick="openIzinModal()"
               aria-label="Cuti atau Sakit"
-              class="group relative w-36 h-36 sm:w-48 sm:h-48 lg:w-56 lg:h-56 rounded-full bg-gradient-to-br from-orange-400 via-orange-500 to-amber-600 text-white shadow-[0_20px_45px_-12px_rgba(234,88,12,0.55)] hover:shadow-[0_28px_60px_-10px_rgba(234,88,12,0.72)] ring-4 ring-white/60 dark:ring-orange-300/25 flex flex-col items-center justify-center p-4 transition-all duration-300 hover:scale-105 hover:-translate-y-1.5 active:scale-95 cursor-pointer select-none focus:outline-none focus:ring-4 focus:ring-orange-300"
+              class="group relative w-36 h-36 sm:w-48 sm:h-48 lg:w-56 lg:h-56 rounded-full bg-gradient-to-br from-orange-400 via-orange-500 to-amber-600 text-white shadow-[0_20px_45px_-12px_rgba(234,88,12,0.55)] hover:shadow-[0_28px_60px_-10px_rgba(234,88,12,0.72)] ring-[3px] sm:ring-4 ring-white/60 dark:ring-orange-300/25 flex flex-col items-center justify-center p-3 sm:p-4 transition-all duration-300 hover:scale-105 hover:-translate-y-1.5 active:scale-95 cursor-pointer select-none focus:outline-none focus:ring-4 focus:ring-orange-300"
             >
               <span class="pointer-events-none absolute inset-2 rounded-full bg-gradient-to-b from-white/25 via-transparent to-transparent"></span>
 
@@ -907,11 +931,13 @@
 
         <!-- ===============================================================
              KARTU HADITS SHAHIH HARIAN (OTOMATIS 1 RIWAYAT SETIAP HARI)
+             Mobile: mt-7 agar dekat & proporsional dengan tombol lingkaran.
+             Desktop (sm+): tetap mt-auto pt-8 px-1 seperti semula.
         ================================================================ -->
-        <div class="w-full max-w-3xl mx-auto mt-auto pt-6 sm:pt-8 px-1">
+        <div class="w-full max-w-3xl mx-auto mt-7 sm:mt-auto pt-0 sm:pt-8 px-0.5 sm:px-1">
           <div
             id="home-daily-hadith-card"
-            class="surface-card rounded-2xl border border-emerald-200/80 shadow-sm px-4 py-3 sm:px-6 sm:py-3.5 text-center transition-colors"
+            class="surface-card rounded-2xl border border-emerald-200/80 shadow-sm px-3.5 py-3 sm:px-6 sm:py-3.5 text-center transition-colors"
             aria-label="Hadits Shahih Hari Ini"
           >
             <div class="flex flex-wrap items-center justify-center gap-2 mb-1.5">
@@ -928,7 +954,7 @@
 
             <blockquote
               id="daily-hadith-text"
-              class="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed italic"
+              class="text-xs sm:text-sm font-medium text-slate-700 leading-snug sm:leading-relaxed italic"
             >
               Memuat riwayat hadits shahih hari ini...
             </blockquote>
