@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Meta anti-cache & penanda versi agar browser mobile memuat antarmuka terbaru -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="app-build-version" content="2026.12.26-v1" />
   <title>Sistem Pencatatan Kinerja Pegawai</title>
   <!-- Skrip Inisialisasi Awal Tema: Default selalu Light Mode (mencegah kedipan tema) -->
   <script>
@@ -234,6 +239,70 @@
     }
 
     /* =====================================================================
+       UKURAN GRID BARIS KEGIATAN (ZERO RUANG KOSONG DI UJUNG KANAN)
+       - Mobile (< 768px): 1 kolom penuh (100% lebar kartu).
+       - Tablet & Desktop (>= 768px): Kolom Kegiatan selalu paling besar (1fr),
+         Jenis Kegiatan & Durasi proporsional rapat hingga tepi kanan.
+       - Saat kolom Jumlah NIP/Usulan/Dokumen tampil (.has-nip-field),
+         keempat kolom tetap mengisi penuh 100% lebar baris secara seimbang.
+    ====================================================================== */
+    .kegiatan-fields-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .kegiatan-fields-grid {
+        grid-template-columns: minmax(0, 1fr) 188px 124px;
+      }
+
+      .kegiatan-fields-grid.has-nip-field {
+        grid-template-columns: minmax(0, 1fr) 168px 110px 136px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .kegiatan-fields-grid {
+        grid-template-columns: minmax(0, 1fr) 216px 142px;
+      }
+
+      .kegiatan-fields-grid.has-nip-field {
+        grid-template-columns: minmax(0, 1fr) 196px 128px 168px;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .kegiatan-fields-grid {
+        grid-template-columns: minmax(0, 1fr) 232px 152px;
+      }
+
+      .kegiatan-fields-grid.has-nip-field {
+        grid-template-columns: minmax(0, 1fr) 212px 138px 180px;
+      }
+    }
+
+    /* =====================================================================
+       GAYA KOLOM KINERJA BARENG TERKUNCI DI DALAM BARISAN INPUT KEGIATAN
+       Menjaga keterbacaan tinggi pada Light Mode maupun Dark Mode.
+    ====================================================================== */
+    .kb-locked-field:disabled {
+      background-color: rgba(243, 232, 255, 0.55);
+      color: #3b0764;
+      border-color: rgba(192, 132, 252, 0.65);
+      opacity: 1;
+      cursor: not-allowed;
+    }
+
+    html.dark .kb-locked-field:disabled {
+      background-color: rgba(88, 28, 135, 0.28);
+      color: #f3e8ff;
+      border-color: rgba(192, 132, 252, 0.48);
+      opacity: 1;
+      cursor: not-allowed;
+    }
+
+    /* =====================================================================
        ANIMASI HOVERING DUA TOMBOL LINGKARAN DI HALAMAN UTAMA
     ====================================================================== */
     @keyframes floatOrb {
@@ -274,7 +343,6 @@
        - Desktop/tablet (>= 640px) tetap 100% menggunakan gaya asli tanpa perubahan.
     ====================================================================== */
     @media (max-width: 639px) {
-      /* Spesifisitas ID+class agar konsisten terhadap utilitas Tailwind CDN */
       #view-home .home-mobile-layout {
         min-height: calc(100vh - 5.25rem);
         min-height: calc(100svh - 5.25rem);
@@ -286,7 +354,6 @@
     }
 
     @media (max-width: 639px) and (max-height: 720px) {
-      /* Pada layar mobile pendek (mis. <= 720px), cegah overflow bawah & jaga jarak atas rapi */
       #view-home .home-mobile-layout {
         justify-content: flex-start;
         padding-top: 0.75rem;
@@ -295,7 +362,6 @@
     }
 
     @media (max-width: 359px) {
-      /* Menjaga judul dan dua tombol lingkaran bebas overflow pada layar sangat sempit (< 360px) */
       #view-home h2 {
         font-size: 1.5rem;
       }
@@ -449,9 +515,9 @@
       color: #94a3b8;
     }
 
-    html.dark input:disabled,
-    html.dark select:disabled,
-    html.dark textarea:disabled {
+    html.dark input:disabled:not(.kb-locked-field),
+    html.dark select:disabled:not(.kb-locked-field),
+    html.dark textarea:disabled:not(.kb-locked-field) {
       background-color: rgba(15, 23, 42, 0.75);
       color: #94a3b8;
     }
@@ -718,6 +784,19 @@
       <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2">
         <div id="input-header-utility-slot" class="flex flex-wrap items-center gap-2"></div>
 
+        <!-- Pintasan Kembali ke Panel Admin (Hanya tampil saat Admin sedang login) -->
+        <button
+          type="button"
+          id="btn-input-back-admin"
+          onclick="openAdminPage()"
+          class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition cursor-pointer shadow-sm"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>Panel Admin</span>
+        </button>
+
         <button
           type="button"
           onclick="kembaliKeHalamanPertama()"
@@ -855,10 +934,6 @@
     <!-- ===================================================================
          HALAMAN PERTAMA: JUDUL, TANGGAL & JAM, 2 TOMBOL LINGKARAN,
          DAN 1 RIWAYAT HADITS SHAHIH HARIAN.
-         - Tampilan Mobile (< 640px): seluruh blok dinaikkan ~25% dari posisi
-           tengah semula secara proporsional.
-         - Tampilan Desktop/Tablet (>= 640px): 100% mempertahankan tata letak
-           asli tanpa perubahan sedikit pun.
     ==================================================================== -->
     <section id="view-home" class="animate-fade-in w-full">
       <div class="home-mobile-layout w-full min-h-[calc(100vh-5rem)] sm:min-h-[calc(100vh-5.5rem)] flex flex-col items-center justify-center sm:justify-start text-center pt-4 pb-8 sm:pt-[2.5vh] lg:pt-[3vh] sm:pb-6">
@@ -943,9 +1018,7 @@
           </div>
         </div>
 
-        <!-- ===============================================================
-             KARTU HADITS SHAHIH HARIAN (OTOMATIS 1 RIWAYAT SETIAP HARI)
-        ================================================================ -->
+        <!-- KARTU HADITS SHAHIH HARIAN -->
         <div class="w-full max-w-3xl mx-auto mt-7 sm:mt-auto pt-0 sm:pt-8 px-0.5 sm:px-1">
           <div
             id="home-daily-hadith-card"
@@ -982,8 +1055,9 @@
     </section>
 
     <!-- ===================================================================
-         HALAMAN KEDUA: FORM PENGISIAN & PERUBAHAN KINERJA HARI YANG SAMA
-         + PANEL READ-ONLY KINERJA BARENG LINTAS TANGGAL DARI ADMIN
+         HALAMAN KEDUA: FORM PENGISIAN & PERUBAHAN KINERJA
+         Langsung menampilkan seluruh rincian aktivitas (termasuk Kinerja Bareng)
+         menyatu dalam satu daftar tanpa panel tersendiri di mobile maupun desktop.
     ==================================================================== -->
     <section id="view-input" class="hidden animate-fade-in w-full pt-1">
       <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
@@ -1020,27 +1094,12 @@
             />
           </div>
         </div>
-        <div id="input-holiday-banner" class="hidden mt-4 rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-start gap-3 animate-fade-in"></div>
       </div>
-
-      <div id="same-day-status-banner" class="hidden mb-5 rounded-2xl border p-4 text-xs sm:text-sm flex items-start gap-3 animate-fade-in"></div>
 
       <div class="space-y-4 mb-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm sm:text-base font-bold text-slate-800">Rincian Kegiatan Kinerja</h3>
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Pintasan cepat ke daftar Kinerja Bareng lintas tanggal di bawah -->
-            <button
-              type="button"
-              id="btn-shortcut-input-kb"
-              onclick="scrollToInputKinerjaBareng()"
-              class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2.5 py-1 rounded-full transition cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span id="text-shortcut-input-kb">Kinerja Bareng: 0</span>
-            </button>
             <span class="text-xs font-medium text-slate-500 bg-slate-200/70 px-2.5 py-1 rounded-full" id="badge-jumlah-kegiatan">
               1 Kegiatan
             </span>
@@ -1067,7 +1126,7 @@
       <div class="surface-card rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <p class="text-xs text-slate-500 max-w-2xl">
-            Perubahan kegiatan pribadi hanya dapat dilakukan pada hari yang sama. Kegiatan <strong>Kinerja Bareng</strong> dikelola oleh Admin dan ditampilkan pada daftar di bawah.
+            Perubahan kegiatan pribadi hanya dapat dilakukan pada hari yang sama. Kegiatan <strong>Kinerja Bareng</strong> ditampilkan langsung menyatu pada barisan kegiatan sesuai tanggalnya (baik di mobile maupun desktop) dan hanya dapat diubah atau dihapus oleh Admin.
           </p>
         </div>
 
@@ -1084,72 +1143,6 @@
             <span id="text-simpan">Simpan</span>
           </button>
         </div>
-      </div>
-
-      <!-- =================================================================
-           PANEL READ-ONLY: DAFTAR KINERJA BARENG DARI ADMIN (LINTAS TANGGAL)
-           Selalu menampilkan seluruh Kinerja Bareng milik pegawai yang dipilih,
-           walaupun diinput oleh Admin pada tanggal yang berbeda.
-      ================================================================== -->
-      <div
-        id="input-kinerja-bareng-section"
-        class="mt-6 surface-card rounded-2xl border border-purple-200/90 border-t-4 border-t-purple-500 shadow-sm overflow-hidden"
-      >
-        <div class="px-5 py-4 bg-purple-50/75 border-b border-purple-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5 sm:mt-0">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </span>
-            <div class="min-w-0">
-              <h4 class="text-sm sm:text-base font-bold text-purple-950 leading-tight">
-                Kinerja Bareng dari Admin
-              </h4>
-              <p class="text-[11px] sm:text-xs text-purple-800/85 mt-0.5 leading-snug">
-                Daftar kegiatan bersama untuk <strong id="input-kb-pegawai-name">-</strong> (baca-saja), tetap tampil walaupun diinput pada tanggal berbeda.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <span id="input-kb-total-badge" class="text-[11px] font-bold text-purple-800 bg-white border border-purple-200 px-2.5 py-1 rounded-full tabular-nums">
-              0 Kegiatan
-            </span>
-            <span id="input-kb-duration-badge" class="text-[11px] font-bold text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-full tabular-nums">
-              0 Jam
-            </span>
-          </div>
-        </div>
-
-        <div class="px-5 py-2.5 bg-slate-50/75 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              id="input-kb-filter-all"
-              onclick="setInputKbFilterMode('ALL')"
-              class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer"
-            >
-              Semua Tanggal (0)
-            </button>
-            <button
-              type="button"
-              id="input-kb-filter-selected"
-              onclick="setInputKbFilterMode('SELECTED_DATE')"
-              class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer"
-            >
-              Tanggal Dipilih (0)
-            </button>
-          </div>
-          <span class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium text-slate-500">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-purple-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            Dikelola Admin &bull; Tidak terhapus saat simpan pribadi
-          </span>
-        </div>
-
-        <div id="input-kb-list" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto"></div>
       </div>
     </section>
 
@@ -1435,7 +1428,7 @@
                 </div>
                 <div>
                   <h4 class="text-sm sm:text-base font-bold text-slate-900">Catat Kegiatan Bersama</h4>
-                  <p class="text-[11px] text-slate-500">Otomatis masuk dengan jenis <strong>Kinerja Bareng</strong>.</p>
+                  <p class="text-[11px] text-slate-500">Otomatis masuk dengan jenis <strong>Kinerja Bareng</strong> pada tanggal terpilih.</p>
                 </div>
               </div>
 
@@ -2350,6 +2343,7 @@
     /**
      * Konstanta Database & Konfigurasi Sistem
      */
+    const APP_BUILD_VERSION = '2026.12.26-v1';
     const SPREADSHEET_ID = '1YgWPEt8fZAhofQtN3vqHIU13UFf6OoITDbPMxHd5Jyc';
     const SHEET_NAME = 'Kinerja';
     const IZIN_SHEET_NAME = 'IzinSakit';
@@ -2662,9 +2656,8 @@
     let isSyncingHolidays = false;
     let lastCheckedLockDate = '';
 
-    // State Tema & Filter Kinerja Bareng di Halaman Penginputan Pegawai
+    // State Tema
     let currentThemeMode = 'light';
-    let inputKbFilterMode = 'ALL'; // Default 'ALL' agar seluruh Kinerja Bareng lintas tanggal langsung tampil
 
     // State Admin, Jam Real-Time & Tab
     let isAdminAuthenticated = false;
@@ -2800,6 +2793,15 @@
         }
         appSlot.appendChild(syncBadge);
       }
+    }
+
+    /**
+     * Menampilkan tombol pintasan Panel Admin di header halaman input bila Admin sedang login
+     */
+    function updateInputHeaderAdminButton() {
+      const btn = document.getElementById('btn-input-back-admin');
+      if (!btn) return;
+      btn.classList.toggle('hidden', !isAdminAuthenticated);
     }
 
     /**
@@ -3973,13 +3975,16 @@
             lockedPegawai &&
             !document.getElementById('view-input').classList.contains('hidden')
           ) {
-            // Selalu segarkan panel Kinerja Bareng lintas tanggal tanpa menghapus ketikan pribadi
-            renderInputKinerjaBarengPanel();
             if (refreshInputView) {
               const tglVal = document.getElementById('input-tanggal-kinerja').value;
               if (tglVal === getTodayISO()) {
                 muatUlangFormSesuaiTanggal();
+              } else {
+                syncBarengRowsInInputForm();
               }
+            } else {
+              // Segarkan baris Kinerja Bareng langsung di dalam #kegiatan-list tanpa menghapus ketikan pribadi
+              syncBarengRowsInInputForm();
             }
           }
 
@@ -4017,6 +4022,7 @@
         txt.textContent = 'Admin';
         btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer shadow-sm';
       }
+      updateInputHeaderAdminButton();
     }
 
     function restoreAdminSession() {
@@ -4232,13 +4238,12 @@
       closeCatatKinerjaModal();
 
       lockedPegawai = chosen;
-      // Default selalu tampilkan seluruh Kinerja Bareng dari semua tanggal
-      inputKbFilterMode = 'ALL';
 
       document.getElementById('locked-pegawai-name').textContent = lockedPegawai;
       const lockedAvatar = document.getElementById('locked-avatar');
       lockedAvatar.textContent = getInitials(lockedPegawai);
       lockedAvatar.className = `w-10 h-10 rounded-xl border flex items-center justify-center font-bold text-base shrink-0 shadow-sm ${getAvatarStyle(lockedPegawai)}`;
+      updateInputHeaderAdminButton();
 
       document.getElementById('view-home').classList.add('hidden');
       document.getElementById('view-admin').classList.add('hidden');
@@ -4254,7 +4259,7 @@
       updateFormattedTanggalLabel(todayISO);
 
       muatUlangFormSesuaiTanggal();
-      // Ambil data terbaru secara senyap agar Kinerja Bareng baru dari Admin langsung tampil
+      // Ambil data terbaru secara senyap agar Kinerja Bareng baru dari Admin langsung tampil di barisan kegiatan
       syncFromDatabase(false, false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -4284,32 +4289,6 @@
       label.textContent = formatTanggalIndonesia(isoDateStr);
     }
 
-    function updateInputHolidayBanner(isoDateStr) {
-      const banner = document.getElementById('input-holiday-banner');
-      if (!banner) return;
-      const holiday = getHolidayInfo(isoDateStr);
-      if (!holiday) {
-        banner.classList.add('hidden');
-        banner.innerHTML = '';
-        return;
-      }
-      const isCuti = holiday.kategori === 'Cuti Bersama';
-      const tone = isCuti
-        ? 'bg-orange-50 border-orange-200 text-orange-950'
-        : 'bg-rose-50 border-rose-200 text-rose-950';
-      banner.className = `mt-4 rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-start gap-3 animate-fade-in ${tone}`;
-      banner.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0 mt-0.5 ${isCuti ? 'text-orange-600' : 'text-rose-600'}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-        <div class="leading-relaxed">
-          <p class="font-bold">Tanggal ini bertepatan dengan ${escapeHtml(holiday.kategori)}: ${escapeHtml(holiday.nama)}</p>
-          <p class="text-[11px] sm:text-xs opacity-90 mt-0.5">Tetap dapat diinput jika Anda sedang menjalankan tugas/lembur di hari libur.</p>
-        </div>
-      `;
-      banner.classList.remove('hidden');
-    }
-
     function handleTanggalChange() {
       const dateInput = document.getElementById('input-tanggal-kinerja');
       const selectedDate = dateInput.value || getTodayISO();
@@ -4330,258 +4309,286 @@
 
     function getSameDayBarengRecords(pegawai, tanggal) {
       const targetDate = normalizeDateKey(tanggal);
-      return allRecords.filter(
-        (rec) =>
-          rec.pegawai === pegawai &&
-          normalizeDateKey(rec.tanggal) === targetDate &&
-          isKinerjaBarengJenis(rec.jenis)
-      );
-    }
-
-    /**
-     * Mengambil SELURUH catatan Kinerja Bareng milik seorang pegawai dari semua tanggal
-     * (diurutkan dari tanggal kegiatan terbaru, lalu waktu input terbaru).
-     */
-    function getPegawaiBarengRecords(pegawai) {
-      if (!pegawai) return [];
       return allRecords
-        .filter((rec) => rec.pegawai === pegawai && isKinerjaBarengJenis(rec.jenis))
-        .sort((a, b) => {
-          const cmpDate = normalizeDateKey(b.tanggal).localeCompare(normalizeDateKey(a.tanggal));
-          if (cmpDate !== 0) return cmpDate;
-          return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
-        });
-    }
-
-    function setInputKbFilterMode(mode) {
-      inputKbFilterMode = mode === 'SELECTED_DATE' ? 'SELECTED_DATE' : 'ALL';
-      renderInputKinerjaBarengPanel();
-    }
-
-    function scrollToInputKinerjaBareng() {
-      const section = document.getElementById('input-kinerja-bareng-section');
-      if (section) {
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+        .filter(
+          (rec) =>
+            rec.pegawai === pegawai &&
+            normalizeDateKey(rec.tanggal) === targetDate &&
+            isKinerjaBarengJenis(rec.jenis)
+        )
+        .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
     }
 
     /**
-     * Merender panel read-only Kinerja Bareng milik pegawai di halaman penginputan.
-     * Menampilkan seluruh Kinerja Bareng dari Admin walaupun diinput di tanggal berbeda.
+     * Memperbarui hanya baris Kinerja Bareng di dalam #kegiatan-list sesuai tanggal aktif
+     * tanpa menghapus atau mengganggu isian kegiatan pribadi yang sedang diketik pengguna.
      */
-    function renderInputKinerjaBarengPanel() {
-      const pegNameEl = document.getElementById('input-kb-pegawai-name');
-      const totalBadgeEl = document.getElementById('input-kb-total-badge');
-      const durBadgeEl = document.getElementById('input-kb-duration-badge');
-      const filterAllBtn = document.getElementById('input-kb-filter-all');
-      const filterSelBtn = document.getElementById('input-kb-filter-selected');
-      const listEl = document.getElementById('input-kb-list');
-      const shortcutBtn = document.getElementById('btn-shortcut-input-kb');
-      const shortcutText = document.getElementById('text-shortcut-input-kb');
+    function syncBarengRowsInInputForm() {
+      const container = document.getElementById('kegiatan-list');
+      if (!container || !lockedPegawai) return;
 
-      if (!listEl) return;
+      const tanggal = normalizeDateKey(document.getElementById('input-tanggal-kinerja')?.value || getTodayISO());
+      const existingBareng = getSameDayBarengRecords(lockedPegawai, tanggal);
 
-      const selectedDate = normalizeDateKey(document.getElementById('input-tanggal-kinerja')?.value || getTodayISO());
-      const todayISO = getTodayISO();
-      const allBareng = getPegawaiBarengRecords(lockedPegawai);
-      const selectedDateBareng = allBareng.filter((rec) => normalizeDateKey(rec.tanggal) === selectedDate);
-      const displayedList = inputKbFilterMode === 'SELECTED_DATE' ? selectedDateBareng : allBareng;
+      container.querySelectorAll('.kegiatan-item[data-is-bareng="true"]').forEach((el) => el.remove());
 
-      if (pegNameEl) pegNameEl.textContent = lockedPegawai || '-';
-
-      if (shortcutBtn && shortcutText) {
-        if (allBareng.length > 0) {
-          shortcutText.textContent = `Kinerja Bareng: ${allBareng.length}`;
-          shortcutBtn.classList.remove('hidden');
-        } else {
-          shortcutBtn.classList.add('hidden');
-        }
+      if (existingBareng.length > 0) {
+        const frag = document.createDocumentFragment();
+        existingBareng.forEach((rec) => {
+          tambahBarisKegiatan({
+            id: rec.id,
+            createdAt: rec.createdAt,
+            tanggal: normalizeDateKey(rec.tanggal),
+            pegawai: rec.pegawai,
+            kegiatan: rec.kegiatan || '',
+            jenis: KINERJA_BARENG_JENIS,
+            nip: '-',
+            durasi: rec.durasi !== undefined && rec.durasi !== '' && rec.durasi !== '-' ? String(rec.durasi) : '',
+          }, frag);
+        });
+        container.insertBefore(frag, container.firstChild);
       }
 
-      const totalHours = displayedList.reduce((sum, rec) => {
-        const d = parseDurationNumber(rec.durasi);
-        return sum + (!isNaN(d) && d > 0 ? d : 0);
-      }, 0);
-      const roundedHours = Math.round(totalHours * 100) / 100;
-
-      if (totalBadgeEl) totalBadgeEl.textContent = `${displayedList.length} Kegiatan`;
-      if (durBadgeEl) {
-        durBadgeEl.textContent = `${roundedHours.toLocaleString('id-ID', {
-          minimumFractionDigits: Number.isInteger(roundedHours) ? 0 : 1,
-          maximumFractionDigits: 2,
-        })} Jam`;
+      if (container.querySelectorAll('.kegiatan-item:not([data-is-bareng="true"])').length === 0) {
+        tambahBarisKegiatan();
       }
 
-      if (filterAllBtn) {
-        filterAllBtn.textContent = `Semua Tanggal (${allBareng.length})`;
-        filterAllBtn.className = inputKbFilterMode === 'ALL'
-          ? 'px-3 py-1 rounded-full text-xs font-semibold border bg-purple-600 text-white border-purple-600 shadow-sm transition cursor-pointer'
-          : 'px-3 py-1 rounded-full text-xs font-semibold border bg-white text-slate-600 border-slate-200 hover:bg-purple-50 hover:text-purple-800 transition cursor-pointer';
-      }
-
-      if (filterSelBtn) {
-        filterSelBtn.textContent = `Tanggal Dipilih (${selectedDateBareng.length})`;
-        filterSelBtn.className = inputKbFilterMode === 'SELECTED_DATE'
-          ? 'px-3 py-1 rounded-full text-xs font-semibold border bg-purple-600 text-white border-purple-600 shadow-sm transition cursor-pointer'
-          : 'px-3 py-1 rounded-full text-xs font-semibold border bg-white text-slate-600 border-slate-200 hover:bg-purple-50 hover:text-purple-800 transition cursor-pointer';
-      }
-
-      if (displayedList.length === 0) {
-        const emptyMsg = inputKbFilterMode === 'SELECTED_DATE' && allBareng.length > 0
-          ? `Tidak ada Kinerja Bareng pada tanggal yang dipilih (${escapeHtml(formatTanggalSingkat(selectedDate))}). Terdapat <strong>${allBareng.length} Kinerja Bareng</strong> di tanggal berbeda — klik <strong>Semua Tanggal</strong> untuk melihat semuanya.`
-          : `Belum ada kegiatan <strong>Kinerja Bareng</strong> dari Admin yang tercatat untuk <strong>${escapeHtml(lockedPegawai || '-')}</strong>.`;
-        listEl.innerHTML = `<div class="px-5 py-7 text-center text-xs sm:text-sm text-slate-500 leading-relaxed">${emptyMsg}</div>`;
-        return;
-      }
-
-      listEl.innerHTML = displayedList.map((rec) => {
-        const tglKey = normalizeDateKey(rec.tanggal);
-        const isSelectedDate = tglKey === selectedDate;
-        const isToday = tglKey === todayISO;
-        const rowBg = isSelectedDate ? 'bg-purple-50/45' : 'bg-white';
-
-        let dateStatusBadge = '';
-        if (isSelectedDate && isToday) {
-          dateStatusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Hari Ini &bull; Tanggal Dipilih</span>';
-        } else if (isSelectedDate) {
-          dateStatusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">Tanggal Dipilih</span>';
-        } else if (isToday) {
-          dateStatusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Hari Ini</span>';
-        } else {
-          dateStatusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Tanggal Berbeda</span>';
-        }
-
-        const inputTimeText = rec.createdAt ? formatTimestampShort(rec.createdAt) : '';
-
-        return `
-          <div class="px-5 py-3.5 ${rowBg} hover:bg-purple-50/35 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="min-w-0 space-y-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs font-bold text-slate-900">${escapeHtml(formatTanggalIndonesia(tglKey))}</span>
-                ${getWorkModeBadgeHtml(tglKey)}
-                ${dateStatusBadge}
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">Kinerja Bareng</span>
-              </div>
-              <p class="text-sm font-semibold text-slate-800 break-words leading-snug">${escapeHtml(rec.kegiatan || '-')}</p>
-              ${inputTimeText ? `<p class="text-[11px] text-slate-500">Diinput Admin: ${escapeHtml(inputTimeText)}</p>` : ''}
-            </div>
-            <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1.5 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold text-purple-900 bg-purple-50 border border-purple-200 tabular-nums whitespace-nowrap">
-                ${escapeHtml(formatDurationHours(rec.durasi))}
-              </span>
-              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                Terkunci
-              </span>
-            </div>
-          </div>
-        `;
-      }).join('');
+      perbaruiPenomoranKegiatan();
     }
 
     function muatUlangFormSesuaiTanggal() {
-      const tanggal = document.getElementById('input-tanggal-kinerja').value || getTodayISO();
+      const tanggal = normalizeDateKey(document.getElementById('input-tanggal-kinerja').value || getTodayISO());
       const isToday = tanggal === getTodayISO();
-      const banner = document.getElementById('same-day-status-banner');
       const container = document.getElementById('kegiatan-list');
       const saveBtnText = document.getElementById('text-simpan');
 
-      updateInputHolidayBanner(tanggal);
-      renderInputKinerjaBarengPanel();
       container.innerHTML = '';
 
-      if (isToday && lockedPegawai) {
-        const existingPersonal = getSameDayPersonalRecords(lockedPegawai, tanggal);
+      if (lockedPegawai) {
         const existingBareng = getSameDayBarengRecords(lockedPegawai, tanggal);
-        const totalBarengAllDates = getPegawaiBarengRecords(lockedPegawai).length;
-
-        if (existingPersonal.length > 0) {
-          banner.className = 'mb-5 rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-4 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
-          let barengNote = '';
-          if (existingBareng.length > 0) {
-            barengNote = `<p class="mt-1.5 text-purple-800 font-medium">Terdapat <strong>${existingBareng.length} Kinerja Bareng</strong> dari Admin hari ini (total <strong>${totalBarengAllDates}</strong> lintas tanggal) yang tetap aman dan ditampilkan di panel bawah.</p>`;
-          } else if (totalBarengAllDates > 0) {
-            barengNote = `<p class="mt-1.5 text-purple-800 font-medium">Terdapat <strong>${totalBarengAllDates} Kinerja Bareng</strong> dari Admin pada tanggal berbeda yang tetap ditampilkan di panel bawah.</p>`;
-          }
-          banner.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-            <div class="leading-relaxed">
-              <p class="font-bold">Mode Perubahan Kinerja Hari Ini (${escapeHtml(formatTanggalIndonesia(tanggal))})</p>
-              <p class="mt-0.5 text-amber-800">Ditemukan <strong>${existingPersonal.length} kegiatan pribadi</strong> yang sudah tersimpan hari ini. Anda dapat mengedit, menambah, atau menghapus baris kegiatan, lalu klik <strong>Simpan Perubahan</strong>.</p>
-              ${barengNote}
-            </div>
-          `;
-          banner.classList.remove('hidden');
-          saveBtnText.textContent = 'Simpan Perubahan';
-          existingPersonal.forEach((rec) => {
-            tambahBarisKegiatan({
-              id: rec.id,
-              kegiatan: rec.kegiatan || '',
-              jenis: rec.jenis || '',
-              nip: isNonBiasaJenis(rec.jenis) ? (rec.nip || '') : '',
-              durasi: rec.durasi !== undefined && rec.durasi !== '' && rec.durasi !== '-' ? String(rec.durasi) : '',
-            });
+        existingBareng.forEach((rec) => {
+          tambahBarisKegiatan({
+            id: rec.id,
+            createdAt: rec.createdAt,
+            tanggal: normalizeDateKey(rec.tanggal),
+            pegawai: rec.pegawai,
+            kegiatan: rec.kegiatan || '',
+            jenis: KINERJA_BARENG_JENIS,
+            nip: '-',
+            durasi: rec.durasi !== undefined && rec.durasi !== '' && rec.durasi !== '-' ? String(rec.durasi) : '',
           });
-          return;
-        } else if (existingBareng.length > 0) {
-          banner.className = 'mb-5 rounded-2xl border border-purple-200 bg-purple-50 text-purple-900 p-4 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
-          banner.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-purple-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <div class="leading-relaxed">
-              <p class="font-bold">Terdapat ${existingBareng.length} Kinerja Bareng dari Admin hari ini</p>
-              <p class="mt-0.5">Menambahkan kinerja pribadi di bawah ini tidak akan menghapus atau mengubah kegiatan <strong>Kinerja Bareng</strong> (seluruh rincian ditampilkan pada panel di bawah).</p>
-            </div>
-          `;
-          banner.classList.remove('hidden');
-          saveBtnText.textContent = 'Simpan';
-          tambahBarisKegiatan();
-          return;
-        }
-      }
+        });
 
-      if (!isToday && lockedPegawai) {
-        const existingOtherDayPersonal = allRecords.filter(
-          (rec) => rec.pegawai === lockedPegawai && normalizeDateKey(rec.tanggal) === tanggal && !isKinerjaBarengJenis(rec.jenis)
-        );
-        const existingOtherDayBareng = getSameDayBarengRecords(lockedPegawai, tanggal);
-        banner.className = 'mb-5 rounded-2xl border border-slate-200 bg-slate-100 text-slate-700 p-4 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
-        banner.innerHTML = `
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-          <div class="leading-relaxed">
-            <p class="font-semibold">Tanggal bukan hari ini (${escapeHtml(formatTanggalIndonesia(tanggal))})</p>
-            <p class="mt-0.5">Kegiatan baru tetap dapat ditambahkan${existingOtherDayPersonal.length > 0 ? ` (${existingOtherDayPersonal.length} catatan pribadi terdahulu terkunci dan tidak ditimpa)` : ''}. Perubahan data pribadi hanya diizinkan pada hari yang sama.</p>
-            ${existingOtherDayBareng.length > 0 ? `<p class="mt-1 text-purple-800 font-medium">Terdapat ${existingOtherDayBareng.length} Kinerja Bareng dari Admin pada tanggal ini (lihat panel di bawah).</p>` : ''}
-          </div>
-        `;
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
+        if (isToday) {
+          const existingPersonal = getSameDayPersonalRecords(lockedPegawai, tanggal);
+          if (existingPersonal.length > 0) {
+            saveBtnText.textContent = 'Simpan Perubahan';
+            existingPersonal.forEach((rec) => {
+              tambahBarisKegiatan({
+                id: rec.id,
+                kegiatan: rec.kegiatan || '',
+                jenis: rec.jenis || '',
+                nip: isNonBiasaJenis(rec.jenis) ? (rec.nip || '') : '',
+                durasi: rec.durasi !== undefined && rec.durasi !== '' && rec.durasi !== '-' ? String(rec.durasi) : '',
+              });
+            });
+            perbaruiPenomoranKegiatan();
+            return;
+          }
+        }
       }
 
       saveBtnText.textContent = 'Simpan';
       tambahBarisKegiatan();
+      perbaruiPenomoranKegiatan();
     }
 
     /**
      * ====================================================================
-     * PENGELOLAAN BARIS KEGIATAN DINAMIS
+     * HELPER GRUP KINERJA BARENG UNTUK AKSI ADMIN DARI BARISAN KEGIATAN
      * ====================================================================
      */
-    function tambahBarisKegiatan(prefill = null) {
-      const container = document.getElementById('kegiatan-list');
-      const card = document.createElement('div');
-      card.className = 'kegiatan-item surface-card rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 transition hover:border-slate-300 animate-fade-in';
-      if (prefill && prefill.id) card.dataset.recordId = prefill.id;
+    function findKinerjaBarengGroupFromCard(cardEl) {
+      if (!cardEl) return null;
+      const recordId = cardEl.dataset.recordId || '';
+      const origTanggal = normalizeDateKey(cardEl.dataset.origTanggal || '');
+      const origKegiatan = String(cardEl.dataset.origKegiatan || '').trim().toLowerCase();
+      const allGroups = buildKinerjaBarengGroups();
+
+      if (recordId) {
+        const byId = allGroups.find((g) => g.records.some((r) => r.id === recordId));
+        if (byId) return byId;
+      }
+
+      if (origTanggal && origKegiatan) {
+        const byMeta = allGroups.find(
+          (g) =>
+            g.tanggal === origTanggal &&
+            g.kegiatan.trim().toLowerCase() === origKegiatan &&
+            (!lockedPegawai || g.pegawaiList.includes(lockedPegawai))
+        );
+        if (byMeta) return byMeta;
+      }
+
+      return null;
+    }
+
+    function openEditKbModalFromCard(btnEl) {
+      if (!isAdminAuthenticated) {
+        showToast('Hanya Admin yang dapat mengedit Kinerja Bareng.', 'error');
+        return;
+      }
+      const card = btnEl.closest('.kegiatan-item');
+      const grp = findKinerjaBarengGroupFromCard(card);
+      if (!grp) {
+        showToast('Data Kinerja Bareng tidak ditemukan. Coba muat ulang sinkronisasi.', 'error');
+        return;
+      }
+      openEditKbModalByGroup(grp);
+    }
+
+    function openDeleteKbModalFromCard(btnEl) {
+      if (!isAdminAuthenticated) {
+        showToast('Hanya Admin yang dapat menghapus Kinerja Bareng.', 'error');
+        return;
+      }
+      const card = btnEl.closest('.kegiatan-item');
+      const grp = findKinerjaBarengGroupFromCard(card);
+      if (!grp) {
+        showToast('Data Kinerja Bareng tidak ditemukan. Coba muat ulang sinkronisasi.', 'error');
+        return;
+      }
+      openDeleteKbModalByGroup(grp);
+    }
+
+    /**
+     * ====================================================================
+     * PENGELOLAAN BARIS KEGIATAN DINAMIS (PRIBADI + KINERJA BARENG INLINE)
+     * Format kartu & header seragam 100% pada tampilan mobile maupun desktop.
+     * Grid kolom (.kegiatan-fields-grid) mengisi penuh lebar kartu tanpa ruang kosong.
+     * ====================================================================
+     */
+    function tambahBarisKegiatan(prefill = null, targetContainer = null) {
+      const container = targetContainer || document.getElementById('kegiatan-list');
+      if (!container) return;
 
       const selectedJenis = prefill && prefill.jenis ? prefill.jenis : '';
+      const isBarengRow = isKinerjaBarengJenis(selectedJenis);
+      const card = document.createElement('div');
+
+      if (isBarengRow) {
+        const recId = prefill && prefill.id ? String(prefill.id) : '';
+        const recTgl = normalizeDateKey((prefill && prefill.tanggal) || document.getElementById('input-tanggal-kinerja')?.value || '');
+        const recKeg = String((prefill && prefill.kegiatan) || '');
+
+        card.className = 'kegiatan-item surface-card rounded-2xl border border-purple-200 border-l-4 border-l-purple-500 shadow-sm p-4 sm:p-6 transition animate-fade-in';
+        card.dataset.isBareng = 'true';
+        if (recId) card.dataset.recordId = recId;
+        card.dataset.origTanggal = recTgl;
+        card.dataset.origKegiatan = recKeg;
+
+        const rightControlsHtml = isAdminAuthenticated
+          ? `
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="openEditKbModalFromCard(this)"
+                title="Edit Kinerja Bareng"
+                aria-label="Edit Kinerja Bareng"
+                class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition cursor-pointer whitespace-nowrap"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span class="hidden sm:inline">Edit</span>
+              </button>
+              <button
+                type="button"
+                onclick="openDeleteKbModalFromCard(this)"
+                title="Hapus Kinerja Bareng"
+                aria-label="Hapus Kinerja Bareng"
+                class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer whitespace-nowrap"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span class="hidden sm:inline">Hapus</span>
+              </button>
+            </div>
+          `
+          : `
+            <span
+              title="Terkunci • Hanya Admin"
+              class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-purple-50 text-purple-800 border border-purple-200 shrink-0 whitespace-nowrap"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Terkunci<span class="hidden sm:inline"> &bull; Hanya Admin</span></span>
+            </span>
+          `;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-purple-100">
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span class="kegiatan-number w-7 h-7 rounded-lg bg-purple-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <h4 class="kegiatan-title text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap shrink-0">Kegiatan 1</h4>
+              <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200 whitespace-nowrap shrink-0">Kinerja Bareng</span>
+            </div>
+            ${rightControlsHtml}
+          </div>
+
+          <div class="kegiatan-fields-grid">
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                Kegiatan
+              </label>
+              <input
+                type="text"
+                class="input-kegiatan kb-locked-field w-full rounded-xl border px-3.5 py-2.5 text-sm font-medium"
+                value="${escapeHtml(recKeg)}"
+                disabled
+                readonly
+              />
+            </div>
+
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                Jenis Kegiatan
+              </label>
+              <select
+                class="input-jenis kb-locked-field w-full rounded-xl border px-3.5 py-2.5 text-sm font-medium"
+                disabled
+              >
+                <option value="Kinerja Bareng" selected>Kinerja Bareng</option>
+              </select>
+            </div>
+
+            <div class="min-w-0">
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                Durasi (Jam)
+              </label>
+              <input
+                type="text"
+                class="input-durasi kb-locked-field w-full rounded-xl border px-3.5 py-2.5 text-sm font-medium tabular-nums"
+                value="${escapeHtml(prefill ? prefill.durasi : '')}"
+                disabled
+                readonly
+              />
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+        if (container.id === 'kegiatan-list') {
+          perbaruiPenomoranKegiatan();
+        }
+        return;
+      }
+
+      card.className = 'kegiatan-item surface-card rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 transition hover:border-slate-300 animate-fade-in';
+      if (prefill && prefill.id) card.dataset.recordId = prefill.id;
+
       const isNonBiasa = isNonBiasaJenis(selectedJenis);
       const metricsLabel = isNonBiasa ? getJenisMetricsLabel(selectedJenis) : 'Jumlah';
       const metricsPlaceholder = selectedJenis === 'Verifikasi'
@@ -4590,24 +4597,24 @@
 
       card.innerHTML = `
         <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <span class="kegiatan-number w-7 h-7 rounded-lg bg-slate-900 dark:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
-            <h4 class="kegiatan-title text-sm font-bold text-slate-800">Kegiatan 1</h4>
+            <h4 class="kegiatan-title text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap shrink-0">Kegiatan 1</h4>
           </div>
           <button
             type="button"
             onclick="hapusBarisKegiatan(this)"
-            class="btn-hapus-kegiatan inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+            class="btn-hapus-kegiatan inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
             <span>Hapus</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-          <div class="md:col-span-5">
+        <div class="kegiatan-fields-grid ${isNonBiasa ? 'has-nip-field' : ''}">
+          <div class="min-w-0">
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">
               Kegiatan <span class="text-rose-500">*</span>
             </label>
@@ -4619,7 +4626,7 @@
             />
           </div>
 
-          <div class="md:col-span-3">
+          <div class="min-w-0">
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">
               Jenis Kegiatan <span class="text-rose-500">*</span>
             </label>
@@ -4636,7 +4643,7 @@
             </select>
           </div>
 
-          <div class="md:col-span-2">
+          <div class="min-w-0">
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">
               Durasi (Jam) <span class="text-rose-500">*</span>
             </label>
@@ -4649,7 +4656,7 @@
             />
           </div>
 
-          <div class="nip-wrapper md:col-span-2 ${isNonBiasa ? '' : 'hidden'}">
+          <div class="nip-wrapper min-w-0 ${isNonBiasa ? '' : 'hidden'}">
             <label class="nip-label block text-xs font-semibold text-slate-600 mb-1.5">
               ${escapeHtml(metricsLabel)} <span class="text-rose-500">*</span>
             </label>
@@ -4666,12 +4673,15 @@
       `;
 
       container.appendChild(card);
-      perbaruiPenomoranKegiatan();
+      if (container.id === 'kegiatan-list') {
+        perbaruiPenomoranKegiatan();
+      }
     }
 
     function handleJenisChange(selectEl) {
       const card = selectEl.closest('.kegiatan-item');
-      if (!card) return;
+      if (!card || card.dataset.isBareng === 'true') return;
+      const fieldsGrid = card.querySelector('.kegiatan-fields-grid');
       const nipWrapper = card.querySelector('.nip-wrapper');
       const nipLabel = card.querySelector('.nip-label');
       const nipInput = card.querySelector('.input-nip');
@@ -4685,36 +4695,56 @@
         nipLabel.innerHTML = `${escapeHtml(label)} <span class="text-rose-500">*</span>`;
         nipInput.placeholder = placeholder;
         nipWrapper.classList.remove('hidden');
+        if (fieldsGrid) fieldsGrid.classList.add('has-nip-field');
       } else {
         nipWrapper.classList.add('hidden');
+        if (fieldsGrid) fieldsGrid.classList.remove('has-nip-field');
         nipInput.value = '';
       }
     }
 
     function hapusBarisKegiatan(btnEl) {
-      const items = document.querySelectorAll('.kegiatan-item');
-      if (items.length <= 1) {
-        showToast('Minimal harus ada satu baris kegiatan pada formulir.', 'warning');
+      const card = btnEl.closest('.kegiatan-item');
+      if (!card) return;
+      if (card.dataset.isBareng === 'true') {
+        showToast('Kegiatan Kinerja Bareng hanya dapat dihapus oleh Admin.', 'warning');
         return;
       }
-      const card = btnEl.closest('.kegiatan-item');
-      if (card) card.remove();
+      const editableItems = document.querySelectorAll('.kegiatan-item:not([data-is-bareng="true"])');
+      if (editableItems.length <= 1) {
+        showToast('Minimal harus ada satu baris kegiatan pribadi pada formulir.', 'warning');
+        return;
+      }
+      card.remove();
       perbaruiPenomoranKegiatan();
     }
 
     function perbaruiPenomoranKegiatan() {
       const items = document.querySelectorAll('.kegiatan-item');
+      const editableItems = document.querySelectorAll('.kegiatan-item:not([data-is-bareng="true"])');
+      let barengCount = 0;
+
       items.forEach((card, idx) => {
         const num = idx + 1;
         const numBadge = card.querySelector('.kegiatan-number');
         const title = card.querySelector('.kegiatan-title');
-        const deleteBtn = card.querySelector('.btn-hapus-kegiatan');
         if (numBadge) numBadge.textContent = String(num);
         if (title) title.textContent = `Kegiatan ${num}`;
-        if (deleteBtn) deleteBtn.classList.toggle('hidden', items.length <= 1);
+
+        if (card.dataset.isBareng === 'true') {
+          barengCount += 1;
+        } else {
+          const deleteBtn = card.querySelector('.btn-hapus-kegiatan');
+          if (deleteBtn) deleteBtn.classList.toggle('hidden', editableItems.length <= 1);
+        }
       });
+
       const badge = document.getElementById('badge-jumlah-kegiatan');
-      if (badge) badge.textContent = `${items.length} Kegiatan`;
+      if (badge) {
+        badge.textContent = barengCount > 0
+          ? `${items.length} Kegiatan (${barengCount} Bareng)`
+          : `${items.length} Kegiatan`;
+      }
     }
 
     /**
@@ -4728,7 +4758,7 @@
       document.getElementById('modal-sukses-detail').innerHTML = `
         <div class="flex justify-between gap-2"><span class="text-emerald-800/80">Pegawai</span><span class="font-bold">${escapeHtml(peg)}</span></div>
         <div class="flex justify-between gap-2"><span class="text-emerald-800/80">Tanggal</span><span class="font-bold">${escapeHtml(formatTanggalIndonesia(tanggal))}</span></div>
-        <div class="flex justify-between gap-2"><span class="text-emerald-800/80">Jumlah Kegiatan</span><span class="font-bold">${count} Item ${isUpdate ? '(Diperbarui)' : ''}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-emerald-800/80">Jumlah Kegiatan Pribadi</span><span class="font-bold">${count} Item ${isUpdate ? '(Diperbarui)' : ''}</span></div>
       `;
       document.getElementById('modal-sukses-simpan').classList.remove('hidden');
       syncBodyScrollLock();
@@ -4762,29 +4792,40 @@
         return;
       }
 
-      const cards = document.querySelectorAll('.kegiatan-item');
+      // Hanya membaca baris kegiatan pribadi (baris Kinerja Bareng dikelola eksklusif oleh Admin)
+      const cards = document.querySelectorAll('.kegiatan-item:not([data-is-bareng="true"])');
+      if (cards.length === 0) {
+        showToast('Tidak ada baris kegiatan pribadi untuk disimpan.', 'warning');
+        return;
+      }
+
       const recordsToSave = [];
       const createdAt = new Date().toISOString();
 
       for (let i = 0; i < cards.length; i++) {
         const card = cards[i];
+        const cardTitle = card.querySelector('.kegiatan-title')?.textContent || `Kegiatan ${i + 1}`;
         const kegiatan = (card.querySelector('.input-kegiatan').value || '').trim();
         const jenis = card.querySelector('.input-jenis').value;
         const durasiRaw = (card.querySelector('.input-durasi').value || '').trim();
         const nipRaw = (card.querySelector('.input-nip').value || '').trim();
 
         if (!kegiatan) {
-          showToast(`Kegiatan ${i + 1}: uraian kegiatan wajib diisi.`, 'error');
+          showToast(`${cardTitle}: uraian kegiatan wajib diisi.`, 'error');
           card.querySelector('.input-kegiatan').focus();
           return;
         }
         if (!jenis) {
-          showToast(`Kegiatan ${i + 1}: silakan pilih Jenis Kegiatan.`, 'error');
+          showToast(`${cardTitle}: silakan pilih Jenis Kegiatan.`, 'error');
           card.querySelector('.input-jenis').focus();
           return;
         }
+        if (isKinerjaBarengJenis(jenis)) {
+          showToast(`${cardTitle}: jenis Kinerja Bareng hanya dapat dikelola oleh Admin.`, 'error');
+          return;
+        }
         if (!isValidPositiveDuration(durasiRaw)) {
-          showToast(`Kegiatan ${i + 1}: durasi (jam) harus berupa angka lebih dari 0.`, 'error');
+          showToast(`${cardTitle}: durasi (jam) harus berupa angka lebih dari 0.`, 'error');
           card.querySelector('.input-durasi').focus();
           return;
         }
@@ -4793,7 +4834,7 @@
         let nipValue = '-';
         if (isNonBiasaJenis(jenis)) {
           if (!isValidPositiveInteger(nipRaw)) {
-            showToast(`Kegiatan ${i + 1}: ${getJenisMetricsLabel(jenis)} wajib diisi bilangan bulat minimal 1.`, 'error');
+            showToast(`${cardTitle}: ${getJenisMetricsLabel(jenis)} wajib diisi bilangan bulat minimal 1.`, 'error');
             card.querySelector('.input-nip').focus();
             return;
           }
@@ -4829,6 +4870,7 @@
         pegawai: lockedPegawai,
         tanggal,
         records: recordsToSave,
+        ...(isAdminAuthenticated ? { adminAuth: getAdminAuthPayload() } : {}),
       };
 
       try {
@@ -5439,7 +5481,12 @@
       const filteredWeekRecords = weekBundle.weekRecords.filter((rec) => {
         if (rekapSelectedDayFilter && normalizeDateKey(rec.tanggal) !== rekapSelectedDayFilter) return false;
         if (rekapPegawaiFilter !== 'ALL' && rec.pegawai !== rekapPegawaiFilter) return false;
-        if (rekapJenisFilter !== 'ALL' && rec.jenis !== rekapJenisFilter) return false;
+        if (rekapJenisFilter !== 'ALL') {
+          const matchesJenis = isKinerjaBarengJenis(rekapJenisFilter)
+            ? isKinerjaBarengJenis(rec.jenis)
+            : String(rec.jenis || '').trim() === rekapJenisFilter;
+          if (!matchesJenis) return false;
+        }
         return true;
       });
 
@@ -6094,8 +6141,7 @@
       `).join('');
     }
 
-    function openEditKbModal(idx) {
-      const grp = lastRenderedKbGroups[idx];
+    function openEditKbModalByGroup(grp) {
       if (!grp) return;
       pendingEditKbGroup = grp;
       document.getElementById('edit-kb-tanggal').value = grp.tanggal;
@@ -6106,6 +6152,11 @@
       clearEditKbError();
       document.getElementById('modal-edit-kb').classList.remove('hidden');
       syncBodyScrollLock();
+    }
+
+    function openEditKbModal(idx) {
+      const grp = lastRenderedKbGroups[idx];
+      openEditKbModalByGroup(grp);
     }
 
     function closeEditKbModal() {
@@ -6203,11 +6254,13 @@
           closeEditKbModal();
         }
         renderKinerjaBarengList();
+        if (lockedPegawai && !document.getElementById('view-input').classList.contains('hidden')) {
+          syncBarengRowsInInputForm();
+        }
       }
     }
 
-    function openDeleteKbModal(idx) {
-      const grp = lastRenderedKbGroups[idx];
+    function openDeleteKbModalByGroup(grp) {
       if (!grp) return;
       pendingDeleteKbGroup = grp;
       document.getElementById('modal-delete-kb-detail').innerHTML = `
@@ -6218,6 +6271,11 @@
       `;
       document.getElementById('modal-confirm-delete-kb').classList.remove('hidden');
       syncBodyScrollLock();
+    }
+
+    function openDeleteKbModal(idx) {
+      const grp = lastRenderedKbGroups[idx];
+      openDeleteKbModalByGroup(grp);
     }
 
     function closeDeleteKbModal() {
@@ -6279,6 +6337,9 @@
         textEl.textContent = 'Ya, Hapus Semua';
         closeDeleteKbModal();
         renderKinerjaBarengList();
+        if (lockedPegawai && !document.getElementById('view-input').classList.contains('hidden')) {
+          syncBarengRowsInInputForm();
+        }
       }
     }
 
